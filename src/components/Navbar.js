@@ -55,4 +55,12 @@ export function setupNavbarEvents() {
       { rootMargin: '-40% 0px -55% 0px' }
     ).observe(home);
   }
+  // Contact is shorter than the viewport band, so force it active at the page bottom.
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) setActive('contact');
+    },
+    { passive: true }
+  );
 }

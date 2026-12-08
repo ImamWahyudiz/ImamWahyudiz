@@ -18,7 +18,7 @@
   <rect x="12" y="64" width="186" height="30" rx="5" fill="#334155" />
   <text x="26" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff" font-weight="600">Dashboard</text>
   <rect x="12" y="99" width="186" height="30" rx="5" fill="none" />
-  <text x="26" y="119" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Periode & Kabinet</text>
+  <text x="26" y="119" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Periode &amp; Kabinet</text>
   <rect x="12" y="134" width="186" height="30" rx="5" fill="none" />
   <text x="26" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Keanggotaan</text>
   <rect x="12" y="169" width="186" height="30" rx="5" fill="none" />
@@ -26,7 +26,7 @@
   <rect x="12" y="204" width="186" height="30" rx="5" fill="none" />
   <text x="26" y="224" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Log Audit</text>
   <rect x="12" y="239" width="186" height="30" rx="5" fill="none" />
-  <text x="26" y="259" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Sistem & File</text>
+  <text x="26" y="259" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Sistem &amp; File</text>
 
   
   <rect x="230" y="70" width="895" height="625" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />

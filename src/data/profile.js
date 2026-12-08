@@ -43,42 +43,51 @@ export const profile = {
     {
       repo: 'Cherdocky',
       title: 'Cherdocky',
-      summary:
-        'Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device.',
+      summary: 'Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device.',
       image: './projects/cherdocky-preview.png',
-      tags: ['TypeScript', 'Vue 3', 'WebAssembly'],
+      alt: 'Cherdocky OCR benchmark charts',
+      tags: ['OCR', 'Offline-first', 'Vue 3'],
       demo: 'https://imamwahyudiz.github.io/Cherdocky/'
     },
     {
       repo: 'modeldrift',
       title: 'ModelDrift',
-      summary:
-        'Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes.',
+      summary: 'Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes.',
       image: './projects/modeldrift-architecture.svg',
-      tags: ['Python', 'SciPy', 'CLI']
+      alt: 'ModelDrift architecture: baseline, drift engine and report stages',
+      tags: ['SciPy', 'CLI', 'CI']
     },
     {
-      repo: 'pixy',
-      title: 'Pixy',
-      summary: 'CLI for batch image compression and upscaling, published on npm as pixy-cli.',
-      image: './projects/pixy-terminal.svg',
-      tags: ['TypeScript', 'Node.js', 'npm'],
-      demo: 'https://www.npmjs.com/package/pixy-cli'
+      repo: 'pnetlab-mcp-server',
+      title: 'pnetlab-mcp-server',
+      summary: 'Fork of an MCP server that lets AI agents work with PNETLab network labs through its API.',
+      image: './projects/pnetlab-mcp-architecture.svg',
+      alt: 'pnetlab-mcp-server architecture: agent, MCP server and PNETLab API',
+      tags: ['MCP', 'Networking']
     },
     {
-      repo: 'ziswafierlite',
-      title: 'ZISWAFier Lite',
-      summary:
-        'Offline-first classifier that maps charity bank transactions to a chart of accounts, no backend.',
-      image: './projects/ziswafier-pipeline.svg',
-      tags: ['JavaScript', 'PWA'],
-      demo: 'https://ziswafierlite.vercel.app'
+      repo: 'HMIT-UINSUKA/HMPS-Platform',
+      title: 'HMPS Platform',
+      summary: 'Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern.',
+      image: './projects/hmps-dashboard.svg',
+      alt: 'HMPS Platform admin dashboard',
+      tags: ['NestJS', 'PostgreSQL', 'Docker']
+    },
+    {
+      repo: 'Bank-statement-converter',
+      title: 'Bank Statement Converter',
+      summary: 'Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet.',
+      image: './projects/bank-converter-workflow.svg',
+      alt: 'Bank statement converter workflow from bank PDFs to Odoo and Excel outputs',
+      tags: ['JavaScript', 'Client-side', 'Odoo']
     }
   ],
 
   skills: [
     { group: 'Languages', items: ['Python', 'TypeScript', 'JavaScript', 'Go', 'C / C++', 'SQL'] },
-    { group: 'Web', items: ['Vue 3', 'Vite', 'NestJS', 'WebAssembly', 'PostgreSQL'] },
-    { group: 'Systems & tooling', items: ['Linux', 'Git', 'GitHub Actions', 'Docker', 'OpenTelemetry', 'MCP'] }
+    { group: 'Web', items: ['Vue 3', 'Vite', 'NestJS', 'PostgreSQL', 'WebAssembly'] },
+    { group: 'Systems & AI tooling', items: ['Linux', 'Git', 'MCP', 'FastMCP', 'LLM evaluation'] },
+    { group: 'Infra & observability', items: ['Docker', 'Kubernetes', 'GitHub Actions', 'OpenTelemetry'] },
+    { group: 'Networking & security', items: ['Wireshark', 'PNETLab', 'Network labs', 'PII redaction'] }
   ]
 };
