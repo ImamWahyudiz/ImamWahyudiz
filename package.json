@@ -7,7 +7,6 @@
     "dev": "vite",
     "prebuild": "npm run fetch:data && npm run build:readme",
     "build": "vite build",
-    "build:snake": "node scripts/build-snake-svg.cjs",
     "preview": "vite preview",
     "test": "node --test",
     "fetch:data": "node scripts/fetch-github.cjs",

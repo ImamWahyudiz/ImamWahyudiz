@@ -4,7 +4,7 @@ import { esc } from '../lib/esc.js';
 
 export function renderHackWeek() {
   const hw = profile.hackweek;
-  const facts = [{ label: 'Merged PRs', value: String(github.hackweek.mergedCount) }, ...hw.facts];
+  const facts = [{ label: 'PRs merged in the project repo', value: String(github.hackweek.mergedCount) }, ...hw.facts];
   const f = hw.followUp;
   const follow = f && github.orgs.flatMap((o) => o.prs).find((p) => p.repo === f.repo && p.url.endsWith(`/pull/${f.number}`));
 

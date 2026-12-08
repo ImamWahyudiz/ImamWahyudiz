@@ -35,7 +35,12 @@ export function setupNavbarEvents() {
   };
   toggle.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
   anchors.forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
 
   const setActive = (id) =>
     anchors.forEach((a) => a.classList.toggle('is-active', a.dataset.section === id));
@@ -56,11 +61,9 @@ export function setupNavbarEvents() {
     ).observe(home);
   }
   // Contact is shorter than the viewport band, so force it active at the page bottom.
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) setActive('contact');
-    },
-    { passive: true }
-  );
+  const checkBottom = () => {
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) setActive('contact');
+  };
+  window.addEventListener('scroll', checkBottom, { passive: true });
+  checkBottom();
 }

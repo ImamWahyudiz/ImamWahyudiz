@@ -117,7 +117,7 @@ function buildTable(profile, github) {
 
 function buildHackweek(profile, github) {
   const hw = profile.hackweek;
-  const facts = [`${github.hackweek.mergedCount} merged PRs`, ...hw.facts.map((f) => `${f.label}: ${f.value}`)];
+  const facts = [`${github.hackweek.mergedCount} PRs merged in the project repo`, ...hw.facts.map((f) => `${f.label}: ${f.value}`)];
   const { repo, number } = hw.followUp;
   return `${facts.join(' | ')}. Upstream follow-up: [${repo}#${number}](https://github.com/${repo}/pull/${number}).`;
 }

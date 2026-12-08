@@ -39,7 +39,7 @@ export function renderProjects() {
         <div class="section-head">
           <span class="eyebrow">Selected work</span>
           <h2>Projects</h2>
-          <p class="lead">Tools I built or maintain outside upstream contributions.</p>
+          <p class="lead">Tools I built or contributed to, outside upstream work.</p>
         </div>
         <ul class="projects">${profile.projects.map(card).join('')}</ul>
       </div>

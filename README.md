@@ -46,7 +46,7 @@ Checks whether the Markdown and llms.txt that docbuild generates from SUSE docum
 - **Navigation benchmark:** tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.
 
 <!-- HACKWEEK:START -->
-13 merged PRs | Tests: 44 | Evaluation report: SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
+13 PRs merged in the project repo | Tests: 44 | Evaluation report: SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
 <!-- HACKWEEK:END -->
 
 ## Featured projects

@@ -1,13 +1,14 @@
 import github from '../data/github.json';
 import { profile } from '../data/profile.js';
+import { esc } from '../lib/esc.js';
 import { renderConstellation, setupConstellation } from './Constellation.js';
 
 export function renderHero() {
-  const { stats, hackweek, orgs } = github;
+  const { stats, orgs } = github;
   const rows = [
     [stats.merged, 'merged upstream PRs'],
     [stats.orgs, 'orgs'],
-    [hackweek.mergedCount, 'Hack Week PRs']
+    [stats.open, 'open upstream PRs in review']
   ];
   return `
     <section id="home" class="section hero">
@@ -23,6 +24,7 @@ export function renderHero() {
           <div class="hero__cta">
             <a class="btn" href="#contributions">View contributions</a>
             <a class="btn btn--ghost" href="${profile.socials.github}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="btn btn--ghost" href="mailto:${esc(profile.socials.email)}">Email</a>
           </div>
         </div>
         <div class="hero__fig">${renderConstellation(orgs)}</div>

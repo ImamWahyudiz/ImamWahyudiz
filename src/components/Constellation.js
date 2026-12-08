@@ -84,7 +84,7 @@ export function renderConstellation(orgs) {
         </div>
         <p class="cn-hint">Upstream organizations. Select one to list its pull requests.</p>
       </div>
-      <div class="cn-panels" aria-live="off">${panels}</div>
+      <div class="cn-panels">${panels}</div>
       <div class="cn-acc">${accordion}</div>
     </div>`;
 }

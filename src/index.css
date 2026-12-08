@@ -369,10 +369,6 @@ a { color: inherit; text-decoration: none; }
 .contact .btn { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cn-drift { animation: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
