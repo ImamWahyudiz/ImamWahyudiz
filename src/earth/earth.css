@@ -63,7 +63,7 @@
 .board__rig { --bw: min(46vw, 640px, 74vh); position: relative; width: var(--bw); margin-left: clamp(24px, 9vw, 180px);
   container-type: inline-size; }
 
-.board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 44% 1fr;
+.board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 39% 1fr;
   grid-template-areas: '. copy' 'plate plate'; color: #e8f1ff;
   border: max(3px, .7cqw) solid #10152a; border-radius: 2px;
   box-shadow: 0 0 0 1px #262d48, 0 1.2cqw 3cqw rgba(0, 0, 0, .6);
