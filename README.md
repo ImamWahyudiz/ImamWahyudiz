@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://imamwahyudiz.github.io/ImamWahyudiz/">
-    <img src="./public/constellation.svg" width="860" alt="Imam Wahyudi: upstream pull requests to openSUSE, Kubernetes SIGs and OpenTelemetry" />
+    <img src="./public/constellation.svg" width="860" alt="Imam Wahyudi: a night sky of five constellations for contributions, Hack Week, projects, skills and contact" />
   </a>
 </p>
 
@@ -46,7 +46,7 @@ Checks whether the Markdown and llms.txt that docbuild generates from SUSE docum
 - **Navigation benchmark:** tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.
 
 <!-- HACKWEEK:START -->
-13 PRs merged in the project repo | Tests: 44 | Evaluation report: SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
+13 PRs merged in the project repo | 44 tests | SLES 16.1 report. Builds on epic [openSUSE/docbuild#800](https://github.com/openSUSE/docbuild/issues/800) (LLMS Markdown Requirements) and led to upstream PR [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
 <!-- HACKWEEK:END -->
 
 ## Featured projects

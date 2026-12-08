@@ -1,21 +1,16 @@
-import { profile } from '../data/profile.js';
 import { esc } from '../lib/esc.js';
+import { EXT } from './panel.js';
 
-export function renderContact() {
+export function renderContact({ profile }) {
   const { email, github, linkedin } = profile.socials;
-  return `
-    <section id="contact" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Get in touch</span>
-          <h2>Contact</h2>
-          <p class="lead">Mentoring a Google Summer of Code project or hiring interns? I would like to hear from you. Email is the fastest way to reach me.</p>
-        </div>
-        <div class="contact">
-          <a class="btn" href="mailto:${esc(email)}">${esc(email)}</a>
-          <a class="btn btn--ghost" href="${esc(github)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="btn btn--ghost" href="${esc(linkedin)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </div>
-      </div>
-    </section>`;
+  const link = (n, href, name, detail, ext = true) => `
+    <li class="row" data-item="${n}">
+      <a class="row-link" href="${esc(href)}"${ext ? ` ${EXT}` : ''}><span>${esc(name)}</span><span class="row__meta">${esc(detail)}</span></a>
+    </li>`;
+  return {
+    eyebrow: 'Get in touch',
+    title: 'Contact',
+    lead: 'Mentoring a Google Summer of Code project or hiring interns? I would like to hear from you. Email is the fastest way to reach me.',
+    itemsHtml: `<ol class="rows">${link(0, `mailto:${email}`, 'Email', email, false)}${link(1, github, 'GitHub', profile.handle)}${link(2, linkedin, 'LinkedIn', profile.name)}</ol>`,
+  };
 }

@@ -7,15 +7,6 @@ import { createStarfield } from './starfield.js';
 import { makeSubs } from './subs.js';
 import { placeTooltip } from './tooltip.js';
 
-// Panel elements that correspond to each constellation's items (same order as itemsFor).
-const ITEM_SEL = {
-  contributions: '.org-grid .org',
-  hackweek: '.layer',
-  projects: '.project',
-  skills: '.skills__group',
-  contact: '.contact a',
-};
-
 const SUBS = makeSubs(github.stats.merged, profile.projects.length, profile.skills.length);
 const ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM10 2.5v11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
 
@@ -56,10 +47,10 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     </svg>
     <div class="top">
       <header class="id"><p class="name">${esc(name)}</p><p class="role">${esc(role)}</p></header>
-      <div class="crumb"><button id="back" type="button">Sky</button><span aria-hidden="true">/</span><span id="crumb-name"></span></div>
+      <div class="crumb"><button id="back" type="button" title="Back to the sky (Esc)" aria-keyshortcuts="Escape">Sky</button><span aria-hidden="true">/</span><span id="crumb-name"></span></div>
       <nav class="links" aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:${esc(socials.email)}">Email</a></nav>
     </div>
-    <p class="corner hint">Pick a constellation to open it<span class="keys"> &nbsp;·&nbsp; keys <kbd>1</kbd>–<kbd>5</kbd> &nbsp;·&nbsp; <kbd>Esc</kbd> to return</span></p>
+    <p class="corner hint">Pick a constellation to open it<span class="keys"> &nbsp;·&nbsp; keys <kbd>1</kbd>–<kbd>5</kbd> &nbsp;·&nbsp; <kbd>Esc</kbd> goes back</span></p>
     <aside class="panel" id="panel" aria-label="Details" tabindex="-1">
       <div class="panel__bar"><button class="panel-close" type="button" aria-expanded="true" aria-controls="panel-body">${ICON}<span>Hide details</span></button></div>
       <div class="panel__body" id="panel-body"></div>
@@ -140,9 +131,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (queued) { // Enter/Space on a star during the zoom: run it now
       const q = queued;
       queued = null;
-      hover(q.id, q.n, true);
-      activate(q.id, q.n);
-      return;
+      if (q.id === current) { hover(q.id, q.n, true); activate(q.id, q.n); return; }
     }
     const f = document.activeElement?.closest?.('.item');
     if (shown) showTip(shown.id, shown.n);
@@ -200,7 +189,8 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   world.addEventListener('transitionend', (e) => { if (e.target === world && e.propertyName === 'transform') settle(); });
 
   /* ---------- Hover window ---------- */
-  const panelItems = (id) => [...body.querySelectorAll(ITEM_SEL[id] ?? '[data-item]')];
+  // Panel rows that correspond to stars, ordered by their data-item index (same order as itemsFor).
+  const panelItems = () => [...body.querySelectorAll('[data-item]')].sort((a, b) => a.dataset.item - b.dataset.item);
   const starEl = (id, i) => world.querySelector(`.cst[data-id="${id}"] .star[data-i="${i}"]`);
 
   function setHot(id, n, on) {
@@ -208,7 +198,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (i == null) return;
     world.querySelectorAll(`.cst[data-id="${id}"] .star[data-i="${i}"], .cst[data-id="${id}"] .glow[data-i="${i}"]`).forEach((el) => el.classList.toggle('hot', on));
     world.querySelector(`.cst[data-id="${id}"] .item[data-n="${n}"]`)?.classList.toggle('hot', on);
-    panelItems(id)[n]?.toggleAttribute('data-hot', on);
+    panelItems()[n]?.toggleAttribute('data-hot', on);
   }
 
   // Area the window must stay out of: the open panel, or the collapsed mobile handle.
@@ -239,10 +229,10 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   let flashT = 0;
   function activate(id, n) {
     if (collapsed) { setCollapsed(false, false); hover(id, n, true); } // the window appears once the zoom settles
-    const el = panelItems(id)[n];
+    const el = panelItems()[n];
     if (!el) return;
     el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-    panelItems(id).forEach((x) => x.removeAttribute('data-flash'));
+    panelItems().forEach((x) => x.removeAttribute('data-flash'));
     el.setAttribute('data-flash', '');
     clearTimeout(flashT);
     flashT = setTimeout(() => el.removeAttribute('data-flash'), 1500);
@@ -266,7 +256,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     const it = e.target.closest?.('.item');
     if (!it) return;
     const id = it.closest('.cst').dataset.id, n = +it.dataset.n;
-    if (!settled) { queued = { id, n }; return; }
+    if (!settled) { if (id === current) queued = { id, n }; return; } // only for the constellation being zoomed to
     hover(id, n, true);
     activate(id, n);
   });
@@ -305,7 +295,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (switching || first) {
       body.innerHTML = renderSection(id);
       body.scrollTop = 0;
-      panelItems(id).forEach((el, n) => {
+      panelItems().forEach((el, n) => {
         // Hovering a panel item lights its star; the window is only for the star itself.
         const light = () => { hover(id, n, true); tip.classList.remove('show'); };
         el.addEventListener('pointerenter', light);

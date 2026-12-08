@@ -1,38 +1,24 @@
-import github from '../data/github.json';
 import { esc } from '../lib/esc.js';
 import { orgMeta, orgSummary, prList } from '../lib/orgView.js';
 
-const orgCard = (org, extra = '') => {
-  const { label, accent } = orgMeta(org.name);
-  return `
-    <article class="card org${extra}" style="--accent:${esc(accent)}">
-      <header class="org__head">
-        <h3>${esc(label)}</h3>
-        <span class="org__sum">${orgSummary(org)}</span>
-      </header>
-      ${prList(org)}
-    </article>`;
-};
+// `n` is the data-item index; collaborations are not stars, so they get none.
+const orgRow = (org, n) => `
+  <li class="row"${n == null ? '' : ` data-item="${n}"`}>
+    <div class="row__head"><h3>${esc(orgMeta(org.name).label)}</h3><span class="row__meta">${esc(orgSummary(org))}</span></div>
+    ${prList(org)}
+  </li>`;
 
-export function renderContributions() {
+export function renderContributions({ github }) {
   const { merged, open, orgs } = github.stats;
-  return `
-    <section id="contributions" class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Upstream</span>
-          <h2>Contributions</h2>
-          <p class="lead">${merged} merged and ${open} open pull requests across ${orgs} organizations. Status comes from GitHub.</p>
-        </div>
-        <div class="org-grid">${github.orgs.map((o) => orgCard(o)).join('')}</div>
-        ${
-          github.collab?.length
-            ? `<div class="collab">
-          <h3 class="collab__title">Collaborations</h3>
-          <div class="org-grid">${github.collab.map((o) => orgCard(o, ' org--collab')).join('')}</div>
-        </div>`
-            : ''
-        }
-      </div>
-    </section>`;
+  const collab = github.collab ?? [];
+  return {
+    eyebrow: 'Upstream',
+    title: 'Contributions',
+    lead: `${merged} merged and ${open} open pull requests across ${orgs} organizations. Status comes from GitHub.`,
+    itemsHtml: `<ol class="rows">${github.orgs.map((o, n) => orgRow(o, n)).join('')}</ol>${
+      collab.length
+        ? `<h3 class="group-title">Collaborations</h3><ul class="rows">${collab.map((o) => orgRow(o)).join('')}</ul>`
+        : ''
+    }`,
+  };
 }

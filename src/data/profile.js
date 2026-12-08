@@ -15,10 +15,10 @@ export const profile = {
   },
 
   orgMeta: {
-    openSUSE: { label: 'openSUSE', accent: '#00f2fe' },
-    'kubernetes-sigs': { label: 'Kubernetes SIGs', accent: '#a855f7' },
-    'open-telemetry': { label: 'OpenTelemetry', accent: '#38bdf8' },
-    IndahCodee: { label: 'IndahCodee', accent: '#10b981' }
+    openSUSE: { label: 'openSUSE' },
+    'kubernetes-sigs': { label: 'Kubernetes SIGs' },
+    'open-telemetry': { label: 'OpenTelemetry' },
+    IndahCodee: { label: 'IndahCodee' }
   },
 
   hackweek: {
@@ -33,10 +33,14 @@ export const profile = {
       { name: 'Navigation benchmark', detail: 'Tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.' }
     ],
     facts: [
-      { label: 'Tests', value: '44' },
-      { label: 'Evaluation report', value: 'SLES 16.1' }
+      { label: 'tests', value: '44' },
+      { label: 'report', value: 'SLES 16.1' }
     ],
-    followUp: { repo: 'openSUSE/docbuild', number: 833 }
+    // The project builds on epic #800 and led to upstream PR #833.
+    upstream: {
+      epic: { repo: 'openSUSE/docbuild', number: 800, title: 'LLMS Markdown Requirements' },
+      pr: { repo: 'openSUSE/docbuild', number: 833 }
+    }
   },
 
   projects: [
