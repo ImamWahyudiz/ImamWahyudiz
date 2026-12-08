@@ -82,6 +82,33 @@ test('the planet limb is flat and hidden at p=0, curves as p grows, drops and ex
   assert.equal(ascentState(0.5).farAlpha, 0, 'flat far layer has handed over');
 });
 
+test('every ground layer is gone (moved off and opacity 0) at the p where the limb first shows', () => {
+  let first = -1;
+  for (let i = 0; i <= 1000; i++) {
+    const p = i / 1000, s = ascentState(p);
+    if (s.limbAlpha > 0) {
+      if (first < 0) first = p;
+      assert.equal(s.groundY, 1, `near ground still moving at p=${p}`);
+      assert.equal(s.groundAlpha, 0, `near ground still visible at p=${p}`);
+      assert.equal(s.farAlpha, 0, `skyline and trees still visible at p=${p}`);
+      assert.equal(s.glow, 0, `horizon glow still visible at p=${p}`);
+    }
+  }
+  assert.ok(first > 0 && first < 0.6, `limb shows mid-ascent, first at ${first}`);
+  assert.equal(ascentState(0).groundAlpha, 1);
+});
+
+test('from Earth the constellation lines are dimmed and brighten as the ascent begins; stars are not', () => {
+  assert.ok(Math.abs(ascentState(0).lineAlpha - 0.4) < 1e-9);
+  assert.equal(ascentState(0.3).lineAlpha, 1);
+  let prev = 0;
+  for (let i = 0; i <= 100; i++) {
+    const a = ascentState(i / 100).lineAlpha;
+    assert.ok(a >= prev, `lineAlpha dropped at p=${i / 100}`);
+    prev = a;
+  }
+});
+
 test('sky stops are hex colours, never daylight blue, and settle to the void', () => {
   const hex = /^#[0-9a-f]{6}$/;
   for (const p of [0, 0.25, 0.45, 0.5, 0.6, 0.75, 1]) {
