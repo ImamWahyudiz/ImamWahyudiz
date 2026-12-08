@@ -19,10 +19,11 @@ try {
     '--json', 'name,description,primaryLanguage,stargazerCount,url,pushedAt,isFork,isArchived',
   ]);
 
-  const { orgs, hackweek, stats } = transformPRs(prs, {
+  const { orgs, collab, hackweek, stats } = transformPRs(prs, {
     self: USER,
     denylist: ['kubernetes-sigs/contributor-playground'],
     hackweekRepo: `${USER}/docbuild-llms-eval`,
+    collab: ['IndahCodee'],
   });
   const repos = rawRepos
     .filter((r) => !r.isArchived)
@@ -37,7 +38,7 @@ try {
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  const data = { generatedAt: new Date().toISOString(), orgs, hackweek, stats, repos };
+  const data = { generatedAt: new Date().toISOString(), orgs, collab, hackweek, stats, repos };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');
   console.log('github.json updated', JSON.stringify(stats), 'hackweek', hackweek.mergedCount);

@@ -282,17 +282,6 @@ a { color: inherit; text-decoration: none; }
 .cn-panel__head h3 { font-size: var(--fs-md); font-weight: 700; }
 .cn-panel__sum { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
 
-.cn-prs { display: flex; flex-direction: column; }
-.cn-prs li + li { border-top: 1px solid var(--line); }
-.cn-pr { display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-2); }
-.cn-pr:hover .cn-pr__title { color: var(--cyan); }
-.cn-pr__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
-.cn-pr__repo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
-.cn-pr__title {
-  font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; transition: color 0.2s;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-}
-
 .cn-acc { display: none; }
 .cn-acc__item { border-bottom: 1px solid var(--line); }
 .cn-acc__item:first-child { border-top: 1px solid var(--line); }
@@ -303,7 +292,7 @@ a { color: inherit; text-decoration: none; }
 .cn-acc__item summary::-webkit-details-marker { display: none; }
 .cn-acc__label { font-weight: 700; }
 .cn-acc__item[open] summary { color: var(--cyan); }
-.cn-acc__item .cn-prs { padding: 0 0 var(--space-3) var(--space-2); }
+.cn-acc__item .prs { padding: 0 0 var(--space-3) var(--space-2); }
 
 @media (max-width: 719px) {
   .hero { padding-block: var(--space-6) var(--space-7); }
@@ -327,6 +316,8 @@ a { color: inherit; text-decoration: none; }
   font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; transition: color 0.2s;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
+.org--collab { background: transparent; }
+.collab__title { margin-bottom: var(--space-3); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 @media (min-width: 720px) {
   .org-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }

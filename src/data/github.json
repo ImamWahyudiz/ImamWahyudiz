@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T11:05:31.789Z",
+  "generatedAt": "2026-12-08T11:22:54.419Z",
   "orgs": [
     {
       "name": "openSUSE",
@@ -44,41 +44,6 @@
       ]
     },
     {
-      "name": "IndahCodee",
-      "merged": 3,
-      "open": 1,
-      "prs": [
-        {
-          "title": "mobile adjustment",
-          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/3",
-          "repo": "IndahCodee/Bank-statement-converter",
-          "state": "merged",
-          "date": "2026-08-20T06:15:35Z"
-        },
-        {
-          "title": "fix bug",
-          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/2",
-          "repo": "IndahCodee/Bank-statement-converter",
-          "state": "merged",
-          "date": "2026-08-19T16:32:00Z"
-        },
-        {
-          "title": "adding BCA, BSI, and BRI",
-          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/1",
-          "repo": "IndahCodee/Bank-statement-converter",
-          "state": "merged",
-          "date": "2026-08-19T15:36:17Z"
-        },
-        {
-          "title": "optimize seo",
-          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/4",
-          "repo": "IndahCodee/Bank-statement-converter",
-          "state": "open",
-          "date": "2026-09-04T15:49:44Z"
-        }
-      ]
-    },
-    {
       "name": "kubernetes-sigs",
       "merged": 1,
       "open": 0,
@@ -117,6 +82,43 @@
           "repo": "open-telemetry/opentelemetry-python",
           "state": "open",
           "date": "2026-10-28T05:40:19Z"
+        }
+      ]
+    }
+  ],
+  "collab": [
+    {
+      "name": "IndahCodee",
+      "merged": 3,
+      "open": 1,
+      "prs": [
+        {
+          "title": "mobile adjustment",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/3",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-20T06:15:35Z"
+        },
+        {
+          "title": "fix bug",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/2",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-19T16:32:00Z"
+        },
+        {
+          "title": "adding BCA, BSI, and BRI",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/1",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-19T15:36:17Z"
+        },
+        {
+          "title": "optimize seo",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/4",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "open",
+          "date": "2026-09-04T15:49:44Z"
         }
       ]
     }
@@ -218,9 +220,9 @@
     "mergedCount": 13
   },
   "stats": {
-    "merged": 9,
-    "open": 4,
-    "orgs": 4
+    "merged": 6,
+    "open": 3,
+    "orgs": 3
   },
   "repos": [
     {

@@ -18,7 +18,7 @@ export const profile = {
     openSUSE: { label: 'openSUSE', accent: '#00f2fe' },
     'kubernetes-sigs': { label: 'Kubernetes SIGs', accent: '#a855f7' },
     'open-telemetry': { label: 'OpenTelemetry', accent: '#38bdf8' },
-    IndahCodee: { label: 'Collaboration', accent: '#10b981' }
+    IndahCodee: { label: 'IndahCodee', accent: '#10b981' }
   },
 
   hackweek: {

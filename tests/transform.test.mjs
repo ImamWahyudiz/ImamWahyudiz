@@ -61,7 +61,27 @@ test('empty input yields zero stats', () => {
   const r = transformPRs([], opts);
   assert.deepEqual(r, {
     orgs: [],
+    collab: [],
     hackweek: { prs: [], mergedCount: 0 },
     stats: { merged: 0, open: 0, orgs: 0 },
   });
+});
+
+test('collab owners go to collab bucket and are excluded from stats', () => {
+  const r = transformPRs(
+    [pr('indahcodee/x', 'merged', 1), pr('IndahCodee/y', 'open', 2), pr('a/x', 'merged', 3)],
+    { ...opts, collab: ['IndahCodee'] },
+  );
+  assert.deepEqual(r.stats, { merged: 1, open: 0, orgs: 1 });
+  assert.deepEqual(r.orgs.map((o) => o.name), ['a']);
+  assert.equal(r.collab.length, 1);
+  assert.equal(r.collab[0].merged, 1);
+  assert.equal(r.collab[0].open, 1);
+  assert.equal(r.collab[0].prs.length, 2);
+});
+
+test('self match is case-insensitive', () => {
+  const r = transformPRs([pr('imamwahyudiz/docbuild-llms-eval', 'merged', 1)], opts);
+  assert.equal(r.hackweek.mergedCount, 1);
+  assert.equal(r.orgs.length, 0);
 });

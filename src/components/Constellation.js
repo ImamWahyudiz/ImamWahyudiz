@@ -1,6 +1,7 @@
 import { profile } from '../data/profile.js';
 import { layoutNodes } from '../lib/layout.js';
 import { esc } from '../lib/esc.js';
+import { orgMeta, orgSummary as summary, prList } from '../lib/orgView.js';
 
 const VIEW = 480;
 const C = VIEW / 2;
@@ -9,31 +10,7 @@ export const MIN_NODE = 50;
 export const MAX_NODE = 72;
 export const nodeDiameter = (merged) => Math.min(MIN_NODE + merged * 5, MAX_NODE);
 
-const meta = (org) => ({
-  label: profile.orgMeta?.[org.name]?.label ?? org.name,
-  accent: profile.orgMeta?.[org.name]?.accent ?? 'var(--cyan)'
-});
-
-const prList = (org) => `
-  <ul class="cn-prs">
-    ${org.prs
-      .map(
-        (pr) => `
-      <li>
-        <a class="cn-pr" href="${esc(pr.url)}" target="_blank" rel="noopener noreferrer">
-          <span class="cn-pr__meta">
-            <span class="cn-pr__repo">${esc(pr.repo)}</span>
-            <span class="pill pill--${pr.state}">${pr.state}</span>
-          </span>
-          <span class="cn-pr__title" title="${esc(pr.title)}">${esc(pr.title)}</span>
-        </a>
-      </li>`
-      )
-      .join('')}
-  </ul>`;
-
-const summary = (org) =>
-  `${org.merged} merged${org.open ? ` · ${org.open} open` : ''}`;
+const meta = (org) => orgMeta(org.name);
 
 export function renderConstellation(orgs) {
   const pts = layoutNodes(orgs.length, { radius: RADII });
