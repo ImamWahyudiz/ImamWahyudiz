@@ -7,7 +7,7 @@
   --dur: 900ms;
 }
 
-html, body { height: 100%; overflow: hidden; touch-action: none; } /* the ascent reads touch itself; the panel opts back in below */
+html, body { height: 100%; overflow: hidden; touch-action: pinch-zoom; } /* the ascent reads touch itself (one finger); pinch stays with the browser */
 body {
   background:
     radial-gradient(60% 45% at 70% 30%, rgba(168, 85, 247, .10), transparent 70%),
@@ -65,14 +65,6 @@ body {
 .sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); }
 .sky.ascending .cst .glow { opacity: .9; }
 
-/* Intro: lines draw in once, stars fade in */
-.sky.intro .cst line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sky-draw 1s ease-out forwards; animation-delay: calc(var(--i) * 110ms + 250ms); }
-.sky.intro .star, .sky.intro .glow, .sky.intro .label, .sky.intro .sub { opacity: 0; animation: sky-fade .8s ease-out forwards; animation-delay: calc(var(--i) * 110ms); }
-.sky.intro .stars { animation: sky-fade 1s ease-out both; }
-@keyframes sky-draw { to { stroke-dashoffset: 0; } }
-@keyframes sky-fade { to { opacity: var(--to, 1); } }
-.sky.intro .glow { --to: .55; }
-
 /* Chrome around the sky: one baseline row (28px top, 32px sides), breadcrumb centered */
 .top { position: fixed; z-index: 3; top: 0; left: 0; right: 0; padding: 28px 32px 0; display: grid;
   grid-template-columns: 1fr auto 1fr; align-items: baseline; pointer-events: none; }
@@ -104,7 +96,7 @@ body {
 .panel:focus { outline: none; }
 .sky.collapsed .panel__bar { visibility: hidden; }
 .panel__bar { flex: none; display: flex; justify-content: flex-end; padding: 56px 48px 8px; }
-.panel__body { touch-action: pan-y; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 48px 48px;
+.panel__body { touch-action: pan-y pinch-zoom; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 48px 48px;
   -webkit-mask-image: linear-gradient(transparent 0, #000 16px); mask-image: linear-gradient(transparent 0, #000 16px); }
 .panel h2:focus { outline: none; box-shadow: none; }
 

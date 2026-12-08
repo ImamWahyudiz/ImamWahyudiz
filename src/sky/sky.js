@@ -36,7 +36,7 @@ const onLine = (q, segs) => segs.some(([a, b]) => {
   return false;
 });
 
-export function mountSky(root, { renderSection, itemsFor, intro = true }) {
+export function mountSky(root, { renderSection, itemsFor }) {
   const { name, role, socials } = profile;
   root.classList.add('sky');
   root.innerHTML = `
@@ -50,7 +50,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
       <div class="crumb"><button id="back" type="button" title="Back to the sky (Esc)" aria-keyshortcuts="Escape">Sky</button><span aria-hidden="true">/</span><span id="crumb-name"></span></div>
       <nav class="links" aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:${esc(socials.email)}">Email</a></nav>
     </div>
-    <p class="corner hint">Pick a constellation to open it<span class="keys"> &nbsp;·&nbsp; keys <kbd>1</kbd>–<kbd>5</kbd> &nbsp;·&nbsp; <kbd>Esc</kbd> goes back</span></p>
+    <p class="corner hint">Pick a constellation to open it<span class="keys"> &nbsp;·&nbsp; keys <kbd>1</kbd>–<kbd>5</kbd> &nbsp;·&nbsp; <kbd>Esc</kbd> goes back${coarse ? '' : ' &nbsp;·&nbsp; scroll up for Earth'}</span></p>
     <aside class="panel" id="panel" aria-label="Details" tabindex="-1">
       <div class="panel__bar"><button class="panel-close" type="button" aria-expanded="true" aria-controls="panel-body">${ICON}<span>Hide details</span></button></div>
       <div class="panel__body" id="panel-body"></div>
@@ -60,7 +60,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
 
   const $ = (s) => root.querySelector(s);
   const svg = $('#sky'), world = $('#world'), panel = $('#panel'), body = $('#panel-body');
-  const closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
+  const crumb = $('.crumb'), closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
   const field = createStarfield($('.stars'), { still: reduced });
 
   let interactive = true, queued = null, W, H, L, current = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
@@ -112,6 +112,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
         it.setAttribute('aria-hidden', on ? 'false' : 'true');
       });
     });
+    crumb.inert = !current; // the invisible "Sky" button is not a tab stop at the root
     syncPanel();
   }
 
@@ -283,7 +284,10 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
 
   function open(id, first) {
     const c = L.constellations.find((x) => x.id === id);
-    if (!c) return close(first);
+    if (!c) { // an old anchor or junk hash: drop it so the URL, the sky and the ascent agree there is no section
+      history.replaceState(null, '', location.pathname + location.search);
+      return close(first);
+    }
     const switching = current !== id;
     queued = null;
     current = id;
@@ -295,7 +299,8 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (switching || first) {
       body.innerHTML = renderSection(id);
       body.scrollTop = 0;
-      panelItems().forEach((el, n) => {
+      panelItems().forEach((el) => {
+        const n = Number(el.dataset.item);
         // Hovering a panel item lights its star; the window is only for the star itself.
         const light = () => { hover(id, n, true); tip.classList.remove('show'); };
         el.addEventListener('pointerenter', light);
@@ -362,14 +367,13 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
       rz = 0;
       if (innerWidth === lastW && innerHeight === lastH) return;
       lastW = innerWidth; lastH = innerHeight;
-      const f = document.activeElement?.closest?.('.item');
+      const f = document.activeElement?.closest?.('.item, .cst-link');
       const keep = f && { id: f.closest('.cst').dataset.id, n: f.dataset.n };
-      root.classList.remove('intro');
       hover(null, null, false);
       field.resize();
       render();
       applyProgress();
-      if (keep) world.querySelector(`.cst[data-id="${keep.id}"] .item[data-n="${keep.n}"]`)?.focus({ preventScroll: true });
+      if (keep) world.querySelector(`.cst[data-id="${keep.id}"] ${keep.n == null ? '.cst-link' : `.item[data-n="${keep.n}"]`}`)?.focus({ preventScroll: true });
     });
   });
 
@@ -397,16 +401,11 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   };
 
   /* ---------- Start ---------- */
-  const deepLink = /^#\/?\w/.test(location.hash);
-  if (intro && !reduced && !deepLink) {
-    root.classList.add('intro');
-    setTimeout(() => root.classList.remove('intro'), 1900); // last line: 4 x 110ms + 250ms delay + 1s draw
-  }
   root.classList.add('instant');
   field.resize();
   render();
   route(true);
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant')));
   setInteractive(true);
-  return { setProgress, setInteractive, get interactive() { return interactive; } };
+  return { setProgress, setInteractive, get interactive() { return interactive; }, get current() { return current; } };
 }
