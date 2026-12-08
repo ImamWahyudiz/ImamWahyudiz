@@ -44,5 +44,6 @@ try {
   console.log('github.json updated', JSON.stringify(stats), 'hackweek', hackweek.mergedCount);
 } catch (err) {
   console.warn('[fetch-github] skipped, keeping existing github.json:', err.message.split('\n')[0]);
+  if (process.argv.includes('--strict') || process.env.FETCH_STRICT === '1') process.exit(1);
 }
 process.exit(0);

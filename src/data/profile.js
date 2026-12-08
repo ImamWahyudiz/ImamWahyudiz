@@ -42,6 +42,7 @@ export const profile = {
   projects: [
     {
       repo: 'Cherdocky',
+      featured: true,
       title: 'Cherdocky',
       summary: 'Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device.',
       image: './projects/cherdocky-preview.png',
@@ -60,6 +61,7 @@ export const profile = {
     {
       repo: 'pnetlab-mcp-server',
       title: 'pnetlab-mcp-server',
+      fork: true,
       summary: 'Fork of an MCP server that lets AI agents work with PNETLab network labs through its API.',
       image: './projects/pnetlab-mcp-architecture.svg',
       alt: 'pnetlab-mcp-server architecture: agent, MCP server and PNETLab API',
@@ -68,15 +70,17 @@ export const profile = {
     {
       repo: 'HMIT-UINSUKA/HMPS-Platform',
       title: 'HMPS Platform',
+      private: true,
       summary: 'Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern.',
       image: './projects/hmps-dashboard.svg',
       alt: 'HMPS Platform admin dashboard',
       tags: ['NestJS', 'PostgreSQL', 'Docker']
     },
     {
-      repo: 'Bank-statement-converter',
+      repo: 'IndahCodee/Bank-statement-converter',
       title: 'Bank Statement Converter',
-      summary: 'Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet.',
+      contributor: true,
+      summary: 'Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet. I contributed the BCA, BSI and BRI parsers to the IndahCodee project.',
       image: './projects/bank-converter-workflow.svg',
       alt: 'Bank statement converter workflow from bank PDFs to Odoo and Excel outputs',
       tags: ['JavaScript', 'Client-side', 'Odoo']

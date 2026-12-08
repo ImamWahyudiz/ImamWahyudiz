@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" role="img" aria-label="Imam Wahyudi: 6 merged and 3 open upstream pull requests across 3 organizations">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" role="img" aria-label="Imam Wahyudi: 6 merged and 3 open upstream pull requests to openSUSE, Kubernetes SIGs and OpenTelemetry">
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#00f2fe" stop-opacity="0.5"/>
@@ -11,7 +11,7 @@
     </radialGradient>
   </defs>
   <rect x="0.5" y="0.5" width="859" height="359" rx="16" fill="#030712" stroke="url(#edge)"/>
-  <circle cx="650" cy="180" r="170" fill="url(#glow)"/>
+  <circle cx="650" cy="176" r="170" fill="url(#glow)"/>
 
   <text x="48" y="92" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2" fill="#00f2fe">UPSTREAM CONTRIBUTOR</text>
   <text x="48" y="140" font-family="'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" fill="#f8fafc">Imam Wahyudi</text>
@@ -20,28 +20,29 @@
   <text x="48" y="262" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#00f2fe">6</text><text x="48" y="284" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1" fill="#94a3b8">MERGED</text>
   <text x="160" y="262" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#00f2fe">3</text><text x="160" y="284" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1" fill="#94a3b8">OPEN</text>
   <text x="272" y="262" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#00f2fe">3</text><text x="272" y="284" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1" fill="#94a3b8">ORGS</text>
-  <text x="48" y="326" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#64748b">upstream PRs to openSUSE, Kubernetes, OpenTelemetry</text>
+  <text x="48" y="326" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#64748b">upstream PRs to openSUSE, Kubernetes SIGs, OpenTelemetry</text>
 
-  <g transform="translate(650 180)">
-    <circle r="105" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="2 5"/>
-    <circle r="40" fill="#0b1220" stroke="url(#edge)" stroke-width="1.5"/>
+  <g transform="translate(650 176)">
+    <circle r="125" fill="none" stroke="#00f2fe" stroke-opacity="0.35" stroke-width="1"/>
+    <circle r="87" fill="none" stroke="#00f2fe" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="2 5"/>
+    <circle r="36" fill="#0b1220" stroke="url(#edge)" stroke-width="1.5"/>
     <text y="9" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#00f2fe">IW</text>
     <g>
-      <animateMotion dur="40s" begin="0s" repeatCount="indefinite" path="M 105,0 a 105,105 0 1,1 -210,0 a 105,105 0 1,1 210,0"/>
+      <animateMotion dur="40s" begin="0s" repeatCount="indefinite" path="M 125,0 a 125,125 0 1,1 -250,0 a 125,125 0 1,1 250,0"/>
       <circle r="7" fill="#00f2fe" stroke="#00f2fe" stroke-width="1.5"/>
       <rect x="-43" y="14" width="86" height="34" rx="6" fill="#030712" fill-opacity="0.85" stroke="#00f2fe" stroke-opacity="0.5"/>
       <text y="29" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#00f2fe">openSUSE</text>
       <text y="42" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#94a3b8">4 merged / 1 open</text>
     </g>
     <g>
-      <animateMotion dur="40s" begin="-13.333333333333334s" repeatCount="indefinite" path="M 105,0 a 105,105 0 1,1 -210,0 a 105,105 0 1,1 210,0"/>
+      <animateMotion dur="40s" begin="-13.333333333333334s" repeatCount="indefinite" path="M 125,0 a 125,125 0 1,1 -250,0 a 125,125 0 1,1 250,0"/>
       <circle r="7" fill="#a855f7" stroke="#a855f7" stroke-width="1.5"/>
       <rect x="-71" y="14" width="142" height="34" rx="6" fill="#030712" fill-opacity="0.85" stroke="#a855f7" stroke-opacity="0.5"/>
       <text y="29" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#a855f7">Kubernetes SIGs</text>
       <text y="42" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#94a3b8">1 merged</text>
     </g>
     <g>
-      <animateMotion dur="40s" begin="-26.666666666666668s" repeatCount="indefinite" path="M 105,0 a 105,105 0 1,1 -210,0 a 105,105 0 1,1 210,0"/>
+      <animateMotion dur="40s" begin="-26.666666666666668s" repeatCount="indefinite" path="M 125,0 a 125,125 0 1,1 -250,0 a 125,125 0 1,1 250,0"/>
       <circle r="7" fill="#38bdf8" stroke="#38bdf8" stroke-width="1.5"/>
       <rect x="-63" y="14" width="126" height="34" rx="6" fill="#030712" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.5"/>
       <text y="29" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#38bdf8">OpenTelemetry</text>

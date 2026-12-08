@@ -45,17 +45,21 @@ Checks whether the Markdown and llms.txt that docbuild generates from SUSE docum
 - **FastMCP server:** `docbuild-llms-mcp`, a read-only MCP server over the generated llms.txt and Markdown files.
 - **Navigation benchmark:** tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.
 
-44 tests. Evaluation report on SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
+<!-- HACKWEEK:START -->
+13 merged PRs | Tests: 44 | Evaluation report: SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
+<!-- HACKWEEK:END -->
 
 ## Featured projects
 
+<!-- PROJECTS:START -->
 | Project | What it is |
 | --- | --- |
 | [Cherdocky](https://github.com/ImamWahyudiz/Cherdocky) ([demo](https://imamwahyudiz.github.io/Cherdocky/)) | Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device. |
 | [ModelDrift](https://github.com/ImamWahyudiz/modeldrift) | Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes. |
 | [pnetlab-mcp-server](https://github.com/ImamWahyudiz/pnetlab-mcp-server) (fork) | Fork of an MCP server that lets AI agents work with PNETLab network labs through its API. |
-| [HMPS Platform](https://github.com/HMIT-UINSUKA/HMPS-Platform) | Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern. |
-| [Bank Statement Converter](https://github.com/IndahCodee/Bank-statement-converter) | Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet. My contributions to IndahCodee's project: the BCA, BSI and BRI parsers. |
+| HMPS Platform (private repo) | Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern. |
+| [Bank Statement Converter](https://github.com/IndahCodee/Bank-statement-converter) (contributor) | Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet. I contributed the BCA, BSI and BRI parsers to the IndahCodee project. |
+<!-- PROJECTS:END -->
 
 ## Skills
 

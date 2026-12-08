@@ -29,7 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          npm run fetch:data
+          npm run fetch:data -- --strict
           npm run build:readme
 
       - name: Commit changes
@@ -41,5 +41,6 @@ jobs:
             echo "No changes"
           else
             git commit -m "chore(data): refresh GitHub data"
+            git pull --rebase
             git push
           fi

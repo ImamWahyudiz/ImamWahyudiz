@@ -7,12 +7,15 @@ const { pathToFileURL } = require('node:url');
 const ROOT = path.join(__dirname, '..');
 const SVG_OUT = path.join(ROOT, 'public', 'constellation.svg');
 const README = path.join(ROOT, 'README.md');
-const START = '<!-- CONTRIB:START -->';
-const END = '<!-- CONTRIB:END -->';
 
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const mdCell = (s) => String(s).replace(/\|/g, '\\|').replace(/[\[\]]/g, '\\$&');
+const mdCell = (s) =>
+  String(s).replace(/\|/g, '\\|').replace(/[\[\]]/g, '\\$&').replace(/</g, '&lt;').replace(/`/g, '\\`');
+
+const orgLabels = (profile, github) =>
+  github.orgs.map((o) => (profile.orgMeta[o.name] || {}).label || o.name);
+const joinList = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(''));
 
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const SANS = "'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
@@ -21,7 +24,7 @@ const VIOLET = '#a855f7';
 
 function buildSvg(profile, github) {
   const W = 860, H = 360;
-  const cx = 650, cy = 180, r = 105;
+  const cx = 650, cy = 176, r = 125;
   const orgs = github.orgs;
   const label = (o) => (profile.orgMeta[o.name] || {}).label || o.name;
   const accent = (o) => (profile.orgMeta[o.name] || {}).accent || CYAN;
@@ -58,7 +61,7 @@ function buildSvg(profile, github) {
     .join('\n    ');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(profile.name)}: ${esc(github.stats.merged)} merged and ${esc(github.stats.open)} open upstream pull requests across ${esc(github.stats.orgs)} organizations">
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(profile.name)}: ${esc(github.stats.merged)} merged and ${esc(github.stats.open)} open upstream pull requests to ${esc(joinList(orgLabels(profile, github)))}">
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${CYAN}" stop-opacity="0.5"/>
@@ -77,11 +80,12 @@ function buildSvg(profile, github) {
   <text x="48" y="172" font-family="${SANS}" font-size="16" fill="#cbd5e1">${esc(profile.role)}</text>
   <line x1="48" y1="208" x2="400" y2="208" stroke="#1e293b"/>
   ${statsSvg}
-  <text x="48" y="326" font-family="${MONO}" font-size="11" fill="#64748b">upstream PRs to openSUSE, Kubernetes, OpenTelemetry</text>
+  <text x="48" y="326" font-family="${MONO}" font-size="11" fill="#64748b">upstream PRs to ${esc(orgLabels(profile, github).join(', '))}</text>
 
   <g transform="translate(${cx} ${cy})">
-    <circle r="${r}" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="2 5"/>
-    <circle r="40" fill="#0b1220" stroke="url(#edge)" stroke-width="1.5"/>
+    <circle r="${r}" fill="none" stroke="${CYAN}" stroke-opacity="0.35" stroke-width="1"/>
+    <circle r="${r - 38}" fill="none" stroke="${CYAN}" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="2 5"/>
+    <circle r="36" fill="#0b1220" stroke="url(#edge)" stroke-width="1.5"/>
     <text y="9" text-anchor="middle" font-family="${MONO}" font-size="26" font-weight="700" fill="${CYAN}">IW</text>
     ${nodes}
   </g>
@@ -111,19 +115,46 @@ function buildTable(profile, github) {
   return out;
 }
 
+function buildHackweek(profile, github) {
+  const hw = profile.hackweek;
+  const facts = [`${github.hackweek.mergedCount} merged PRs`, ...hw.facts.map((f) => `${f.label}: ${f.value}`)];
+  const { repo, number } = hw.followUp;
+  return `${facts.join(' | ')}. Upstream follow-up: [${repo}#${number}](https://github.com/${repo}/pull/${number}).`;
+}
+
+function buildProjects(profile) {
+  const rows = profile.projects.map((p) => {
+    const url = `https://github.com/${p.repo.includes('/') ? p.repo : 'ImamWahyudiz/' + p.repo}`;
+    const tag = p.private ? 'private repo' : p.contributor ? 'contributor' : p.fork ? 'fork' : '';
+    const name = p.private
+      ? mdCell(p.title)
+      : `[${mdCell(p.title)}](${url})${p.demo ? ` ([demo](${p.demo}))` : ''}`;
+    return `| ${name}${tag ? ` (${tag})` : ''} | ${mdCell(p.summary)} |`;
+  });
+  return '| Project | What it is |\n| --- | --- |\n' + rows.join('\n');
+}
+
+function replaceBlock(text, name, body) {
+  const start = `<!-- ${name}:START -->`;
+  const end = `<!-- ${name}:END -->`;
+  const s = text.indexOf(start);
+  const e = text.indexOf(end);
+  if (s === -1 || e === -1 || e < s) throw new Error(`README.md is missing ${name}:START/END markers`);
+  return text.slice(0, s + start.length) + '\n' + body + '\n' + text.slice(e);
+}
+
 async function main() {
   const { profile } = await import(pathToFileURL(path.join(ROOT, 'src', 'data', 'profile.js')).href);
   const github = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'github.json'), 'utf8'));
 
   fs.writeFileSync(SVG_OUT, buildSvg(profile, github));
 
-  const readme = fs.readFileSync(README, 'utf8');
-  const s = readme.indexOf(START);
-  const e = readme.indexOf(END);
-  if (s === -1 || e === -1 || e < s) throw new Error('README.md is missing CONTRIB:START/END markers');
-  const next = readme.slice(0, s + START.length) + '\n' + buildTable(profile, github) + '\n' + readme.slice(e);
-  fs.writeFileSync(README, next);
-  console.log('constellation.svg and README contributions updated');
+  let readme = fs.readFileSync(README, 'utf8');
+  readme = replaceBlock(readme, 'CONTRIB', buildTable(profile, github));
+  readme = replaceBlock(readme, 'HACKWEEK', buildHackweek(profile, github));
+  readme = replaceBlock(readme, 'PROJECTS', buildProjects(profile));
+  fs.writeFileSync(README, readme);
+  console.log('constellation.svg and README updated');
 }
 
 main().catch((err) => {
