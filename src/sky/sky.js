@@ -45,7 +45,7 @@ const onLine = (q, segs) => segs.some(([a, b]) => {
   return false;
 });
 
-export function mountSky(root, { renderSection, itemsFor }) {
+export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   const { name, role, socials } = profile;
   root.classList.add('sky');
   root.innerHTML = `
@@ -367,13 +367,29 @@ export function mountSky(root, { renderSection, itemsFor }) {
       hover(null, null, false);
       field.resize();
       render();
+      applyProgress();
       if (keep) world.querySelector(`.cst[data-id="${keep.id}"] .item[data-n="${keep.n}"]`)?.focus({ preventScroll: true });
     });
   });
 
+  /* ---------- Earth hand-off ---------- */
+  // While the camera is still rising (p < 1) the constellations are faint, shrunken silhouettes and the sky is inert.
+  let prog = null;
+  function applyProgress() {
+    if (!prog) return;
+    const { st, p } = prog, e = p * p * (3 - 2 * p), k0 = L.portrait ? 0.5 : 0.58;
+    root.classList.toggle('ascending', p < 1);
+    root.classList.toggle('labels-on', st.labelsOn);
+    root.style.setProperty('--cst-a', st.constellationAlpha);
+    field.look(st.starAlpha, st.starAlpha);
+    svg.style.transform = p < 1 ? `translateY(${(1 - e) * 0.05 * H}px) scale(${k0 + (1 - k0) * e})` : '';
+  }
+  const setProgress = (st, p) => { prog = { st, p }; applyProgress(); };
+  const setInteractive = (on) => { root.inert = !on; };
+
   /* ---------- Start ---------- */
   const deepLink = /^#\/?\w/.test(location.hash);
-  if (!reduced && !deepLink) {
+  if (intro && !reduced && !deepLink) {
     root.classList.add('intro');
     setTimeout(() => root.classList.remove('intro'), 1900); // last line: 4 x 110ms + 250ms delay + 1s draw
   }
@@ -382,4 +398,5 @@ export function mountSky(root, { renderSection, itemsFor }) {
   render();
   route(true);
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant')));
+  return { setProgress, setInteractive };
 }

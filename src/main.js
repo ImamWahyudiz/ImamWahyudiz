@@ -3,6 +3,7 @@ import github from './data/github.json';
 import { profile } from './data/profile.js';
 import { orgMeta } from './lib/orgView.js';
 import { mountSky } from './sky/sky.js';
+import { mountEarth } from './earth/scene.js';
 import { renderContributions } from './components/Contributions.js';
 import { renderHackWeek } from './components/HackWeek.js';
 import { renderProjects } from './components/Projects.js';
@@ -41,5 +42,12 @@ const itemsFor = (id) => ({
 
 document.addEventListener('DOMContentLoaded', () => {
   const app = document.getElementById('app');
-  if (app) mountSky(app, { renderSection: (id) => sections[id](), itemsFor });
+  if (!app) return;
+  // The page opens on Earth; the sky is inert until the ascent reaches it. Earth is the intro, so the sky skips its own.
+  const sky = mountSky(app, { renderSection: (id) => sections[id](), itemsFor, intro: false });
+  mountEarth(document.body, {
+    onProgress: sky.setProgress,
+    onArrive: () => sky.setInteractive(true),
+    onLeave: () => sky.setInteractive(false),
+  });
 });

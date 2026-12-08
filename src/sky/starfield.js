@@ -1,7 +1,7 @@
 // Canvas starfield: seeded stars with slow twinkle and subtle mouse parallax. Static when `still`.
 export function createStarfield(canvas, { still }) {
   const ctx = canvas.getContext('2d');
-  let field = [], mx = 0, my = 0, raf = 0;
+  let field = [], mx = 0, my = 0, raf = 0, bright = 1, sharp = 1;
   const t0 = performance.now();
 
   function resize() {
@@ -22,10 +22,10 @@ export function createStarfield(canvas, { still }) {
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     const t = (now - t0) / 1000;
     for (const st of field) {
-      ctx.globalAlpha = st.a * (still ? 1 : 0.75 + 0.25 * Math.sin(t * st.d * 1.6 + st.p));
+      ctx.globalAlpha = st.a * bright * (still ? 1 : 0.75 + 0.25 * Math.sin(t * st.d * 1.6 + st.p));
       ctx.fillStyle = st.d > 0.85 ? '#cfe9ff' : '#ffffff';
       ctx.beginPath();
-      ctx.arc(st.x + mx * st.d * 10, st.y + my * st.d * 10, st.r, 0, 6.283);
+      ctx.arc(st.x + mx * st.d * 10, st.y + my * st.d * 10, st.r * (1 + (1 - sharp) * 0.9), 0, 6.283);
       ctx.fill();
     }
     if (!still) raf = requestAnimationFrame(draw);
@@ -37,5 +37,10 @@ export function createStarfield(canvas, { still }) {
       my = e.clientY / innerHeight - 0.5;
     });
   }
-  return { resize };
+  // Atmosphere: dim, soft stars near the ground; bright, crisp stars in space (both 0..1).
+  function look(b, sh) {
+    bright = b; sharp = sh;
+    if (still) draw(performance.now());
+  }
+  return { resize, look };
 }

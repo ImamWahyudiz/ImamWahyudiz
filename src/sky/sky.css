@@ -23,8 +23,8 @@ body {
 .stars { position: fixed; inset: 0; width: 100%; height: 100%; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
 .sky.in .stars { transform: scale(1.12); opacity: .55; }
 
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
-#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 50% 0; }
+#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; opacity: var(--cst-a, 1); }
 .grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
 
 /* Constellations */
@@ -55,6 +55,15 @@ body {
 .sky.in .cst.active .item-label { opacity: .9; }
 .cst .star.hot { fill: var(--cyan); transform: scale(1.8); }
 .cst .glow.hot { opacity: 1; transform: scale(1.6); }
+
+/* Earth hand-off: while the camera rises the constellations are faint, unlabelled shapes and the chrome is hidden */
+.sky .label, .sky .sub { transition: opacity 500ms; }
+.sky.ascending .grid { opacity: 0; }
+.grid { transition: opacity 500ms; }
+.sky.ascending:not(.labels-on) :is(.label, .sub) { opacity: 0; }
+.sky.ascending:not(.labels-on) :is(.top, .hint) { opacity: 0; pointer-events: none; }
+.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); }
+.sky.ascending .cst .glow { opacity: .9; }
 
 /* Intro: lines draw in once, stars fade in */
 .sky.intro .cst line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sky-draw 1s ease-out forwards; animation-delay: calc(var(--i) * 110ms + 250ms); }
