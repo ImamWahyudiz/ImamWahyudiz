@@ -70,7 +70,7 @@ function packPortrait(W, H, subs) {
 }
 
 export function layoutSky(W, H, subs = {}) {
-  const portrait = W < 720 || W / H < 0.9;
+  const portrait = W < 720 || W / H <= 0.9;
   let k, place, sz;
   if (portrait) {
     const p = packPortrait(W, H, subs);

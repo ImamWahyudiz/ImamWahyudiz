@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutSky, labelBoxes, zoomTransform } from '../src/sky/layout.js';
+import { makeSubs } from '../src/sky/subs.js';
+import { placeTooltip } from '../src/sky/tooltip.js';
 
 const VIEWPORTS = [
   [1440, 900],
@@ -14,9 +16,15 @@ const VIEWPORTS = [
 const overlap = (a, b, gap = 0) =>
   a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 
-for (const [W, H] of VIEWPORTS) {
-  const tag = `${W}x${H}`;
-  const L = layoutSky(W, H);
+// Same strings production uses (real counts), plus the worst case of two-digit counts.
+const VARIANTS = [
+  ['real', makeSubs(6, 5, 6)],
+  ['worst', makeSubs(99, 99, 99)],
+];
+
+for (const [W, H] of VIEWPORTS) for (const [variant, subs] of VARIANTS) {
+  const tag = `${W}x${H} ${variant}`;
+  const L = layoutSky(W, H, subs);
 
   test(`constellation boxes do not overlap (${tag})`, () => {
     assert.equal(L.constellations.length, 5);
@@ -74,6 +82,20 @@ for (const [W, H] of VIEWPORTS) {
   }
 }
 
+test('portrait puts Contributions in the upper half and gives it the largest box', () => {
+  for (const [W, H] of [[768, 1024], [375, 812], [360, 640]]) {
+    const L = layoutSky(W, H, makeSubs(99, 99, 99));
+    const o = L.constellations.find((c) => c.id === 'contributions');
+    assert.ok(o.box.y + o.box.h / 2 < H / 2, `${W}x${H}: Contributions not in upper half`);
+    for (const c of L.constellations) assert.ok(o.box.w * o.box.h >= c.box.w * c.box.h, `${c.id} larger than Contributions`);
+  }
+});
+
+test('portrait threshold matches the CSS at exactly 0.9', () => {
+  assert.equal(layoutSky(900, 1000).portrait, true);
+  assert.equal(layoutSky(901, 1000).portrait, false);
+});
+
 test('portrait switches on narrow or tall viewports only', () => {
   assert.equal(layoutSky(1440, 900).portrait, false);
   assert.equal(layoutSky(1024, 768).portrait, false);
@@ -84,4 +106,34 @@ test('portrait switches on narrow or tall viewports only', () => {
 test('zoomTransform caps the scale at 2.8', () => {
   const tiny = { x: 100, y: 100, w: 10, h: 10 };
   assert.equal(zoomTransform(tiny, 1440, 900, { portrait: false, panelOpen: true }).s, 2.8);
+});
+
+const VP = { W: 1440, H: 900 };
+const SIZE = { w: 240, h: 100 };
+
+test('placeTooltip prefers right of star', () => {
+  const r = placeTooltip({ x: 400, y: 400 }, SIZE, VP);
+  assert.equal(r.side, 'right-above');
+  assert.ok(r.x > 400 && r.y + SIZE.h < 400);
+});
+
+test('placeTooltip flips left near right edge', () => {
+  const r = placeTooltip({ x: 1400, y: 400 }, SIZE, VP);
+  assert.ok(r.x + SIZE.w < 1400 && r.x >= 8 && r.x + SIZE.w <= VP.W - 8, JSON.stringify(r));
+});
+
+test('placeTooltip flips below near top edge', () => {
+  const r = placeTooltip({ x: 400, y: 40 }, SIZE, VP);
+  assert.ok(r.y > 40 && r.y >= 8, JSON.stringify(r));
+});
+
+test('placeTooltip never overlaps avoid rect', () => {
+  const avoid = { x: 880, y: 0, w: 560, h: 900 };
+  for (let x = 20; x < avoid.x; x += 20) // stars always sit left of the open panel
+    for (let y = 20; y <= 880; y += 40) {
+      const r = placeTooltip({ x, y }, SIZE, VP, avoid);
+      const hit = r.x < avoid.x + avoid.w && avoid.x < r.x + SIZE.w && r.y < avoid.y + avoid.h && avoid.y < r.y + SIZE.h;
+      assert.ok(!hit, `star ${x},${y} -> ${JSON.stringify(r)} overlaps the panel`);
+      assert.ok(r.x >= 8 && r.y >= 8 && r.x + SIZE.w <= VP.W - 8 && r.y + SIZE.h <= VP.H - 8, `outside viewport for ${x},${y}`);
+    }
 });
