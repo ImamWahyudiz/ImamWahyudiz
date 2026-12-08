@@ -123,9 +123,14 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
 
   const onKey = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || sectionOpen()) return;
-    const plain = !e.target.closest?.('a, button, input, textarea, select, [contenteditable]');
-    if ((e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && plain)) && p < 1) { e.preventDefault(); to(1); }
-    else if ((e.key === 'ArrowUp' || e.key === 'PageUp') && p > 0) { e.preventDefault(); to(0); }
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const plain = !e.target.closest?.('a, button');
+    const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && plain);
+    const up = e.key === 'ArrowUp' || e.key === 'PageUp';
+    if (!down && !up) return;
+    e.preventDefault(); // the ascent owns these keys, so the page never scrolls as well
+    if (down && p < 1) to(1);
+    else if (up && p > 0) to(0);
   };
 
   const onHash = () => { if (/^#\/?\w/.test(location.hash)) to(1, true); };

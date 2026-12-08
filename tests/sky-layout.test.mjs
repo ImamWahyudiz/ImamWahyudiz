@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { layoutSky, labelBoxes, zoomTransform } from '../src/sky/layout.js';
 import { makeSubs } from '../src/sky/subs.js';
 import { placeTooltip } from '../src/sky/tooltip.js';
+import { profile } from '../src/data/profile.js';
+import fs from 'node:fs';
+
+const github = JSON.parse(fs.readFileSync(new URL('../src/data/github.json', import.meta.url), 'utf8'));
 
 const VIEWPORTS = [
   [1440, 900],
@@ -18,7 +22,7 @@ const overlap = (a, b, gap = 0) =>
 
 // Same strings production uses (real counts), plus the worst case of two-digit counts.
 const VARIANTS = [
-  ['real', makeSubs(6, 5, 6)],
+  ['real', makeSubs(github.stats.merged, profile.projects.length, profile.skills.length)],
   ['worst', makeSubs(99, 99, 99)],
 ];
 
@@ -136,4 +140,11 @@ test('placeTooltip never overlaps avoid rect', () => {
       assert.ok(!hit, `star ${x},${y} -> ${JSON.stringify(r)} overlaps the panel`);
       assert.ok(r.x >= 8 && r.y >= 8 && r.x + SIZE.w <= VP.W - 8 && r.y + SIZE.h <= VP.H - 8, `outside viewport for ${x},${y}`);
     }
+});
+
+test('placeTooltip last resort stays inside the viewport even when avoid covers it', () => {
+  for (const avoid of [{ x: 0, y: 0, w: 1440, h: 900 }, { x: 100, y: 60, w: 1300, h: 840 }]) {
+    const r = placeTooltip({ x: 700, y: 450 }, SIZE, VP, avoid);
+    assert.ok(r.x >= 8 && r.y >= 8 && r.x + SIZE.w <= VP.W - 8 && r.y + SIZE.h <= VP.H - 8, JSON.stringify(r));
+  }
 });

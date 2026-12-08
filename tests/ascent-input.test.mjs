@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+// createAscent talks to window globals; give it a fake target that records listeners.
+function setup(sectionOpen = false) {
+  const handlers = {};
+  globalThis.addEventListener = (t, fn) => { handlers[t] = fn; };
+  globalThis.removeEventListener = (t) => { delete handlers[t]; };
+  globalThis.innerHeight = 800;
+  globalThis.location = { hash: '' };
+  globalThis.requestAnimationFrame = () => 1;
+  globalThis.cancelAnimationFrame = () => {};
+  return import('../src/earth/ascent.js').then(({ createAscent }) => {
+    const log = [];
+    const a = createAscent({ reduced: true, sectionOpen: () => sectionOpen, onChange: (p) => log.push(p), onArrive: () => log.push('arrive'), onLeave: () => log.push('leave') });
+    return { a, handlers, log };
+  });
+}
+const key = (k, extra = {}) => {
+  const e = { key: k, target: { closest: () => null }, prevented: false, preventDefault() { this.prevented = true; }, ...extra };
+  return e;
+};
+
+test('ArrowDown/PageDown ascend and prevent the page scroll', async () => {
+  const { a, handlers } = await setup();
+  const e = key('ArrowDown');
+  handlers.keydown(e);
+  assert.equal(e.prevented, true);
+  assert.equal(a.p, 1);
+  a.destroy();
+});
+
+test('ArrowUp descends and prevents default; arrows still prevent default when already at the end', async () => {
+  const { a, handlers } = await setup();
+  handlers.keydown(key('ArrowDown'));
+  const up = key('ArrowUp');
+  handlers.keydown(up);
+  assert.equal(up.prevented, true);
+  assert.equal(a.p, 0);
+  const upAgain = key('ArrowUp'), downFromTop = key('ArrowDown');
+  handlers.keydown(upAgain);
+  assert.equal(upAgain.prevented, true, 'no page scroll even though there is nowhere to go');
+  handlers.keydown(downFromTop);
+  assert.equal(a.p, 1);
+  const downAtEnd = key('ArrowDown');
+  handlers.keydown(downAtEnd);
+  assert.equal(downAtEnd.prevented, true);
+  a.destroy();
+});
+
+test('keys are ignored when a section is open, with a modifier, or inside a form field', async () => {
+  const open = await setup(true);
+  const e1 = key('ArrowDown');
+  open.handlers.keydown(e1);
+  assert.equal(e1.prevented, false);
+  assert.equal(open.a.p, 0);
+  open.a.destroy();
+
+  const { a, handlers } = await setup();
+  const e2 = key('ArrowDown', { ctrlKey: true });
+  handlers.keydown(e2);
+  assert.equal(e2.prevented, false);
+  const e3 = key('ArrowDown', { target: { closest: () => ({}) } });
+  handlers.keydown(e3);
+  assert.equal(e3.prevented, false);
+  assert.equal(a.p, 0);
+  a.destroy();
+});
+
+test('a wheel gesture upward at the end descends; the sky root leaves downward wheel alone', async () => {
+  const { a, handlers } = await setup();
+  a.to(1, true);
+  const down = { deltaY: 120, deltaMode: 0, ctrlKey: false, prevented: false, preventDefault() { this.prevented = true; } };
+  handlers.wheel(down);
+  assert.equal(down.prevented, false);
+  const up = { ...down, deltaY: -120, prevented: false, preventDefault() { this.prevented = true; } };
+  handlers.wheel(up);
+  assert.equal(up.prevented, true);
+  assert.equal(a.p, 0);
+  a.destroy();
+});

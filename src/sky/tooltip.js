@@ -24,7 +24,10 @@ export function placeTooltip(star, size, { W, H }, avoid) {
     const left = avoid.x - w - MARGIN;
     const right = avoid.x + avoid.w + MARGIN;
     [x, y] = clamp(star.x < avoid.x + avoid.w / 2 && left >= MARGIN ? left : right, y);
-    if (overlaps(x, y, w, h, avoid)) y = avoid.y - h - MARGIN >= MARGIN ? avoid.y - h - MARGIN : avoid.y + avoid.h + MARGIN;
+    if (overlaps(x, y, w, h, avoid)) {
+      y = avoid.y - h - MARGIN >= MARGIN ? avoid.y - h - MARGIN : avoid.y + avoid.h + MARGIN;
+      y = Math.min(Math.max(y, MARGIN), H - MARGIN - h); // last resort: stay on screen even if it overlaps
+    }
   }
   return { x, y, side: 'clamped' };
 }
