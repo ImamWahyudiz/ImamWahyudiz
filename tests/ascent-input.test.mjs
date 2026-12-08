@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 // createAscent talks to window globals; give it a fake target that records listeners.
-function setup(sectionOpen = false) {
+function setup(sectionOpen = false, reduced = true) {
   const handlers = {};
   globalThis.addEventListener = (t, fn) => { handlers[t] = fn; };
   globalThis.removeEventListener = (t) => { delete handlers[t]; };
@@ -12,7 +12,7 @@ function setup(sectionOpen = false) {
   globalThis.cancelAnimationFrame = () => {};
   return import('../src/earth/ascent.js').then(({ createAscent }) => {
     const log = [];
-    const a = createAscent({ reduced: true, sectionOpen: () => sectionOpen, onChange: (p) => log.push(p), onArrive: () => log.push('arrive'), onLeave: () => log.push('leave') });
+    const a = createAscent({ reduced, sectionOpen: () => sectionOpen, onChange: (p) => log.push(p), onArrive: () => log.push('arrive'), onLeave: () => log.push('leave') });
     return { a, handlers, log };
   });
 }
@@ -91,5 +91,17 @@ test('one upward wheel notch at the sky root does not descend; accumulated scrol
   assert.equal(a.p, 1, 'a single notch stays in the sky');
   handlers.wheel(wheel(-100));
   assert.equal(a.p, 0, 'continued upward scrolling returns to Earth');
+  a.destroy();
+});
+
+test('non-reduced wheel and touch commit all the way to 1 instead of stalling mid-air', async () => {
+  const { a, handlers } = await setup(false, false);
+  const wheel = (deltaY) => ({ deltaY, deltaMode: 0, ctrlKey: false, prevented: false, preventDefault() { this.prevented = true; } });
+  handlers.wheel(wheel(80));
+  assert.equal(a.target, 1, 'a single downward wheel notch commits full ascent to sky');
+  a.to(0, true);
+  handlers.touchstart({ touches: [{ clientY: 400 }] });
+  handlers.touchmove({ touches: [{ clientY: 360 }], cancelable: true, preventDefault() {} });
+  assert.equal(a.target, 1, 'a short upward swipe commits full ascent to sky');
   a.destroy();
 });

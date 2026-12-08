@@ -115,9 +115,10 @@
   justify-content: space-between; gap: 2cqw; flex-wrap: wrap; padding: .6cqw 2.4cqw; background: #e8f1ff; color: #04060d;
   font: 500 max(10.5px, 1.75cqw) / 1.3 var(--font-mono); }
 .board__plate nav { display: flex; gap: 1.2cqw; align-items: center; }
-.board__plate a { color: #04060d; font-weight: 600; border-bottom: 1px solid currentColor; padding: 6px 0 3px; }
-.board__plate a:hover { color: #6b21a8; }
-.board__plate a:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; box-shadow: none; }
+.board__plate a, .board__plate button { color: #04060d; font: inherit; font-weight: 600; background: none; border: 0;
+  border-bottom: 1px solid currentColor; padding: 6px 0 3px; cursor: pointer; }
+.board__plate a:hover, .board__plate button:hover { color: #6b21a8; }
+.board__plate a:focus-visible, .board__plate button:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; box-shadow: none; }
 
 /* Gooseneck lamps above the face, and the light they throw down onto it */
 .board__arms { position: absolute; z-index: 3; left: 0; right: 0; top: -7.5cqw; height: 7.5cqw; pointer-events: none; }

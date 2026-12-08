@@ -52,7 +52,10 @@ export function ascentState(input) {
   };
 }
 
+const WHEEL_ENTER = 60; // px of downward wheel travel needed to ascend from Earth
 const WHEEL_LEAVE = 150; // px of upward wheel travel needed to leave the sky root
+const TOUCH_ENTER = 28; // px of upward swipe needed to ascend from Earth
+const TOUCH_LEAVE = 36; // px of downward swipe needed to leave the sky root
 const MAX_SPEED = 1 / 1500; // a full ascent takes at least 1.5 s however hard the input
 // One animation step toward `target`: exponential ease with a speed cap, landing exactly.
 export function stepProgress(p, target, dt) {
@@ -89,17 +92,14 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     } else if (!raf && p !== target) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
-  // Wheel and touch deltas move the target; a short pause after the input finishes the move near either end.
-  function nudge(dp) {
+  // Commit-on-scroll: crossing a small threshold always completes the move to 0 or 1 so users never get stuck mid-air.
+  function commit(dest) {
     if (reduced) {
       if (performance.now() < lock) return;
-      if (dp > 0 && p < 1) { lock = performance.now() + 600; to(1); }
-      else if (dp < 0 && p >= 1) { lock = performance.now() + 600; to(0); }
+      if (dest !== p) { lock = performance.now() + 600; to(dest); }
       return;
     }
-    to(target + dp);
-    clearTimeout(idle);
-    idle = setTimeout(() => { if (target >= 0.9) to(1); else if (target <= 0.04) to(0); }, 260);
+    if (target !== dest) to(dest);
   }
 
   // Own the gesture while we are off the sky root; at the root only an upward scroll (descend) counts.
@@ -111,15 +111,20 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * H : e.deltaY;
     if (!owns(dy)) { wheelAcc = 0; return; }
     e.preventDefault();
-    // At the sky root one stray notch must not descend: upward scrolling has to add up first (it resets after a pause).
-    if (p >= 1 && target >= 1) {
-      const now = performance.now();
-      wheelAcc = now - wheelAt > 400 ? dy : wheelAcc + dy;
-      wheelAt = now;
-      if (wheelAcc > -WHEEL_LEAVE) return;
+    const now = performance.now();
+    // Reset accumulation after a pause or direction flip.
+    wheelAcc = now - wheelAt > 400 || (wheelAcc !== 0 && Math.sign(wheelAcc) !== Math.sign(dy)) ? dy : wheelAcc + dy;
+    wheelAt = now;
+    if (dy > 0 && target < 1 && wheelAcc >= WHEEL_ENTER) {
+      wheelAcc = 0;
+      commit(1);
+    } else if (dy < 0 && target > 0) {
+      const need = p >= 1 && target >= 1 ? WHEEL_LEAVE : WHEEL_ENTER;
+      if (wheelAcc <= -need) {
+        wheelAcc = 0;
+        commit(0);
+      }
     }
-    wheelAcc = 0;
-    nudge(dy / (2 * H));
   };
 
   const onTouchStart = (e) => { drag = !sectionOpen() && e.touches.length === 1 ? { y: e.touches[0].clientY, acc: 0 } : null; };
@@ -127,11 +132,17 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     if (!drag || e.touches.length !== 1) return;
     const y = e.touches[0].clientY, dy = drag.y - y;
     drag.y = y; drag.acc += dy;
-    // Finger up = scroll down = ascend. At the sky root a swipe must travel 14px down so taps never descend.
-    if (p >= 1 && target >= 1 && drag.acc > -14) return;
+    // Finger up = scroll down = ascend. At the sky root a swipe must travel TOUCH_LEAVE px down so taps never descend.
+    if (p >= 1 && target >= 1 && drag.acc > -TOUCH_LEAVE) return;
     if (!owns(dy)) return;
     if (e.cancelable) e.preventDefault();
-    nudge(dy / (1.5 * innerHeight));
+    if (drag.acc >= TOUCH_ENTER && target < 1) {
+      drag.acc = 0;
+      commit(1);
+    } else if (drag.acc <= -TOUCH_LEAVE && target > 0) {
+      drag.acc = 0;
+      commit(0);
+    }
   };
   const onTouchEnd = () => { drag = null; };
 
@@ -159,6 +170,7 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
 
   return {
     get p() { return p; },
+    get target() { return target; },
     to,
     emit: () => emit(p),
     destroy() {

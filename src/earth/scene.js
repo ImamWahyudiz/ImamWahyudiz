@@ -94,10 +94,10 @@ function markup() {
             <h1 class="board__name"><span class="board__first">${esc(first)}</span> <span class="board__last">${esc(rest.join(' '))}</span></h1>
             <p class="board__pitch"><span>${esc(tagline[0])}</span> <span>${esc(tagline[1])}</span></p>
           </div>
-          <button class="board__cue" type="button"><svg class="board__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5 8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg><span class="board__cue-txt">Look up<span class="sr-only"> to the sky</span></span></button>
+          <button class="board__cue" type="button" aria-label="Explore portfolio in the sky"><svg class="board__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5 8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg><span class="board__cue-txt">Explore<span class="sr-only"> portfolio in the sky</span></span></button>
           <footer class="board__plate">
             <p>${esc(occupation)} &middot; ${esc(location)}</p>
-            <nav aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">&middot;</span><a href="mailto:${esc(socials.email)}">Email</a></nav>
+            <nav aria-label="Elsewhere"><button class="board__porto" type="button">Portfolio</button><span aria-hidden="true">&middot;</span><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">&middot;</span><a href="mailto:${esc(socials.email)}">Email</a></nav>
           </footer>
         </div>
         <div class="board__beams" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -232,6 +232,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   addEventListener('resize', () => { measure(); render(asc.p); });
   document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
+  earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));
 
   // Initial state: reports progress and tells the sky whether it starts interactive.
   asc.emit();

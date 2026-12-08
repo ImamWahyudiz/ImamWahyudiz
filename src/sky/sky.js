@@ -9,6 +9,10 @@ import { placeTooltip } from './tooltip.js';
 
 const SUBS = makeSubs(github.stats.merged, profile.projects.length, profile.skills.length);
 const ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM10 2.5v11" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+const CHEV_L = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10.5 3.5 6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV_R = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 3.5 10 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARR_L = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.5 8H3.5M7.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARR_D = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.5v9M4 8.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -36,7 +40,7 @@ const onLine = (q, segs) => segs.some(([a, b]) => {
   return false;
 });
 
-export function mountSky(root, { renderSection, itemsFor }) {
+export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   const { name, role, socials } = profile;
   root.classList.add('sky');
   root.innerHTML = `
@@ -47,10 +51,17 @@ export function mountSky(root, { renderSection, itemsFor }) {
     </svg>
     <div class="top">
       <header class="id"><p class="name">${esc(name)}</p><p class="role">${esc(role)}</p></header>
-      <div class="crumb"><button id="back" type="button" title="Back to the sky (Esc)" aria-keyshortcuts="Escape">Sky</button><span aria-hidden="true">/</span><span id="crumb-name"></span></div>
+      <div class="crumb"><button id="back" type="button" title="Back to the sky (Esc)" aria-keyshortcuts="Escape">${ARR_L}<span>Sky</span></button><span class="crumb__sep" aria-hidden="true">/</span><span id="crumb-name"></span></div>
       <nav class="links" aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:${esc(socials.email)}">Email</a></nav>
     </div>
-    <p class="corner hint">Pick a constellation to open it<span class="keys"> &nbsp;·&nbsp; keys <kbd>1</kbd>–<kbd>5</kbd> &nbsp;·&nbsp; <kbd>Esc</kbd> goes back${coarse ? '' : ' &nbsp;·&nbsp; scroll up for Earth'}</span></p>
+    <div class="stage-nav" aria-label="Switch constellation">
+      <button class="stage-btn stage-btn--prev" id="prev-cst" type="button" aria-label="Previous constellation" aria-keyshortcuts="ArrowLeft">${CHEV_L}</button>
+      <button class="stage-btn stage-btn--next" id="next-cst" type="button" aria-label="Next constellation" aria-keyshortcuts="ArrowRight">${CHEV_R}</button>
+    </div>
+    <div class="corner sky-foot">
+      <button class="earth-btn" id="to-earth" type="button" title="Return to Earth">${ARR_D}<span>Earth</span></button>
+      <p class="hint">Select a constellation</p>
+    </div>
     <aside class="panel" id="panel" aria-label="Details" tabindex="-1">
       <div class="panel__bar"><button class="panel-close" type="button" aria-expanded="true" aria-controls="panel-body">${ICON}<span>Hide details</span></button></div>
       <div class="panel__body" id="panel-body"></div>
@@ -60,7 +71,8 @@ export function mountSky(root, { renderSection, itemsFor }) {
 
   const $ = (s) => root.querySelector(s);
   const svg = $('#sky'), world = $('#world'), panel = $('#panel'), body = $('#panel-body');
-  const crumb = $('.crumb'), closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
+  const crumb = $('.crumb'), stageNav = $('.stage-nav'), prevBtn = $('#prev-cst'), nextBtn = $('#next-cst');
+  const foot = $('.sky-foot'), earthBtn = $('#to-earth'), closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
   const field = createStarfield($('.stars'), { still: reduced });
 
   let interactive = true, queued = null, W, H, L, current = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
@@ -77,14 +89,16 @@ export function mountSky(root, { renderSection, itemsFor }) {
       const its = items[c.id].slice(0, c.stars.length);
       itemStars[c.id] = c.stars.map((s, i) => [s.r, i]).sort((a, b) => b[0] - a[0]).slice(0, its.length).map((x) => x[1]);
       const own = boxes.filter((b) => b.id === c.id);
-      const x0 = Math.min(c.box.x, ...own.map((b) => b.x)), y0 = Math.min(c.box.y, ...own.map((b) => b.y));
-      const x1 = Math.max(c.box.x + c.box.w, ...own.map((b) => b.x + b.w)), y1 = Math.max(c.box.y + c.box.h, ...own.map((b) => b.y + b.h));
+      const lb = own.find((b) => b.kind === 'label');
+      const x0 = Math.min(c.box.x, ...own.map((b) => b.x)) - 10, y0 = Math.min(c.box.y, ...own.map((b) => b.y)) - 4;
+      const x1 = Math.max(c.box.x + c.box.w, ...own.map((b) => b.x + b.w)) + 10, y1 = Math.max(c.box.y + c.box.h, ...own.map((b) => b.y + b.h)) + 4;
       return `<g class="cst" data-id="${c.id}" style="--i:${ci}">
         <a class="cst-link" href="#/${c.id}" aria-label="${esc(c.name)}: ${esc(c.subText)}">
           <rect class="hit" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           <rect class="ring" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           ${c.lines.map(([a, b]) => `<line pathLength="1" x1="${c.stars[a].x}" y1="${c.stars[a].y}" x2="${c.stars[b].x}" y2="${c.stars[b].y}"/>`).join('')}
           ${c.stars.map((s, i) => `<circle class="glow" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r * 5}"/><circle class="star" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r}"/>`).join('')}
+          ${lb ? `<rect class="label-pill" x="${lb.x - 10}" y="${lb.y - 4}" width="${lb.w + 20}" height="${lb.h + 8}" rx="11"/>` : ''}
           <text class="label" x="${c.label.x}" y="${c.label.y}" text-anchor="${c.label.anchor}">${esc(c.name)}</text>
           <text class="sub" x="${c.sub.x}" y="${c.sub.y}" text-anchor="${c.label.anchor}">${esc(c.subText)}</text>
         </a>
@@ -113,6 +127,18 @@ export function mountSky(root, { renderSection, itemsFor }) {
       });
     });
     crumb.inert = !current; // the invisible "Sky" button is not a tab stop at the root
+    stageNav.inert = !current;
+    foot.inert = !!current;
+    if (current) {
+      const idx = L.constellations.findIndex((c) => c.id === current);
+      const len = L.constellations.length;
+      const prev = L.constellations[(idx - 1 + len) % len];
+      const next = L.constellations[(idx + 1) % len];
+      prevBtn.title = `Previous: ${prev.name} (←)`;
+      prevBtn.setAttribute('aria-label', `Previous: ${prev.name}`);
+      nextBtn.title = `Next: ${next.name} (→)`;
+      nextBtn.setAttribute('aria-label', `Next: ${next.name}`);
+    }
     syncPanel();
   }
 
@@ -348,13 +374,26 @@ export function mountSky(root, { renderSection, itemsFor }) {
     else { history.replaceState(null, '', location.pathname + location.search); route(false); }
   }
 
+  function step(dir) {
+    if (!current) return;
+    const idx = L.constellations.findIndex((c) => c.id === current);
+    if (idx < 0) return;
+    const len = L.constellations.length;
+    goTo(L.constellations[(idx + dir + len) % len].id);
+  }
+
   addEventListener('hashchange', () => route(false));
   $('#back').addEventListener('click', leave);
+  prevBtn.addEventListener('click', () => step(-1));
+  nextBtn.addEventListener('click', () => step(1));
+  earthBtn.addEventListener('click', () => onDescend?.());
   closeBtn.addEventListener('click', () => setCollapsed(true));
   reopen.addEventListener('click', () => setCollapsed(false));
   addEventListener('keydown', (e) => {
     if (!interactive || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, [contenteditable]')) return;
     if (e.key === 'Escape' && current) { leave(); return; }
+    if (current && e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
+    if (current && e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
     const c = L.constellations.find((x) => x.key === e.key);
     if (c) goTo(c.id);
   });
