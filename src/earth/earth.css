@@ -1,0 +1,205 @@
+/* Earth: late-dusk opening scene. Flat layered silhouettes, one lit billboard. Layers translate down with --g (0..1). */
+@font-face {
+  font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('../assets/fonts/big-shoulders-display-800-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
+}
+
+.e-sky {
+  position: fixed; inset: 0;
+  --s0: #070a22; --s1: #1a1a52; --s2: #5a3478; --s3: #b25a7a;
+  background: linear-gradient(180deg, var(--s0) 0, var(--s1) calc(var(--hz, 60vh) * .5), var(--s2) calc(var(--hz, 60vh) * .85), var(--s3) var(--hz, 60vh), var(--s3));
+}
+.e-sky, .earth { --hz: 60vh; --road: clamp(96px, 17vh, 180px); --post: clamp(56px, 13vh, 130px); --steel: #161c36; --rim: rgba(176, 194, 255, .34); }
+.e-sky[hidden], .earth[hidden] { display: none; }
+
+.earth { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.e-layer { position: absolute; left: 0; right: 0; opacity: var(--ga, 1); will-change: transform;
+  transform: translate3d(0, calc(var(--g, 0) * var(--k) * 95vh), 0); }
+
+/* Horizon glow: a thin orange band that fades up into violet */
+.e-glow { top: calc(var(--hz) - 15vh); height: 15vh; opacity: var(--glow, 1);
+  background: linear-gradient(to top, rgba(255, 150, 70, .8), rgba(255, 100, 120, .32) 38%, rgba(168, 85, 247, .1) 75%, transparent); }
+.e-glow::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #ffb36b 18%, #ffd09a 50%, #ffb36b 82%, transparent); }
+
+/* Far: city skyline, distant trees, hazy plain */
+.e-far { top: calc(var(--hz) - 13vh); bottom: 0; opacity: var(--far, 1); }
+.e-skyline { position: absolute; top: 0; right: 3vw; width: calc(100% - 3vw); height: 13vh; }
+.e-trees { position: absolute; top: 6vh; left: 0; width: 100%; height: 7vh; }
+.e-far__plain { position: absolute; left: 0; right: 0; top: 13vh; bottom: 0;
+  background: linear-gradient(#3a2c63 0, #2a2258 1.4vh, #1c1745 40%, #14103a); }
+
+/* Mid: nearer, darker plain with a gentle swell */
+.e-mid { top: calc(var(--hz) + 6vh); bottom: 0; }
+.e-mid svg { position: absolute; top: 0; left: 0; width: 100%; height: 3vh; display: block; }
+.e-mid__plain { position: absolute; left: 0; right: 0; top: calc(3vh - 1px); bottom: 0; background: linear-gradient(#14103a, #0b0a25); }
+
+/* Road: two lanes in opposite directions. Every marking is a background of the road itself, so the cars
+   (children) always paint over them: a dashed yellow centre line between the lanes, solid white edge lines. */
+.e-road { bottom: 0; height: var(--road); border-top: 1px solid rgba(150, 170, 255, .22);
+  background:
+    linear-gradient(rgba(200, 212, 255, .28), rgba(200, 212, 255, .28)) 0 12% / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, rgba(232, 190, 96, .55) 0 40px, transparent 40px 92px) 0 calc(50% - 1px) / 100% 3px no-repeat,
+    linear-gradient(rgba(200, 212, 255, .2), rgba(200, 212, 255, .2)) 0 94% / 100% 2px no-repeat,
+    linear-gradient(#0d0f25, #070815); }
+.e-road::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 3.5vh;
+  background: linear-gradient(transparent, rgba(7, 8, 24, .9)); }
+.cars { position: absolute; inset: 0; }
+.cars__defs { position: absolute; }
+.cars__lane { position: absolute; left: 0; right: 0; height: 0; }
+.cars__lane--far { top: 44%; --cw: clamp(78px, 9vw, 140px); }
+.cars__lane--near { top: 89%; --cw: clamp(100px, 12vw, 190px); }
+.car { position: absolute; left: 0; bottom: 0; width: var(--cw); aspect-ratio: 200 / 64; will-change: transform; }
+
+/* ---------- Billboard ----------
+   A steel roadside sign: poles to the ground behind the road, a catwalk with a railing and a ladder,
+   three gooseneck lamps lighting a dark printed poster. The portrait is an "extension" breaking out of the top.
+   All sizes are in cqw of the rig so the whole sign scales as one object. */
+.board { bottom: calc(var(--road) - 10px); }
+.board__rig { --bw: min(46vw, 640px, 74vh); position: relative; width: var(--bw); margin-left: clamp(24px, 9vw, 180px);
+  container-type: inline-size; }
+
+.board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 39% 1fr;
+  grid-template-areas: '. copy' 'plate plate'; color: #e8f1ff;
+  border: max(3px, .7cqw) solid #10152a; border-radius: 2px;
+  box-shadow: 0 0 0 1px #262d48, 0 1.2cqw 3cqw rgba(0, 0, 0, .6);
+  background:
+    radial-gradient(28cqw 22cqw at 52% 0, rgba(255, 214, 150, .16), transparent 70%),
+    radial-gradient(28cqw 22cqw at 74% 0, rgba(255, 214, 150, .16), transparent 70%),
+    radial-gradient(28cqw 22cqw at 95% 0, rgba(255, 214, 150, .14), transparent 70%),
+    linear-gradient(90deg, rgba(255, 255, 255, .03), transparent 2px, transparent calc(100% - 1px), rgba(0, 0, 0, .45)) 0 0 / 25% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .85 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 30% 100%, #16204a, transparent 60%),
+    linear-gradient(180deg, #0c1330, #070b1c); }
+
+/* The cut-out stands on the plate and fills the face height, inside the frame */
+.board__person { position: absolute; z-index: 1; left: 3%; top: 2cqw; bottom: var(--plate-h); aspect-ratio: 493 / 613; }
+.board__person img { display: block; width: 100%; height: 100%; filter: saturate(.88) contrast(1.04) brightness(.94); }
+.board__grade { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: soft-light;
+  background: linear-gradient(185deg, rgba(255, 196, 120, .95), rgba(255, 196, 120, .25) 32%, rgba(40, 52, 120, .55) 72%, rgba(14, 18, 60, .9)); }
+
+.board__copy { grid-area: copy; position: relative; z-index: 2; padding: 2.6cqw 4cqw 2cqw 0; }
+.board__name { margin: 0; font-family: 'Big Shoulders Display', 'Arial Narrow', 'Roboto Condensed', sans-serif; font-weight: 800;
+  text-transform: uppercase; line-height: .8; }
+.board__name span { display: block; }
+.board__first { font-size: 17.5cqw; letter-spacing: .01em; color: transparent;
+  -webkit-text-stroke: max(1.5px, .32cqw) #00f2fe; text-shadow: 0 0 2.4cqw rgba(0, 242, 254, .22); }
+.board__last { margin-top: 1.2cqw; font-size: 9.4cqw; letter-spacing: .045em; color: #e8f1ff; }
+.board__pitch { margin: 2.2cqw 0 0; font: italic 400 4.3cqw / 1.02 'Instrument Serif', Georgia, serif; }
+.board__pitch span { display: block; }
+.board__pitch span + span { color: #a855f7; padding-left: 3cqw; }
+
+/* The sticker: the ascend control, slapped on over the right edge */
+.board__cue { position: absolute; z-index: 4; right: 3cqw; top: 9cqw; width: max(64px, 13.5cqw); aspect-ratio: 1;
+  display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  color: #04060d; transform: rotate(-11deg);
+  font: 800 max(13px, 2.9cqw) / .9 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, #a855f7, #fff 25%), #a855f7 46%, color-mix(in srgb, #a855f7, #000 15%));
+  box-shadow: inset 0 0 0 max(3px, .55cqw) #a855f7, inset 0 0 0 max(4px, .75cqw) rgba(4, 6, 13, .55), .5cqw .9cqw 1.4cqw rgba(0, 0, 0, .5);
+  transition: transform 200ms; }
+.board__cue-txt { max-width: 7ch; text-align: center; }
+.board__cue-arrow { width: 1.1em; height: 1.1em; margin-bottom: .1em; animation: e-bob 1.8s ease-in-out infinite; }
+.board__cue:hover { transform: rotate(-6deg) scale(1.04); }
+.board__cue:focus-visible { outline: 3px solid #e8f1ff; outline-offset: 4px; box-shadow: inset 0 0 0 max(3px, .55cqw) #a855f7, 0 0 0 9px rgba(0, 242, 254, .35); }
+@keyframes e-bob { 50% { transform: translateY(-3px); } }
+
+.is-loaded > .board__grade { opacity: 1; }
+
+/* Bottom plate: a pale strip with the small print */
+.board__face { --plate-h: max(30px, 5.6cqw); }
+.board__plate { grid-area: plate; position: relative; z-index: 2; min-height: var(--plate-h); display: flex; align-items: center;
+  justify-content: space-between; gap: 2cqw; flex-wrap: wrap; padding: .6cqw 2.4cqw; background: #e8f1ff; color: #04060d;
+  font: 500 max(10.5px, 1.75cqw) / 1.3 var(--font-mono); }
+.board__plate nav { display: flex; gap: 1.2cqw; align-items: center; }
+.board__plate a { color: #04060d; font-weight: 600; border-bottom: 1px solid currentColor; padding: 6px 0 3px; }
+.board__plate a:hover { color: #6b21a8; }
+.board__plate a:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; box-shadow: none; }
+
+/* Gooseneck lamps above the face, and the light they throw down onto it */
+.board__arms { position: absolute; z-index: 3; left: 0; right: 0; top: -7.5cqw; height: 7.5cqw; pointer-events: none; }
+.board__arms i { position: absolute; bottom: 0; width: 5cqw; height: 100%;
+  border: max(2px, .45cqw) solid var(--steel); border-right: 0; border-bottom: 0; border-radius: 3.4cqw 0 0 0;
+  box-shadow: inset 1px 1px 0 var(--rim); }
+.board__arms i::after { content: ''; position: absolute; right: -2cqw; top: -.2cqw; width: 4cqw; height: 1.7cqw;
+  border-radius: 2cqw 2cqw .5cqw .5cqw; background: linear-gradient(#2a3150, #10142a 60%);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -.45cqw 0 #ffe9bd, 0 .8cqw 1.8cqw .2cqw rgba(255, 214, 150, .55); }
+/* each stalk rises from the frame and hooks forward; the lamp hangs at its end, 5cqw to the right of the stalk */
+.board__arms i:nth-child(1) { left: 44%; }
+.board__arms i:nth-child(2) { left: 66%; }
+.board__arms i:nth-child(3) { left: 87%; }
+.board__beams { position: absolute; z-index: 3; inset: -6cqw 0 0; pointer-events: none; mix-blend-mode: screen; }
+.board__beams i { position: absolute; top: 0; height: 74%; width: 30cqw; transform: translateX(-50%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(255, 226, 170, .34), rgba(255, 226, 170, .1) 45%, rgba(255, 226, 170, 0)); }
+.board__beams i:nth-child(1) { left: calc(44% + 5cqw); }
+.board__beams i:nth-child(2) { left: calc(66% + 5cqw); }
+.board__beams i:nth-child(3) { left: calc(87% + 5cqw); width: 22cqw; }
+
+/* Structure below the face: catwalk deck with railing, an I-beam, two poles into the ground, a ladder */
+.board__base { position: relative; height: var(--post); pointer-events: none; }
+.board__base i { position: absolute; display: block; }
+.board__rail { left: -1.5cqw; right: -1.5cqw; top: -.2cqw; height: 2.6cqw;
+  border-top: max(2px, .35cqw) solid var(--steel); box-shadow: 0 -1px 0 var(--rim);
+  background: repeating-linear-gradient(90deg, var(--steel) 0 max(2px, .3cqw), transparent max(2px, .3cqw) 6cqw); }
+.board__deck { left: -2.5cqw; right: -2.5cqw; top: 2.4cqw; height: 1.4cqw; background:
+  repeating-linear-gradient(90deg, rgba(150, 170, 255, .16) 0 1px, transparent 1px 5px), linear-gradient(#262d4c, #0b0e1e);
+  border-top: 1px solid var(--rim); box-shadow: 0 .4cqw .8cqw rgba(0, 0, 0, .55); }
+.board__beam { left: 8%; right: 8%; top: 3.8cqw; height: 1.8cqw; background: linear-gradient(#141a33, #070912);
+  border-top: 1px solid var(--rim); }
+.board__pole { top: 3.8cqw; bottom: 0; width: 3cqw;
+  background: linear-gradient(90deg, #05060f, #1d2546 30%, #2c3560 44%, #121731 70%, #05060d); }
+.board__pole:nth-of-type(4) { left: 24%; }
+.board__pole:nth-of-type(5) { left: 70%; }
+.board__ladder { left: calc(70% + 4.4cqw); top: 3.8cqw; bottom: 22%; width: 2.6cqw;
+  border-inline: max(1.5px, .3cqw) solid #1e2645;
+  background: repeating-linear-gradient(180deg, transparent 0 1.6cqw, #1e2645 1.6cqw calc(1.6cqw + max(1.5px, .28cqw))); }
+
+/* Planet limb (seen from orbit); drawn by scene.js */
+.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+
+@media (max-width: 900px) and (min-aspect-ratio: 9/10) {
+  .board__rig { --bw: min(60vw, 560px, 74vh); margin-left: 5vw; }
+}
+/* Short landscape (phones on their side): a wider sign on shorter poles so the small print stays on two lines */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .e-sky, .earth { --road: clamp(64px, 19vh, 96px); --post: clamp(24px, 8vh, 40px); }
+  .board__rig { --bw: min(58vw, 104vh, 560px); margin-left: 4vw; }
+  .board__face { --plate-h: 46px; } /* the plate wraps to two rows here */
+}
+
+/* Portrait: a taller face; the photo breaks out at the top left, the name stacks beside it, the line runs below */
+@media (max-aspect-ratio: 9/10) {
+  .e-sky, .earth { --road: clamp(84px, 13vh, 150px); --post: clamp(28px, 6vh, 64px); }
+  .board__rig { --bw: min(calc(100vw - 40px), 560px); margin-inline: auto; }
+  .board__face { grid-template-columns: 46% 1fr; grid-template-areas: '. copy' 'pitch pitch' 'plate plate'; --plate-h: max(44px, 9cqw); }
+  .board__person { left: 2%; bottom: auto; top: 2cqw; width: 44%; aspect-ratio: 493 / 613;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .board__copy { display: contents; }
+  .board__name { grid-area: copy; position: relative; z-index: 2; padding: 4cqw 4cqw 3cqw 0; align-self: end; }
+  .board__first { font-size: 24cqw; }
+  .board__last { font-size: 12.9cqw; margin-top: 1.6cqw; }
+  .board__pitch { grid-area: pitch; position: relative; z-index: 2; margin: 0; padding: 1cqw 5cqw 4cqw; font-size: 6.6cqw; }
+  .board__pitch span + span { padding-left: 6cqw; }
+  .board__cue { right: 3cqw; top: auto; bottom: calc(var(--plate-h) + .5cqw); width: max(64px, 19cqw); font-size: max(13px, 4.1cqw); }
+  .board__plate { flex-direction: column; align-items: flex-start; gap: .4cqw; padding: 1.4cqw 3.6cqw; font-size: max(11px, 3.2cqw); }
+  .board__plate nav { gap: 2.4cqw; }
+  .board__arms { top: -9cqw; height: 9cqw; }
+  .board__arms i { width: 7cqw; }
+  .board__arms i:nth-child(1) { left: 50%; }
+  .board__arms i:nth-child(2) { display: none; }
+  .board__arms i:nth-child(3) { left: 82%; }
+  .board__beams i { width: 44cqw; }
+  .board__beams i:nth-child(1) { left: calc(50% + 7cqw); }
+  .board__beams i:nth-child(2) { display: none; }
+  .board__beams i:nth-child(3) { left: calc(82% + 7cqw); width: 30cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .e-sky, .earth { transition: opacity 500ms; }
+  .earth.out { opacity: 0; pointer-events: none; }
+  .board__cue-arrow { animation: none; }
+}

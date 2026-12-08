@@ -1,0 +1,444 @@
+{
+  "orgs": [
+    {
+      "name": "openSUSE",
+      "merged": 4,
+      "open": 1,
+      "prs": [
+        {
+          "title": "feat(llms): allow adjusting Markdown output directories via paths.llms_result_dir_dyn",
+          "url": "https://github.com/openSUSE/docbuild/pull/833",
+          "repo": "openSUSE/docbuild",
+          "state": "merged",
+          "date": "2026-12-02T14:35:56Z"
+        },
+        {
+          "title": "fix: set new flag parameter when updating flag by name",
+          "url": "https://github.com/openSUSE/mcp-bugzilla/pull/165",
+          "repo": "openSUSE/mcp-bugzilla",
+          "state": "merged",
+          "date": "2026-11-11T14:29:29Z"
+        },
+        {
+          "title": "feat(cli): group check files deliverables by repository and branch",
+          "url": "https://github.com/openSUSE/docbuild/pull/741",
+          "repo": "openSUSE/docbuild",
+          "state": "merged",
+          "date": "2026-11-09T13:18:33Z"
+        },
+        {
+          "title": "fix(metadata): re-rank categories in steps of 10",
+          "url": "https://github.com/openSUSE/docbuild/pull/739",
+          "repo": "openSUSE/docbuild",
+          "state": "merged",
+          "date": "2026-11-09T08:26:15Z"
+        },
+        {
+          "title": "git-obs: Improve manpage and help with examples and workflows",
+          "url": "https://github.com/openSUSE/osc/pull/2253",
+          "repo": "openSUSE/osc",
+          "state": "open",
+          "date": "2026-11-07T07:34:00Z"
+        }
+      ]
+    },
+    {
+      "name": "kubernetes-sigs",
+      "merged": 1,
+      "open": 0,
+      "prs": [
+        {
+          "title": "fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled",
+          "url": "https://github.com/kubernetes-sigs/kueue/pull/18449",
+          "repo": "kubernetes-sigs/kueue",
+          "state": "merged",
+          "date": "2026-11-13T11:14:08Z"
+        }
+      ]
+    },
+    {
+      "name": "open-telemetry",
+      "merged": 1,
+      "open": 2,
+      "prs": [
+        {
+          "title": "fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5893",
+          "repo": "open-telemetry/opentelemetry-python",
+          "state": "merged",
+          "date": "2026-11-10T20:31:03Z"
+        },
+        {
+          "title": "fix(metrics): add explicit bucket boundaries advisory to duration histograms",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5895",
+          "repo": "open-telemetry/opentelemetry-python",
+          "state": "open",
+          "date": "2026-11-07T00:06:03Z"
+        },
+        {
+          "title": "fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5852",
+          "repo": "open-telemetry/opentelemetry-python",
+          "state": "open",
+          "date": "2026-10-28T05:40:19Z"
+        }
+      ]
+    }
+  ],
+  "collab": [
+    {
+      "name": "IndahCodee",
+      "merged": 3,
+      "open": 1,
+      "prs": [
+        {
+          "title": "mobile adjustment",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/3",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-20T06:15:35Z"
+        },
+        {
+          "title": "fix bug",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/2",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-19T16:32:00Z"
+        },
+        {
+          "title": "adding BCA, BSI, and BRI",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/1",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "merged",
+          "date": "2026-08-19T15:36:17Z"
+        },
+        {
+          "title": "optimize seo",
+          "url": "https://github.com/IndahCodee/Bank-statement-converter/pull/4",
+          "repo": "IndahCodee/Bank-statement-converter",
+          "state": "open",
+          "date": "2026-09-04T15:49:44Z"
+        }
+      ]
+    }
+  ],
+  "hackweek": {
+    "prs": [
+      {
+        "title": "docs: rewrite README in plain English and highlight SLES 16.1 report",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/33",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-03T13:05:56Z"
+      },
+      {
+        "title": "Add issue links to suggested next stepsadding issue link",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/32",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-03T12:57:55Z"
+      },
+      {
+        "title": "docs: rewrite SLES 16.1 evaluation report in plain English",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/31",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-03T12:39:38Z"
+      },
+      {
+        "title": "chore: untrack local draft/planning docs and ignore temp/",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/30",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-02T18:20:27Z"
+      },
+      {
+        "title": "chore: harden .gitignore and sync final demo/close docs to 44 tests",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/28",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-02T17:34:51Z"
+      },
+      {
+        "title": "docs: Day 4 README, standardized SLES 16.1 eval report, demo script, and Hack Week 26 close report",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/27",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-02T16:30:59Z"
+      },
+      {
+        "title": "fix: address PR #24 code review blockers",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/26",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-02T12:50:13Z"
+      },
+      {
+        "title": "feat: multi-format audit/bench outputs, PR #842 TOC check, and IDF Hop 1 scoring",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/24",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-02T11:05:47Z"
+      },
+      {
+        "title": "chore: switch license to GPL-3.0-or-later to match openSUSE/docbuild",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/23",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-01T18:25:14Z"
+      },
+      {
+        "title": "docs: add CONTRIBUTING.md guide for contributors",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/17",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-01T16:21:48Z"
+      },
+      {
+        "title": "fix: Day 3 — resolve evaluator/MCP/benchmark audit bugs, Layer 1 spec gaps & upstream hygiene",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/16",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-01T13:20:10Z"
+      },
+      {
+        "title": "feat: Day 2 — Layer 2 FastMCP server (docbuild-llms-mcp) & Layer 3 navigation benchmark + HTML scorecard",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/15",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-01T01:58:14Z"
+      },
+      {
+        "title": "feat(evaluator): Day 1 — Layer 1 llms.txt & silent-loss auditor, fixtures, PR research, and MIT license",
+        "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval/pull/14",
+        "repo": "ImamWahyudiz/docbuild-llms-eval",
+        "state": "merged",
+        "date": "2026-12-01T01:37:23Z"
+      }
+    ],
+    "mergedCount": 13
+  },
+  "stats": {
+    "merged": 6,
+    "open": 3,
+    "orgs": 3
+  },
+  "repos": [
+    {
+      "name": "Bank-statement-converter",
+      "description": "Aplikasi parser rekening koran perbankan Indonesia (Bank Mandiri, Bank Central Asia / BCA, Bank Rakyat Indonesia / BRI, dan Bank Syariah Indonesia / BSI) berbasis client-side untuk mengonversi data mutasi transaksi langsung ke format standar Odoo Bank Statement dan lembar kerja audit Excel.",
+      "language": "JavaScript",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/Bank-statement-converter",
+      "pushedAt": "2026-12-02T06:22:23Z",
+      "isFork": true
+    },
+    {
+      "name": "Box-Security-System",
+      "description": "make a dimple box security system using ESP32-DEVKIT-V1, KY-003 and KY-027",
+      "language": "C",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/Box-Security-System",
+      "pushedAt": "2025-12-19T09:47:35Z",
+      "isFork": false
+    },
+    {
+      "name": "Cherdocky",
+      "description": "A fully client-side web application designed for secure document processing. It features an Automated PII Redaction and In-Place Text Replacement to mask sensitive data on PDFs and images. Utilizing an Offline-First Architecture, guarantees zero data leakage as all OCR and rendering processes are executed entirely within the browser's memory.",
+      "language": "TypeScript",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/Cherdocky",
+      "pushedAt": "2026-09-19T16:00:47Z",
+      "isFork": false
+    },
+    {
+      "name": "cline",
+      "description": "Autonomous coding agent as an SDK, IDE extension, or CLI assistant.",
+      "language": "TypeScript",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/cline",
+      "pushedAt": "2026-11-04T00:40:09Z",
+      "isFork": true
+    },
+    {
+      "name": "contributor-playground",
+      "description": "",
+      "language": "Dockerfile",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/contributor-playground",
+      "pushedAt": "2026-11-05T05:27:02Z",
+      "isFork": true
+    },
+    {
+      "name": "docbuild",
+      "description": "Building SUSE documentation",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/docbuild",
+      "pushedAt": "2026-12-02T13:49:19Z",
+      "isFork": true
+    },
+    {
+      "name": "docbuild-llms-eval",
+      "description": "hackweek https://hackweek.opensuse.org/26/projects/ai-readiness-eval-and-mcp-testbed-for-docbuild-llms-dot-txt",
+      "language": "Python",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval",
+      "pushedAt": "2026-12-03T14:44:54Z",
+      "isFork": false
+    },
+    {
+      "name": "ImamWahyudiz",
+      "description": "my page",
+      "language": "JavaScript",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
+      "pushedAt": "2026-12-08T00:01:18Z",
+      "isFork": false
+    },
+    {
+      "name": "INFONIC_2026",
+      "description": "Repository of INFONIC HMIT UIN Sunan Kalijaga 2026",
+      "language": "HTML",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/INFONIC_2026",
+      "pushedAt": "2026-10-10T01:25:40Z",
+      "isFork": false
+    },
+    {
+      "name": "KalenderAkademikMvp",
+      "description": "",
+      "language": "PHP",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/KalenderAkademikMvp",
+      "pushedAt": "2026-08-22T03:21:06Z",
+      "isFork": false
+    },
+    {
+      "name": "kueue",
+      "description": ":vertical_traffic_light: Kubernetes-native Job Queueing and Scheduling",
+      "language": "Go",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/kueue",
+      "pushedAt": "2026-11-12T17:43:17Z",
+      "isFork": true
+    },
+    {
+      "name": "litellm",
+      "description": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/litellm",
+      "pushedAt": "2026-11-04T04:54:11Z",
+      "isFork": true
+    },
+    {
+      "name": "mcp-bugzilla",
+      "description": "Bugzilla Model context protocol (MCP) Server",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/mcp-bugzilla",
+      "pushedAt": "2026-11-07T06:27:55Z",
+      "isFork": true
+    },
+    {
+      "name": "modeldrift",
+      "description": "Local-first ML Data Drift Detection Engine & CLI. Zero cloud dependencies.",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/modeldrift",
+      "pushedAt": "2026-08-17T17:16:59Z",
+      "isFork": false
+    },
+    {
+      "name": "myleaf",
+      "description": "A web-based collaborative LaTeX editor",
+      "language": "JavaScript",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/myleaf",
+      "pushedAt": "2026-10-26T09:45:33Z",
+      "isFork": true
+    },
+    {
+      "name": "mypetani-proxy",
+      "description": "",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/mypetani-proxy",
+      "pushedAt": "2026-10-28T03:58:20Z",
+      "isFork": true
+    },
+    {
+      "name": "ocr_enginev1",
+      "description": "fork from surya ocr",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/ocr_enginev1",
+      "pushedAt": "2026-09-09T06:11:44Z",
+      "isFork": true
+    },
+    {
+      "name": "opentelemetry-python",
+      "description": "OpenTelemetry Python API and SDK ",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/opentelemetry-python",
+      "pushedAt": "2026-11-29T03:38:02Z",
+      "isFork": true
+    },
+    {
+      "name": "osc",
+      "description": "The Command Line Interface to work with an Open Build Service",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/osc",
+      "pushedAt": "2026-11-07T07:33:45Z",
+      "isFork": true
+    },
+    {
+      "name": "pixy",
+      "description": "my personal tool to compress and change image format to webp or enchance image quality.",
+      "language": "TypeScript",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/pixy",
+      "pushedAt": "2026-09-19T15:57:13Z",
+      "isFork": false
+    },
+    {
+      "name": "pnetlab-mcp-server",
+      "description": "forked from https://github.com/omichelbraga/pnetlab-mcp-server",
+      "language": "Python",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/pnetlab-mcp-server",
+      "pushedAt": "2026-12-03T17:28:59Z",
+      "isFork": true
+    },
+    {
+      "name": "the-book-of-secret-knowledge",
+      "description": "A collection of inspiring lists, manuals, cheatsheets, blogs, hacks, one-liners, cli/web tools and more.",
+      "language": null,
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/the-book-of-secret-knowledge",
+      "pushedAt": "2024-11-19T14:00:38Z",
+      "isFork": true
+    },
+    {
+      "name": "wireshark_profiles",
+      "description": "Here is my Wireshark Profiles repository.  To grab the profiles, click the Release below.  These ZIP files contain profiles that can be added to your Wireshark configuration to speed up troubleshooting and packet analysis in Wireshark.  Please support my work - see the readme.",
+      "language": null,
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/wireshark_profiles",
+      "pushedAt": "2026-09-07T22:35:00Z",
+      "isFork": true
+    },
+    {
+      "name": "ziswafierlite",
+      "description": "Ziswafier demo",
+      "language": "JavaScript",
+      "stars": 1,
+      "url": "https://github.com/ImamWahyudiz/ziswafierlite",
+      "pushedAt": "2026-12-02T06:25:45Z",
+      "isFork": false
+    }
+  ]
+}

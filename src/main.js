@@ -1,50 +1,22 @@
 import './index.css';
-import { renderNavbar, setupNavbarEvents } from './components/Navbar.js';
-import { renderHero, setupHeroEvents } from './components/Hero.js';
-import { renderTerminal, setupTerminalEvents } from './components/Terminal.js';
-import { renderTechStack, setupTechStackEvents } from './components/TechStack.js';
-import { renderProjects, setupProjectsEvents } from './components/Projects.js';
-import { renderGitHubStats } from './components/GitHubStats.js';
-import { renderTimeline } from './components/Timeline.js';
-import { renderContact, setupContactEvents } from './components/Contact.js';
-import { renderFooter } from './components/Footer.js';
-import { initParticleCanvas } from './utils/particles.js';
+import github from './data/github.json';
+import { profile } from './data/profile.js';
+import { mountSky } from './sky/sky.js';
+import { mountEarth } from './earth/scene.js';
+import { renderSection } from './components/index.js';
+import { itemsFor } from './components/items.js';
 
-function initApp() {
+const data = { profile, github };
+
+document.addEventListener('DOMContentLoaded', () => {
   const app = document.getElementById('app');
   if (!app) return;
-
-  app.innerHTML = `
-    <!-- Background Canvas & Grids -->
-    <canvas id="cyber-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
-    <div class="cyber-grid"></div>
-    <div class="ambient-glow-1"></div>
-    <div class="ambient-glow-2"></div>
-
-    <!-- Main Content Container -->
-    <div class="relative z-10 flex flex-col min-h-screen">
-      ${renderNavbar()}
-      <main class="flex-1">
-        ${renderHero()}
-        ${renderTerminal()}
-        ${renderTechStack()}
-        ${renderProjects()}
-        ${renderGitHubStats()}
-        ${renderTimeline()}
-        ${renderContact()}
-      </main>
-      ${renderFooter()}
-    </div>
-  `;
-
-  // Initialize interactive modules & event listeners
-  initParticleCanvas('cyber-canvas');
-  setupNavbarEvents();
-  setupHeroEvents();
-  setupTerminalEvents();
-  setupTechStackEvents();
-  setupProjectsEvents();
-  setupContactEvents();
-}
-
-document.addEventListener('DOMContentLoaded', initApp);
+  // The page opens on Earth; the sky is inert until the ascent reaches it.
+  const sky = mountSky(app, { renderSection: (id) => renderSection(id, data), itemsFor: (id) => itemsFor(id, data) });
+  mountEarth(document.body, {
+    onProgress: sky.setProgress, // (state, p, billboard top px)
+    onArrive: () => sky.setInteractive(true),
+    onLeave: () => sky.setInteractive(false),
+    sectionOpen: () => sky.current != null,
+  });
+});

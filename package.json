@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run fetch:data && npm run build:readme",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test",
+    "fetch:data": "node scripts/fetch-github.cjs",
+    "build:readme": "node scripts/build-readme-svg.cjs"
   },
   "devDependencies": {
     "vite": "^6.0.0"
