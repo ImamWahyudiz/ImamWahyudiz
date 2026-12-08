@@ -62,7 +62,7 @@ body {
 .grid { transition: opacity 500ms; }
 .sky.ascending:not(.labels-on) :is(.label, .sub) { opacity: 0; }
 .sky.ascending:not(.labels-on) :is(.top, .hint) { opacity: 0; pointer-events: none; }
-.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); }
+.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); stroke-opacity: var(--cst-line, 1); }
 .sky.ascending .cst .glow { opacity: .9; }
 
 /* Chrome around the sky: one baseline row (28px top, 32px sides), breadcrumb centered */

@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // The page opens on Earth; the sky is inert until the ascent reaches it.
   const sky = mountSky(app, { renderSection: (id) => renderSection(id, data), itemsFor: (id) => itemsFor(id, data) });
   mountEarth(document.body, {
-    onProgress: sky.setProgress,
+    onProgress: sky.setProgress, // (state, p, billboard top px)
     onArrive: () => sky.setInteractive(true),
     onLeave: () => sky.setInteractive(false),
     sectionOpen: () => sky.current != null,

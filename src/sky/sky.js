@@ -379,17 +379,25 @@ export function mountSky(root, { renderSection, itemsFor }) {
 
   /* ---------- Earth hand-off ---------- */
   // While the camera is still rising (p < 1) the constellations are faint, shrunken silhouettes and the sky is inert.
+  // From the ground they sit in a band at the top of the sky (above `clear`, the billboard's top edge in px),
+  // then grow from there into their real layout positions as p goes to 1.
   let prog = null;
   function applyProgress() {
     if (!prog) return;
-    const { st, p } = prog, e = p * p * (3 - 2 * p), k0 = L.portrait ? 0.5 : 0.58;
+    const { st, p, clear } = prog, e = p * p * (3 - 2 * p);
+    const ys = L.constellations.flatMap((c) => c.stars.map((s) => s.y));
+    const y0 = Math.min(...ys) - 6, y1 = Math.max(...ys) + 6, top = 0.04 * H;
+    const bottom = Math.min(0.4 * H, (clear ?? H) - 16);
+    const k0 = Math.max(0.12, Math.min(L.portrait ? 0.5 : 0.58, (bottom - top) / (y1 - y0)));
+    const ty0 = top - y0 * k0;
     root.classList.toggle('ascending', p < 1);
     root.classList.toggle('labels-on', st.labelsOn);
     root.style.setProperty('--cst-a', st.constellationAlpha);
+    root.style.setProperty('--cst-line', st.lineAlpha);
     field.look(st.starAlpha, st.starAlpha);
-    svg.style.transform = p < 1 ? `translateY(${(1 - e) * 0.05 * H}px) scale(${k0 + (1 - k0) * e})` : '';
+    svg.style.transform = p < 1 ? `translateY(${(1 - e) * ty0}px) scale(${k0 + (1 - k0) * e})` : '';
   }
-  const setProgress = (st, p) => { prog = { st, p }; applyProgress(); };
+  const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };
   // One h1 per mode: the billboard's on Earth, this header's in the sky.
   const nameEl = $('.id .name');
   const setInteractive = (on) => {
