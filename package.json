@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run build:assets",
     "build": "vite build",
+    "build:assets": "node scripts/build-tech-matrix.cjs && node scripts/build-terminal-banner.cjs && node scripts/build-lanyard.cjs",
+    "build:snake": "node scripts/build-snake-svg.cjs",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -31,10 +31,10 @@ export function renderTerminal() {
           <div class="flex items-center gap-2">
             <!-- Red: Close / Minimize to Icon -->
             <button id="term-btn-close" class="w-3.5 h-3.5 rounded-full bg-red-500 hover:opacity-80 transition-opacity cursor-pointer" title="Hide / Minimize to App Icon"></button>
-            <!-- Yellow: Clear History -->
-            <button id="term-btn-minimize" class="w-3.5 h-3.5 rounded-full bg-yellow-500 hover:opacity-80 transition-opacity cursor-pointer" title="Clear Buffer / Minimize"></button>
+            <!-- Yellow: Clear History Buffer -->
+            <button id="term-btn-minimize" class="w-3.5 h-3.5 rounded-full bg-yellow-500 hover:opacity-80 transition-opacity cursor-pointer" title="Clear History Buffer"></button>
             <!-- Green: Fullscreen / Maximize -->
-            <button id="term-btn-maximize" class="w-3.5 h-3.5 rounded-full bg-green-500 hover:opacity-80 transition-opacity cursor-pointer" title="Toggle Fullscreen Window"></button>
+            <button id="term-btn-maximize" class="w-3.5 h-3.5 rounded-full bg-green-500 hover:opacity-80 transition-opacity cursor-pointer" title="Toggle Expanded Window"></button>
             
             <span class="ml-3 text-xs text-slate-300 font-semibold font-mono tracking-wider">
               bash // imam@cyber-core:~ (tty1)
@@ -53,22 +53,23 @@ export function renderTerminal() {
             <img src="./terminal-banner.svg" alt="Imam Wahyudi Terminal Shell Banner" class="w-full max-w-full drop-shadow-[0_4px_12px_rgba(0,242,254,0.15)]" />
           </div>
           <div class="text-slate-400 text-xs font-mono">
-            [System initialized at ${new Date().toLocaleTimeString()}]. Type any command below or use interactive suggestions:
+            [System initialized at ${new Date().toLocaleTimeString()}]. Type any command below or try <span class="text-cyan-400 cursor-pointer underline" onclick="window.executeTerminalCommand('contribs')">contribs</span>, <span class="text-cyan-400 cursor-pointer underline" onclick="window.executeTerminalCommand('skills')">skills</span>, <span class="text-cyan-400 cursor-pointer underline" onclick="window.executeTerminalCommand('projects')">projects</span>:
           </div>
         </div>
 
         <!-- Terminal Input Prompt -->
         <div class="p-3 sm:p-4 bg-slate-950/90 border-t border-slate-800 flex items-center gap-2">
-          <span class="text-cyan-400 font-mono font-bold text-sm select-none">imam@cyber:~$</span>
+          <span class="text-cyan-400 font-mono font-bold text-xs sm:text-sm select-none hidden sm:inline">imam@cyber:~$</span>
+          <span class="text-cyan-400 font-mono font-bold text-xs sm:text-sm select-none sm:hidden">~$</span>
           <input 
             id="terminal-input" 
             type="text" 
             autocomplete="off" 
             spellcheck="false" 
-            placeholder="Type 'help', 'skills', 'projects', 'timeline', 'contact'..."
+            placeholder="Type 'help', 'skills', 'projects', 'contribs', 'timeline'..."
             class="flex-1 bg-transparent border-none outline-none text-slate-100 font-mono text-xs sm:text-sm placeholder-slate-600 caret-cyan-400"
           />
-          <button id="terminal-submit-btn" class="px-3 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 rounded text-cyan-300 font-mono text-xs transition-colors cursor-pointer">
+          <button id="terminal-submit-btn" class="px-3 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 rounded text-cyan-300 font-mono text-xs transition-colors cursor-pointer shrink-0">
             RUN ↵
           </button>
         </div>
@@ -94,42 +95,28 @@ export function setupTerminalEvents() {
 
   const commandHistory = [];
   let historyIndex = -1;
+  let isMaximized = false;
 
   // Window control functions
   window.minimizeTerminal = () => {
     playSound('select');
     mainWindow.classList.add('hidden');
-    if (minimizedBadge) minimizedBadge.classList.remove('hidden');
+    if (minimizedBadge) {
+      minimizedBadge.classList.remove('hidden');
+      minimizedBadge.classList.add('flex');
+    }
   };
 
   window.restoreTerminal = () => {
     playSound('power');
-    mainWindow.classList.remove('hidden');
-    if (minimizedBadge) minimizedBadge.classList.add('hidden');
-    input.focus();
-  };
-
-  window.toggleFullscreenTerminal = () => {
-    playSound('action');
-    const isFullscreen = mainWindow.classList.toggle('terminal-fullscreen');
-    const termSection = document.getElementById('terminal');
-    
-    if (isFullscreen) {
-      document.body.classList.add('terminal-locked');
-      if (termSection) termSection.style.zIndex = '49';
-    } else {
-      document.body.classList.remove('terminal-locked');
-      if (termSection) termSection.style.zIndex = '10';
+    if (minimizedBadge) {
+      minimizedBadge.classList.remove('flex');
+      minimizedBadge.classList.add('hidden');
     }
+    mainWindow.classList.remove('hidden');
     input.focus();
   };
 
-  window.clearTerminal = () => {
-    playSound('select');
-    history.innerHTML = '';
-  };
-
-  // Wire buttons
   if (btnClose) {
     btnClose.addEventListener('click', () => {
       window.minimizeTerminal();
@@ -138,13 +125,20 @@ export function setupTerminalEvents() {
 
   if (btnMinimize) {
     btnMinimize.addEventListener('click', () => {
-      window.clearTerminal();
+      playSound('action');
+      history.innerHTML = `<div class="text-slate-500 text-xs">[Buffer cleared] Type 'help' for commands.</div>`;
     });
   }
 
   if (btnMaximize) {
     btnMaximize.addEventListener('click', () => {
-      window.toggleFullscreenTerminal();
+      playSound('select');
+      isMaximized = !isMaximized;
+      if (isMaximized) {
+        history.style.maxHeight = '700px';
+      } else {
+        history.style.maxHeight = '460px';
+      }
     });
   }
 
@@ -198,7 +192,7 @@ export function setupTerminalEvents() {
       case '?':
         let helpText = `<div class="space-y-1 my-1">`;
         profileData.terminalHelp.forEach(h => {
-          helpText += `<div><span class="text-cyan-300 font-bold w-20 inline-block underline cursor-pointer" onclick="window.executeTerminalCommand('${h.cmd}')">${h.cmd}</span> <span class="text-slate-400">- ${h.desc}</span></div>`;
+          helpText += `<div><span class="text-cyan-300 font-bold w-24 inline-block underline cursor-pointer" onclick="window.executeTerminalCommand('${h.cmd}')">${h.cmd}</span> <span class="text-slate-400">- ${h.desc}</span></div>`;
         });
         helpText += `</div>`;
         appendLine(helpText);
@@ -208,22 +202,22 @@ export function setupTerminalEvents() {
         appendLine(`
           <div class="bg-slate-900/60 p-3 rounded-lg border border-cyan-500/30 space-y-1.5">
             <div class="text-cyan-300 font-bold">${profileData.name} (${profileData.handle})</div>
-            <div class="text-emerald-400">${profileData.role}</div>
-            <div class="text-slate-300 leading-relaxed">${profileData.bio}</div>
-            <div class="text-slate-400 text-xs mt-2">Location: ${profileData.location} | Status: ${profileData.status}</div>
+            <div class="text-emerald-400 font-mono text-xs">${profileData.role} • ${profileData.location}</div>
+            <div class="text-slate-300 leading-relaxed font-sans text-xs">${profileData.bio}</div>
+            <div class="text-slate-400 text-[11px] mt-2">Availability: ${profileData.availability}</div>
           </div>
         `);
         break;
 
       case 'skills':
       case 'stack':
-        let stackText = `<div class="text-cyan-400 font-bold mb-2">TECHNOLOGY STACK:</div>`;
+        let stackText = `<div class="text-cyan-400 font-bold mb-2">VERIFIED TECH ARSENAL:</div>`;
         stackText += `<div class="space-y-2">`;
         const categories = {
-          languages: "Languages",
-          web: "Web Frameworks & Frontend",
-          hardware: "IoT & Embedded Hardware",
-          tools: "Development & DevOps Tools"
+          languages: "Core Languages",
+          web: "Client & Web Architecture",
+          "systems-ai": "Systems, AI & Protocols",
+          tools: "DevOps, Networking & Toolchain"
         };
         for (const [key, title] of Object.entries(categories)) {
           const items = profileData.techStack.filter(s => s.category === key);
@@ -235,17 +229,17 @@ export function setupTerminalEvents() {
 
       case 'projects':
       case 'repos':
-        let projText = `<div class="text-cyan-400 font-bold mb-2">FEATURED PROJECTS:</div>`;
-        projText += `<div class="space-y-3">`;
+        let projText = `<div class="text-cyan-400 font-bold mb-2">FEATURED REPOSITORIES:</div>`;
+        projText += `<div class="space-y-2.5">`;
         profileData.projects.forEach((p, idx) => {
           projText += `
             <div class="bg-slate-900/50 p-2.5 rounded border border-slate-800">
               <div class="flex items-center justify-between text-cyan-300 font-bold">
                 <span>${idx + 1}. ${p.title} (${p.categoryLabel})</span>
-                <span class="text-amber-300 text-xs">⭐ ${p.stars}</span>
+                <a href="${p.link}" target="_blank" class="text-purple-400 hover:underline text-xs">Repo &rarr;</a>
               </div>
-              <p class="text-slate-300 text-xs my-1">${p.description}</p>
-              <div class="text-[11px] text-purple-300">Stack: ${p.tags.join(', ')}</div>
+              <p class="text-slate-300 text-xs my-1 font-sans">${p.description}</p>
+              <div class="text-[11px] text-slate-400 font-mono">Tags: ${p.tags.join(', ')}</div>
             </div>
           `;
         });
@@ -253,14 +247,33 @@ export function setupTerminalEvents() {
         appendLine(projText);
         break;
 
+      case 'contribs':
+      case 'opensource':
+        let contribText = `<div class="text-cyan-400 font-bold mb-2">UPSTREAM OPEN SOURCE CONTRIBUTIONS:</div>`;
+        contribText += `<div class="space-y-2">`;
+        profileData.openSourceContributions.forEach(pr => {
+          contribText += `
+            <div class="bg-slate-900/60 p-2.5 rounded border border-cyan-500/30">
+              <div class="flex items-center justify-between text-xs font-bold text-cyan-300">
+                <span>${pr.org} / ${pr.repo}</span>
+                <span class="${pr.status.includes('MERGED') ? 'text-emerald-400' : 'text-purple-400'}">[${pr.status}]</span>
+              </div>
+              <div class="text-slate-300 text-xs my-1 font-sans">${pr.title}</div>
+              <a href="${pr.prUrl}" target="_blank" class="text-cyan-400 hover:underline text-[11px]">${pr.prUrl}</a>
+            </div>
+          `;
+        });
+        contribText += `</div>`;
+        appendLine(contribText);
+        break;
+
       case 'stats':
         appendLine(`
           <div class="bg-slate-900/60 p-3 rounded-lg border border-cyan-500/30 space-y-2">
-            <div class="text-cyan-300 font-bold">LIVE GITHUB METRICS:</div>
-            <div class="text-slate-200">Username: <span class="text-cyan-400 font-bold">${profileData.username}</span></div>
-            <div class="text-slate-200">Repositories: Public Repos & IoT Stacks</div>
-            <div class="text-slate-200">Focus Areas: Full Stack Web, Parallel Algorithms, Embedded Firmware</div>
-            <div class="text-emerald-400 text-xs">Streak & Activity live synced on dashboard section below.</div>
+            <div class="text-cyan-300 font-bold">UPSTREAM & TELEMETRY SUMMARY:</div>
+            <div class="text-slate-200">GitHub: <span class="text-cyan-400 font-bold">@${profileData.username}</span></div>
+            <div class="text-slate-200">Upstream Contributions: <span class="text-emerald-400 font-bold">Kubernetes, OpenTelemetry, openSUSE, DeepEval</span></div>
+            <div class="text-slate-200">Core Stacks: <span class="text-purple-400">Client-Side WASM, FastMCP Protocols, Local ML Drift, Parallel C</span></div>
           </div>
         `);
         break;
@@ -269,10 +282,17 @@ export function setupTerminalEvents() {
         let timeText = `<div class="text-cyan-400 font-bold mb-2">MILESTONES & JOURNEY:</div>`;
         timeText += `<div class="space-y-2">`;
         profileData.timeline.forEach(t => {
-          timeText += `<div><span class="text-purple-300 font-bold">[${t.year}]</span> <span class="text-cyan-300 font-semibold">${t.title}</span> - <span class="text-slate-300">${t.description}</span></div>`;
+          timeText += `<div><span class="text-purple-300 font-bold">[${t.year}]</span> <span class="text-cyan-300 font-semibold">${t.title}</span> - <span class="text-slate-300 font-sans">${t.description}</span></div>`;
         });
         timeText += `</div>`;
         appendLine(timeText);
+        break;
+
+      case 'flip':
+        if (typeof window.handleAvatarClick === 'function') {
+          window.handleAvatarClick();
+          appendLine(`<div class="text-emerald-400 font-mono">Toggled avatar between formal and semi-formal portrait!</div>`);
+        }
         break;
 
       case 'contact':
@@ -292,24 +312,18 @@ export function setupTerminalEvents() {
         appendLine(`<div class="text-emerald-400">Cyber Audio FX: <b>${state ? 'ENABLED' : 'DISABLED'}</b></div>`);
         break;
 
-      case 'matrix':
-        appendLine(`<div class="text-emerald-400 font-mono font-bold animate-pulse">Initializing Matrix Digital Stream... Look at the glowing particle grid!</div>`);
-        playSound('success');
-        break;
-
       case 'initialize':
       case 'init':
       case 'fastfetch':
       case 'neofetch':
       case 'fetch':
-      case 'sysinfo':
       case 'profile':
         playSound('power');
         appendLine(`
           <div class="my-2 space-y-2">
             <div class="text-cyan-400 font-mono text-xs font-bold flex items-center gap-2">
               <span class="status-dot"></span>
-              <span>SYSTEM INITIALIZED // v2.4.0 SYSTEM PROFILE</span>
+              <span>SYSTEM INITIALIZED // IMAM WAHYUDI TELEMETRY</span>
             </div>
             <img src="./terminal-banner.svg" alt="Imam Wahyudi Terminal Shell Banner" class="w-full max-w-full drop-shadow-[0_4px_12px_rgba(0,242,254,0.15)]" />
           </div>
@@ -322,7 +336,7 @@ export function setupTerminalEvents() {
         break;
 
       case 'sudo':
-        appendLine(`<div class="text-amber-400">Permission denied: You are already in superuser guest session with root browsing privileges.</div>`);
+        appendLine(`<div class="text-amber-400">Permission granted: guest root privileges active.</div>`);
         break;
 
       case 'echo':
@@ -330,7 +344,7 @@ export function setupTerminalEvents() {
         break;
 
       default:
-        appendLine(`Command not found: '<span class="text-red-400">${escapeHtml(cmd)}</span>'. Type '<span class="text-cyan-300 underline cursor-pointer" onclick="window.executeTerminalCommand('help')">help</span>' for list of commands.`, 'error');
+        appendLine(`Command not found: '<span class="text-red-400">${escapeHtml(cmd)}</span>'. Type '<span class="text-cyan-300 underline cursor-pointer" onclick="window.executeTerminalCommand('help')">help</span>' for available commands.`, 'error');
         break;
     }
   }

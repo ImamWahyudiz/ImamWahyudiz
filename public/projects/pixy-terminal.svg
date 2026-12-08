@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pixyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0518" />
+      <stop offset="100%" stop-color="#180b2d" />
+    </linearGradient>
+  </defs>
+
+  <rect width="600" height="340" fill="url(#pixyBg)" rx="12" stroke="#2e1065" stroke-width="1.5" />
+
+  <!-- Top Bar -->
+  <rect x="0" y="0" width="600" height="36" fill="#1e1035" rx="12" />
+  <line x1="0" y1="36" x2="600" y2="36" stroke="#2e1065" stroke-width="1" />
+  <circle cx="20" cy="18" r="4.5" fill="#ef4444" />
+  <circle cx="34" cy="18" r="4.5" fill="#f59e0b" />
+  <circle cx="48" cy="18" r="4.5" fill="#10b981" />
+  <text x="70" y="22" font-family="'JetBrains Mono', monospace" font-size="11" fill="#c084fc">npm // pixy-cli:terminal-wizard &amp; AI Super-Resolution</text>
+
+  <!-- NPM Badge & Version -->
+  <g transform="translate(460, 8)">
+    <rect width="120" height="20" rx="4" fill="#cb3837" />
+    <text x="60" y="14" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">npm i -g pixy-cli</text>
+  </g>
+
+  <!-- Interactive CLI Simulation -->
+  <g transform="translate(30, 55)">
+    <text x="0" y="16" font-family="'JetBrains Mono', monospace" font-size="11" fill="#00f2fe">&gt; pixy optimize --dir ./assets/raw --ai-upscale 4x</text>
+    
+    <text x="0" y="40" font-family="'JetBrains Mono', monospace" font-size="10" fill="#a855f7">? Select Optimization Engine:</text>
+    <text x="15" y="58" font-family="'JetBrains Mono', monospace" font-size="10" fill="#10b981">❯ Real-ESRGAN Vulkan ncnn [AI Deep Learning Super-Resolution]</text>
+    <text x="15" y="74" font-family="'JetBrains Mono', monospace" font-size="10" fill="#94a3b8">  Lanczos3 Kernel Resampling [High-Fidelity Downscale / WebP]</text>
+    <text x="15" y="90" font-family="'JetBrains Mono', monospace" font-size="10" fill="#94a3b8">  MozJPEG + Sharp Fast Quantization [Ultra Low Bandwidth]</text>
+
+    <!-- Progress & Compression Scorecard -->
+    <rect x="0" y="110" width="540" height="150" rx="8" fill="#090514" stroke="#2e1065" stroke-width="1" />
+    
+    <text x="15" y="132" font-family="'JetBrains Mono', monospace" font-size="10" fill="#f43f5e">[1/4] banner-4k.png (12.4 MB) ────&gt; banner-4k.webp (840 KB)  [-93.2%]</text>
+    <text x="15" y="152" font-family="'JetBrains Mono', monospace" font-size="10" fill="#38bdf8">[2/4] avatar-crop.jpg (2.8 MB) ────&gt; avatar-crop.webp (195 KB) [-93.0%]</text>
+    <text x="15" y="172" font-family="'JetBrains Mono', monospace" font-size="10" fill="#10b981">[3/4] telemetry-chart.png (5.1 MB) ─&gt; telemetry-chart.webp (420 KB) [-91.7%]</text>
+    <text x="15" y="192" font-family="'JetBrains Mono', monospace" font-size="10" fill="#a855f7">[4/4] AI 4x Super-Resolution: Real-ESRGAN Vulkan model executed in 412ms</text>
+
+    <!-- Mini Summary Bar -->
+    <rect x="15" y="215" width="510" height="26" rx="6" fill="#1a0b36" stroke="#a855f7" stroke-width="1" />
+    <text x="25" y="232" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="bold" fill="#c084fc">TOTAL SAVED: 18.84 MB (92.8% Bandwidth Reduction) • Standalone Binary pixy.exe Ready</text>
+  </g>
+</svg>

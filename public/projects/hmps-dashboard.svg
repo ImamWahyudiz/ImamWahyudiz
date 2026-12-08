@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 720" width="1150" height="720">
+  <rect width="1150" height="720" fill="#f8fafc" />
+  
+  <!-- Global Top Navigation Bar -->
+  <rect width="1150" height="52" fill="#0f172a" />
+  <circle cx="28" cy="26" r="13" fill="#2563eb" />
+  <text x="28" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">H</text>
+  <text x="50" y="31" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">HMPS DIGITAL PLATFORM</text>
+  <text x="245" y="31" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">| Portal Admin</text>
+  
+  <rect x="730" y="14" width="180" height="24" rx="12" fill="#1e293b" />
+  <text x="820" y="30" font-family="system-ui, sans-serif" font-size="11" fill="#cbd5e1" text-anchor="middle">Periode: Kabinet Sinergi 2026</text>
+
+  <rect x="920" y="14" width="210" height="24" rx="12" fill="#1e293b" />
+  <text x="1025" y="30" font-family="system-ui, sans-serif" font-size="11" fill="#93c5fd" text-anchor="middle">👤 Ahmad Fauzi (Steward) [Keluar]</text>
+
+  <rect x="0" y="52" width="210" height="698" fill="#1e293b" />
+  <rect x="12" y="64" width="186" height="30" rx="5" fill="#334155" />
+  <text x="26" y="84" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff" font-weight="600">Dashboard</text>
+  <rect x="12" y="99" width="186" height="30" rx="5" fill="none" />
+  <text x="26" y="119" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Periode & Kabinet</text>
+  <rect x="12" y="134" width="186" height="30" rx="5" fill="none" />
+  <text x="26" y="154" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Keanggotaan</text>
+  <rect x="12" y="169" width="186" height="30" rx="5" fill="none" />
+  <text x="26" y="189" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Penugasan Peran</text>
+  <rect x="12" y="204" width="186" height="30" rx="5" fill="none" />
+  <text x="26" y="224" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Log Audit</text>
+  <rect x="12" y="239" width="186" height="30" rx="5" fill="none" />
+  <text x="26" y="259" font-family="system-ui, sans-serif" font-size="12" fill="#94a3b8">Sistem & File</text>
+
+  
+  <rect x="230" y="70" width="895" height="625" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="250" y="98" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700">Beranda Tata Kelola &amp; Ringkasan Platform</text>
+  <text x="250" y="116" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">Ringkasan status kabinet, statistik fungsionaris, dan pemantauan audit keamanan</text>
+  
+  <!-- Active Term Banner -->
+  <rect x="250" y="130" width="855" height="75" rx="6" fill="#f0fdf4" stroke="#86efac" />
+  <rect x="265" y="142" width="120" height="20" rx="4" fill="#dcfce7" />
+  <text x="272" y="156" fill="#15803d" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">KABINET AKTIF</text>
+  <text x="395" y="157" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">Kabinet Sinergi Progresif (Periode: 2026-2027)</text>
+  <text x="265" y="182" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">Durasi: 01 Jan 2026 s.d. 31 Des 2026 • Sisa Masa Jabatan: 182 Hari • Versi Data: v3 (Locked)</text>
+  <rect x="960" y="148" width="130" height="30" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1025" y="167" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" text-anchor="middle">Kelola Periode</text>
+
+  <!-- 4 Stats Cards -->
+  <rect x="250" y="220" width="200" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="265" y="242" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">ANGGOTA AKTIF</text>
+  <text x="265" y="278" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">48</text>
+  <text x="265" y="296" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">Fungsionaris terdaftar</text>
+
+  <rect x="468" y="220" width="200" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="483" y="242" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">UNIT ORGANISASI</text>
+  <text x="483" y="278" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">7</text>
+  <text x="483" y="296" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">Departemen &amp; Biro</text>
+
+  <rect x="686" y="220" width="200" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="701" y="242" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">PERIODE DRAF</text>
+  <text x="701" y="278" fill="#b45309" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">1</text>
+  <text x="701" y="296" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">Persiapan transisi 2027</text>
+
+  <rect x="905" y="220" width="200" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="920" y="242" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12">WASPADA AUDIT (7H)</text>
+  <text x="920" y="278" fill="#15803d" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">0</text>
+  <text x="920" y="296" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">Insiden kritis 0</text>
+
+  <!-- Quick Actions -->
+  <rect x="250" y="325" width="180" height="34" rx="6" fill="#2563eb" />
+  <text x="340" y="346" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" text-anchor="middle">+ Nominasi Anggota</text>
+  <rect x="445" y="325" width="170" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="530" y="346" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" text-anchor="middle">+ Berikan Peran</text>
+  <rect x="630" y="325" width="180" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="720" y="346" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" text-anchor="middle">Unduh Laporan Tata Kelola</text>
+
+  <!-- Audit Mini Table -->
+  <text x="250" y="390" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">Aktivitas Tata Kelola Terakhir (Recent Audit Feed)</text>
+  <rect x="250" y="405" width="855" height="32" rx="4" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1" />
+  <text x="265" y="426" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Waktu (UTC)</text>
+  <text x="420" y="426" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Aktor</text>
+  <text x="570" y="426" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Peristiwa</text>
+  <text x="750" y="426" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Objek Sasaran</text>
+  <text x="950" y="426" fill="#334155" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Status</text>
+
+  <rect x="250" y="438" width="855" height="40" fill="#ffffff" stroke="#f1f5f9" />
+  <text x="265" y="463" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">2026-11-05 14:10</text>
+  <text x="420" y="463" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Ahmad Fauzi</text>
+  <text x="570" y="463" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12">access.role.grant</text>
+  <text x="750" y="463" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12">Sarah Jenkins</text>
+  <rect x="950" y="448" width="70" height="20" rx="4" fill="#dcfce7" />
+  <text x="960" y="462" fill="#15803d" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">SUCCESS</text>
+
+  <rect x="250" y="479" width="855" height="40" fill="#ffffff" stroke="#f1f5f9" />
+  <text x="265" y="504" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="11">2026-11-04 09:30</text>
+  <text x="420" y="504" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Budi Santoso</text>
+  <text x="570" y="504" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12">term.draft_created</text>
+  <text x="750" y="504" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="12">Periode 2027</text>
+  <rect x="950" y="489" width="70" height="20" rx="4" fill="#dcfce7" />
+  <text x="960" y="503" fill="#15803d" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">SUCCESS</text>
+
+  <text x="675" y="700" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="11" text-anchor="middle">Wireframe Kanonikal FE-ADM-02B • Rute: /admin/dashboard • Beranda Tata Kelola</text>
+</svg>

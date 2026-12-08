@@ -4,7 +4,7 @@ import { renderHero, setupHeroEvents } from './components/Hero.js';
 import { renderTerminal, setupTerminalEvents } from './components/Terminal.js';
 import { renderTechStack, setupTechStackEvents } from './components/TechStack.js';
 import { renderProjects, setupProjectsEvents } from './components/Projects.js';
-import { renderGitHubStats } from './components/GitHubStats.js';
+import { renderGitHubStats, setupGitHubStatsEvents } from './components/GitHubStats.js';
 import { renderTimeline } from './components/Timeline.js';
 import { renderContact, setupContactEvents } from './components/Contact.js';
 import { renderFooter } from './components/Footer.js';
@@ -44,6 +44,7 @@ function initApp() {
   setupTerminalEvents();
   setupTechStackEvents();
   setupProjectsEvents();
+  setupGitHubStatsEvents();
   setupContactEvents();
 }
 

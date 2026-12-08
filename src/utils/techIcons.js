@@ -28,39 +28,29 @@ export function getTechVectorIcon(name, size = "w-6 h-6") {
     `;
   }
 
-  if (key.includes('php')) {
-    return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="none">
-        <ellipse cx="12" cy="12" rx="11" ry="8" fill="#777bb4" />
-        <text x="12" y="16" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">PHP</text>
-      </svg>
-    `;
-  }
-
-  if (key.includes('react')) {
-    return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#61dafb" stroke-width="1.8">
-        <ellipse cx="12" cy="12" rx="4" ry="10" transform="rotate(30 12 12)" />
-        <ellipse cx="12" cy="12" rx="4" ry="10" transform="rotate(90 12 12)" />
-        <ellipse cx="12" cy="12" rx="4" ry="10" transform="rotate(150 12 12)" />
-        <circle cx="12" cy="12" r="2" fill="#61dafb" stroke="none" />
-      </svg>
-    `;
-  }
-
-  if (key.includes('laravel')) {
-    return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="#f43f5e">
-        <path d="M3 15L12 6l9 9-4.5 4.5L12 15l-4.5 4.5L3 15z" />
-      </svg>
-    `;
-  }
-
   if (key.includes('vue')) {
     return `
       <svg class="${size}" viewBox="0 0 24 24" fill="none">
         <path d="M2 3h4l6 10.5L18 3h4L12 21 2 3z" fill="#42b883" />
         <path d="M6.5 3h3.5L12 7l2-4h3.5L12 13 6.5 3z" fill="#35495e" />
+      </svg>
+    `;
+  }
+
+  if (key.includes('webassembly') || key.includes('wasm')) {
+    return `
+      <svg class="${size}" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="4" fill="#654ff0" />
+        <text x="12" y="16" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="900" fill="#ffffff" text-anchor="middle">WASM</text>
+      </svg>
+    `;
+  }
+
+  if (key.includes('mcp') || key.includes('fastmcp')) {
+    return `
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <circle cx="6" cy="18" r="2" fill="#00f2fe" stroke="none" />
       </svg>
     `;
   }
@@ -81,11 +71,11 @@ export function getTechVectorIcon(name, size = "w-6 h-6") {
     `;
   }
 
-  if (key.includes('c++') || key.includes('cpp') || key === 'c / c++') {
+  if (key.includes('c++') || key.includes('cpp') || key === 'c / c++' || key.includes('c /')) {
     return `
       <svg class="${size}" viewBox="0 0 24 24" fill="none">
         <rect width="24" height="24" rx="4" fill="#00599c" />
-        <text x="12" y="16" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">C++</text>
+        <text x="12" y="16" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">C/C++</text>
       </svg>
     `;
   }
@@ -99,7 +89,15 @@ export function getTechVectorIcon(name, size = "w-6 h-6") {
     `;
   }
 
-  if (key.includes('esp32') || key.includes('hardware') || key.includes('chip')) {
+  if (key.includes('sql') || key.includes('postgres') || key.includes('bash')) {
+    return `
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3m-16 0c0 1.657 3.582 3 8 3s8-1.343 8-3m-16 0v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7m0 5c0 1.657-3.582 3-8 3s-8-1.343-8-3" />
+      </svg>
+    `;
+  }
+
+  if (key.includes('esp32') || key.includes('hardware') || key.includes('embedded')) {
     return `
       <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
         <rect x="5" y="5" width="14" height="14" rx="2" fill="#064e3b" />
@@ -116,64 +114,62 @@ export function getTechVectorIcon(name, size = "w-6 h-6") {
     `;
   }
 
-  if (key.includes('sensor') || key.includes('ky-003') || key.includes('hall')) {
+  if (key.includes('parallel') || key.includes('openmp')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2">
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 8v8M8 12h8" />
-        <circle cx="12" cy="12" r="3" fill="#2dd4bf" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M8 3v18M16 3v18" />
       </svg>
     `;
   }
 
-  if (key.includes('light') || key.includes('ky-027')) {
-    return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
-        <path d="M9 18h6M10 22h4M12 2a7 7 0 00-7 7c0 2.5 1.5 4.5 3.5 5.5v1.5h7V14.5c2-1 3.5-3 3.5-5.5a7 7 0 00-7-7z" fill="#78350f" />
-      </svg>
-    `;
-  }
-
-  if (key.includes('circuit') || key.includes('actuator')) {
+  if (key.includes('drift') || key.includes('ml') || key.includes('model')) {
     return `
       <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
-        <path d="M4 4h6v6H4zM14 14h6v6h-6zM10 7h4v10h-4" />
-        <circle cx="7" cy="7" r="1.5" fill="#a855f7" />
-        <circle cx="17" cy="17" r="1.5" fill="#a855f7" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16" />
       </svg>
     `;
   }
 
-  if (key.includes('git') || key.includes('github')) {
+  if (key.includes('transformer') || key.includes('nlp')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="#f8fafc">
-        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v4m0 12v4M2 12h4m12 0h4m-3.5-6.5l-2.8 2.8m-7.4 7.4l-2.8 2.8m13 0l-2.8-2.8m-7.4-7.4l-2.8-2.8" />
       </svg>
     `;
   }
 
-  if (key.includes('vscode')) {
+  if (key.includes('git')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="#007acc">
-        <path d="M17.5 2.5L7.5 10.5 3 7 1 8.5l4 3.5-4 3.5 2 1.5 4.5-3.5 10 8 4.5-2V4.5l-4.5-2z" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="#f05032">
+        <path d="M21.6 10.9L13.1 2.4c-.5-.5-1.4-.5-2 0L9 4.5l2.5 2.5c.6-.2 1.3 0 1.7.5.5.5.6 1.2.4 1.8l2.4 2.4c.6-.2 1.3 0 1.8.4.7.7.7 1.9 0 2.6-.7.7-1.9.7-2.6 0-.5-.5-.6-1.3-.3-1.9l-2.3-2.3v5.5c.2.2.3.4.3.7 0 .8-.7 1.5-1.5 1.5s-1.5-.7-1.5-1.5c0-.6.4-1.2.9-1.4V9c-.6-.2-.9-.8-.9-1.4 0-.6.3-1.1.8-1.4L8.7 3.7 2.4 10c-.5.5-.5 1.4 0 2l8.5 8.5c.5.5 1.4.5 2 0l8.7-8.7c.5-.5.5-1.4 0-1.9z" />
       </svg>
     `;
   }
 
-  if (key.includes('postman')) {
+  if (key.includes('linux')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="#ff6c37">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M8 12l8-5-3 5 3 5-8-5z" fill="#ffffff" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     `;
   }
 
-  if (key.includes('linux') || key.includes('cli')) {
+  if (key.includes('network') || key.includes('pnetlab') || key.includes('wireshark')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2">
-        <rect x="2" y="4" width="20" height="16" rx="3" fill="#0f172a" stroke="#334155" />
-        <path d="M6 9l4 3-4 3M12 15h6" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+        <circle cx="12" cy="5" r="3" />
+        <circle cx="5" cy="19" r="3" />
+        <circle cx="19" cy="19" r="3" />
+        <path d="M12 8v4m-5 4l3-2m7 0l-3-2" />
+      </svg>
+    `;
+  }
+
+  if (key.includes('telemetry') || key.includes('otel') || key.includes('opentelemetry')) {
+    return `
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
     `;
   }
@@ -181,26 +177,26 @@ export function getTechVectorIcon(name, size = "w-6 h-6") {
   if (key.includes('vite')) {
     return `
       <svg class="${size}" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2l10 5-10 15L2 7l10-5z" fill="#bd34fe" />
-        <path d="M12 4l7 3.5L12 18 5 7.5 12 4z" fill="#ffea79" />
+        <path d="M19.8 4.3L12.5 21a.7.7 0 01-1.3 0L3.9 4.3a.7.7 0 01.9-.9l7.2 2.2 7-2.2a.7.7 0 01.8.9z" fill="#bd34fe" />
+        <path d="M14.6 3.5L9.8 14.8l2.5-4.5 4.3-.8-2 6.5 4-8.8-4-3.7z" fill="#ffea83" />
       </svg>
     `;
   }
 
-  if (key.includes('html') || key.includes('css')) {
+  if (key.includes('canvas')) {
     return `
-      <svg class="${size}" viewBox="0 0 24 24" fill="#e34f26">
-        <path d="M4 2h16l-1.5 16.5L12 22l-6.5-3.5L4 2z" />
-        <path d="M12 4v16l5-2.5 1-11.5H12z" fill="#ef652a" />
+      <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
     `;
   }
 
-  // Default Vector Terminal Code
+  // Fallback Modern Chip Icon
   return `
-    <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2">
-      <polyline points="16 18 22 12 16 6" />
-      <polyline points="8 6 2 12 8 18" />
+    <svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M9 9h6v6H9z" />
+      <path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3" />
     </svg>
   `;
 }
