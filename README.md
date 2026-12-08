@@ -1,105 +1,66 @@
-<div align="center">
+<p align="center">
+  <a href="https://imamwahyudiz.github.io/ImamWahyudiz/">
+    <img src="./public/constellation.svg" width="860" alt="Imam Wahyudi: upstream pull requests to openSUSE, Kubernetes SIGs and OpenTelemetry" />
+  </a>
+</p>
 
-<!-- Custom Cyber HUD Header Banner -->
-<img width="100%" src="./public/cyber-header.svg" alt="Imam Wahyudi Cyber Header" />
+Informatics student at UIN Sunan Kalijaga in Yogyakarta. I send fixes to openSUSE, Kubernetes and OpenTelemetry, and build local-first tools.
 
-<br/>
+**Portfolio:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
 
-<!-- Interactive Typing SVG -->
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&pause=1000&color=00F2FE&center=true&vCenter=true&random=false&width=780&lines=Full+Stack+%26+Client-Side+Architect+%F0%9F%9A%80;Cherdocky+%7C+Bank+Statement+Converter+%F0%9F%94%92;FastMCP+31-Tool+Protocol+%7C+ModelDrift+%F0%9F%A7%A0;Upstream+Open+Source+(Kubernetes+%7C+OTel)+%E2%9A%A1" alt="Typing SVG" />
-</a>
+## Upstream contributions
 
-<br/>
+<!-- CONTRIB:START -->
+6 merged and 3 open pull requests across 3 organizations. Counts are refreshed daily from the GitHub API.
 
-<!-- Live Buttons & Badges -->
-<a href="https://imamwahyudiz.github.io/ImamWahyudiz/">
-  <img src="https://img.shields.io/badge/🌐_LIVE_INTERACTIVE_PORTFOLIO-00f2fe?style=for-the-badge&logoColor=030712&labelColor=030712" alt="Live Portfolio Website" />
-</a>
-&nbsp;
-<img src="https://komarev.com/ghpvc/?username=ImamWahyudiz&label=PROFILE+VIEWS&color=00f2fe&style=for-the-badge" alt="Profile Views" />
-&nbsp;
-<a href="https://github.com/ImamWahyudiz?tab=followers">
-  <img src="https://img.shields.io/github/followers/ImamWahyudiz?label=FOLLOWERS&style=for-the-badge&color=a855f7&labelColor=0f172a" alt="Followers" />
-</a>
+| Organization | Pull request | Repo | Status |
+| --- | --- | --- | --- |
+| **openSUSE** | [feat(llms): allow adjusting Markdown output directories via paths.llms_result_dir_dyn](https://github.com/openSUSE/docbuild/pull/833) | `docbuild#833` | Merged |
+|  | [fix: set new flag parameter when updating flag by name](https://github.com/openSUSE/mcp-bugzilla/pull/165) | `mcp-bugzilla#165` | Merged |
+|  | [feat(cli): group check files deliverables by repository and branch](https://github.com/openSUSE/docbuild/pull/741) | `docbuild#741` | Merged |
+|  | [fix(metadata): re-rank categories in steps of 10](https://github.com/openSUSE/docbuild/pull/739) | `docbuild#739` | Merged |
+|  | [git-obs: Improve manpage and help with examples and workflows](https://github.com/openSUSE/osc/pull/2253) | `osc#2253` | Open |
+| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
+| **OpenTelemetry** | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
+|  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Open |
+|  | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Open |
 
-</div>
+<sub>Collaborations (contributions to a peer's project, not counted above)</sub>
 
----
+| Organization | Pull request | Repo | Status |
+| --- | --- | --- | --- |
+| **IndahCodee** | [mobile adjustment](https://github.com/IndahCodee/Bank-statement-converter/pull/3) | `Bank-statement-converter#3` | Merged |
+|  | [fix bug](https://github.com/IndahCodee/Bank-statement-converter/pull/2) | `Bank-statement-converter#2` | Merged |
+|  | [adding BCA, BSI, and BRI](https://github.com/IndahCodee/Bank-statement-converter/pull/1) | `Bank-statement-converter#1` | Merged |
+|  | [optimize seo](https://github.com/IndahCodee/Bank-statement-converter/pull/4) | `Bank-statement-converter#4` | Open |
+<!-- CONTRIB:END -->
 
-<!-- Side by Side: About Code Terminal + 3D Lanyard ID Card -->
-<table width="100%" border="0">
-<tr>
-<td width="60%" valign="top" align="center">
+## Hack Week: AI readiness eval and MCP testbed for docbuild llms.txt
 
-<img width="100%" src="./public/about-terminal.svg" alt="About Me Python Terminal" />
+[Hack Week project page](https://hackweek.opensuse.org/26/projects/ai-readiness-eval-and-mcp-testbed-for-docbuild-llms-dot-txt) | [Repository](https://github.com/ImamWahyudiz/docbuild-llms-eval)
 
-</td>
-<td width="40%" valign="top" align="center">
+Checks whether the Markdown and llms.txt that docbuild generates from SUSE documentation are ready for AI agents, and ships an MCP server to test it. Scoped through discussion with a docbuild maintainer.
 
-<img width="260" src="./public/lanyard.svg" alt="3D Lanyard ID Card" />
+- **llms.txt and silent-loss auditor:** checks llms.txt structure, links, token savings and content lost in HTML-to-Markdown conversion.
+- **FastMCP server:** `docbuild-llms-mcp`, a read-only MCP server over the generated llms.txt and Markdown files.
+- **Navigation benchmark:** tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.
 
-</td>
-</tr>
-</table>
+44 tests. Evaluation report on SLES 16.1. Upstream follow-up: [openSUSE/docbuild#833](https://github.com/openSUSE/docbuild/pull/833).
 
----
+## Featured projects
 
-<!-- Upstream Open Source Contributions -->
-<div align="center">
+| Project | What it is |
+| --- | --- |
+| [Cherdocky](https://github.com/ImamWahyudiz/Cherdocky) ([demo](https://imamwahyudiz.github.io/Cherdocky/)) | Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device. |
+| [ModelDrift](https://github.com/ImamWahyudiz/modeldrift) | Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes. |
+| [pnetlab-mcp-server](https://github.com/ImamWahyudiz/pnetlab-mcp-server) (fork) | Fork of an MCP server that lets AI agents work with PNETLab network labs through its API. |
+| [HMPS Platform](https://github.com/HMIT-UINSUKA/HMPS-Platform) | Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern. |
+| [Bank Statement Converter](https://github.com/IndahCodee/Bank-statement-converter) | Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet. My contributions to IndahCodee's project: the BCA, BSI and BRI parsers. |
 
-### 🌐 Upstream Open Source Contributions
+## Skills
 
-| Organization / Project | Ecosystem | Pull Request / Contribution | Status |
-| :--- | :---: | :--- | :---: |
-| **kubernetes-sigs** / `kueue` | Go / Kubernetes | [PR #18449](https://github.com/kubernetes-sigs/kueue/pull/18449): `fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled` | `Under Review` |
-| **open-telemetry** / `opentelemetry-python` | Python / OTel | [PR #5895](https://github.com/open-telemetry/opentelemetry-python/pull/5895): `fix(metrics): add explicit bucket boundaries advisory to duration histograms`<br/>[PR #5893](https://github.com/open-telemetry/opentelemetry-python/pull/5893): `fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size` | `Under Review` |
-| **openSUSE** / `docbuild` | Python / CLI | [PR #741](https://github.com/openSUSE/docbuild/pull/741): `feat(cli): group check files deliverables by repository and branch`<br/>[PR #739](https://github.com/openSUSE/docbuild/pull/739): `fix(metadata): re-rank categories in steps of 10` | **`MERGED`** |
-| **openSUSE** / `mcp-bugzilla` | Python / FastMCP | [PR #165](https://github.com/openSUSE/mcp-bugzilla/pull/165): `fix: set new flag parameter when updating flag by name` | `Under Review` |
-| **confident-ai** / `deepeval` | Python / LLM Eval | [PR #3582](https://github.com/confident-ai/deepeval/pull/3582): `fix(cache): include JsonCorrectnessMetric expected_schema in metric cache key` | `Under Review` |
-| **overleaf** / `overleaf` | TypeScript / Web | [PR #1530](https://github.com/overleaf/overleaf/pull/1530): `feat(file-tree): add 'Copy path' option to file tree item menu` | `Under Review` |
+Python, TypeScript, JavaScript, Go, C/C++, SQL | Vue 3, Vite, NestJS, PostgreSQL, WebAssembly | Linux, Git, MCP, FastMCP, LLM evaluation | Docker, Kubernetes, GitHub Actions, OpenTelemetry | Wireshark, PNETLab
 
-</div>
+## Contact
 
----
-
-<!-- Custom Tech Matrix Banner -->
-<div align="center">
-  <img width="100%" src="./public/tech-matrix.svg" alt="Tech Stack Matrix" />
-</div>
-
----
-
-<!-- GitHub Telemetry & Stats -->
-<div align="center">
-
-### 📊 GitHub Telemetry & Activity
-
-  <img width="80%" src="https://github-readme-streak-stats.herokuapp.com/?user=ImamWahyudiz&theme=tokyonight&hide_border=true&background=030712&ring=00f2fe&fire=a855f7&currStreakLabel=00f2fe&sideLabels=00f2fe" alt="Imam Wahyudi Streak Stats" />
-
-<br/><br/>
-
-<!-- Snake Eating Contributions Animation -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ImamWahyudiz/ImamWahyudiz/output/github-snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ImamWahyudiz/ImamWahyudiz/output/github-snake.svg" />
-  <img width="100%" alt="GitHub Contribution Snake Animation" src="https://raw.githubusercontent.com/ImamWahyudiz/ImamWahyudiz/output/github-snake-dark.svg" />
-</picture>
-
-</div>
-
----
-
-<!-- Connect & Social Hub Banner -->
-<div align="center">
-  <img width="100%" src="./public/connect-hub.svg" alt="Connect Hub" />
-</div>
-
-<div align="center">
-
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ImamWahyudiz)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/imam-wahyudi-981b50300/)
-[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/apachersa/)
-[![Email](https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:wahyupasangkayu178@gmail.com)
-
-</div>
+[GitHub](https://github.com/ImamWahyudiz) | [LinkedIn](https://www.linkedin.com/in/imam-wahyudi-981b50300/) | [Email](mailto:wahyupasangkayu178@gmail.com)

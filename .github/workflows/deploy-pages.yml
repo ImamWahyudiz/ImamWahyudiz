@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "30 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -33,6 +35,8 @@ jobs:
 
       - name: Build Portfolio
         run: npm run build
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

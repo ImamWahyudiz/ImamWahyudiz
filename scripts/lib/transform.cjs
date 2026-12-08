@@ -42,7 +42,7 @@ function transformPRs(prs, { self, denylist = [], hackweekRepo, collab = [] }) {
   for (const org of [...orgs, ...collabs]) {
     org.prs.sort((a, b) => (a.state === b.state ? byDateDesc(a, b) : a.state === 'merged' ? -1 : 1));
   }
-  const byMerged = (a, b) => b.merged - a.merged || a.name.localeCompare(b.name);
+  const byMerged = (a, b) => b.merged - a.merged || a.name.localeCompare(b.name, 'en');
   orgs.sort(byMerged);
   collabs.sort(byMerged);
   hackweek.prs.sort(byDateDesc);

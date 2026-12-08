@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "npm run fetch:data",
+    "prebuild": "npm run fetch:data && npm run build:readme",
     "build": "vite build",
     "build:snake": "node scripts/build-snake-svg.cjs",
     "preview": "vite preview",
     "test": "node --test",
-    "fetch:data": "node scripts/fetch-github.cjs"
+    "fetch:data": "node scripts/fetch-github.cjs",
+    "build:readme": "node scripts/build-readme-svg.cjs"
   },
   "devDependencies": {
     "vite": "^6.0.0"

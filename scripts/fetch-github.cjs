@@ -36,7 +36,7 @@ try {
       pushedAt: r.pushedAt,
       isFork: r.isFork,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
   const data = { generatedAt: new Date().toISOString(), orgs, collab, hackweek, stats, repos };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
