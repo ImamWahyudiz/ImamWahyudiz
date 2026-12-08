@@ -312,6 +312,43 @@ a { color: inherit; text-decoration: none; }
   .cn-acc { display: block; }
 }
 
+/* Contributions */
+.org-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.org { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); border-left: 2px solid var(--accent); }
+.org__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.org__head h3 { font-size: var(--fs-md); font-weight: 700; }
+.org__sum { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+.prs li + li { border-top: 1px solid var(--line); }
+.pr { display: flex; flex-direction: column; gap: var(--space-1); padding-block: var(--space-2); }
+.pr:hover .pr__title { color: var(--cyan); }
+.pr__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.pr__repo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+.pr__title {
+  font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; transition: color 0.2s;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+@media (min-width: 720px) {
+  .org-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Hack Week */
+.section-head:has(+ .layers) { max-width: 72ch; }
+.layers { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); padding: 0; list-style: none; }
+.layer { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.layer__tag { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); }
+.layer h3 { font-size: var(--fs-md); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.layer p { font-size: var(--fs-sm); color: var(--text-muted); }
+.facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); border-top: 1px solid var(--line); }
+.facts > div { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.facts dt { font-family: var(--font-mono); font-size: var(--fs-lg); font-weight: 600; color: var(--cyan); overflow-wrap: anywhere; }
+.facts dd { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+.hw-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.hw-follow { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
+.hw-follow:hover { color: var(--cyan); }
+@media (min-width: 720px) {
+  .layers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cn-drift { animation: none; }
 }

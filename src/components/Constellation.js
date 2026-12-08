@@ -1,5 +1,6 @@
 import { profile } from '../data/profile.js';
 import { layoutNodes } from '../lib/layout.js';
+import { esc } from '../lib/esc.js';
 
 const VIEW = 480;
 const C = VIEW / 2;
@@ -7,9 +8,6 @@ export const RADII = [172, 232];
 export const MIN_NODE = 50;
 export const MAX_NODE = 72;
 export const nodeDiameter = (merged) => Math.min(MIN_NODE + merged * 5, MAX_NODE);
-
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const meta = (org) => ({
   label: profile.orgMeta?.[org.name]?.label ?? org.name,

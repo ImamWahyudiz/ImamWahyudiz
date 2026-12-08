@@ -26,17 +26,17 @@ export const profile = {
     url: 'https://hackweek.opensuse.org/26/projects/ai-readiness-eval-and-mcp-testbed-for-docbuild-llms-dot-txt',
     repo: `${GH}/docbuild-llms-eval`,
     summary:
-      'A Hack Week 26 project that checks how well the SUSE documentation build serves LLM readers, using llms.txt output and an MCP test setup.',
+      'Checks whether the Markdown and llms.txt that docbuild generates from SUSE documentation are ready for AI agents, and ships an MCP server to test it. Scoped through discussion with a docbuild maintainer.',
     layers: [
-      { name: 'llms.txt output', detail: 'What docbuild publishes for LLM readers.' },
-      { name: 'Eval harness', detail: 'Repeatable checks that score the output.' },
-      { name: 'MCP testbed', detail: 'A server to exercise the docs the way an agent would.' }
+      { name: 'llms.txt and silent-loss auditor', detail: 'Checks llms.txt structure, links, token savings and content lost in HTML-to-Markdown conversion.' },
+      { name: 'FastMCP server', detail: 'docbuild-llms-mcp: a read-only MCP server over the generated llms.txt and Markdown files.' },
+      { name: 'Navigation benchmark', detail: 'Tests whether an agent finds the right page in two hops or fewer, and renders an HTML scorecard.' }
     ],
     facts: [
-      { label: 'Event', value: 'openSUSE Hack Week 26' },
-      { label: 'Upstream', value: 'openSUSE/docbuild' },
-      { label: 'Language', value: 'Python' }
-    ]
+      { label: 'Tests', value: '44' },
+      { label: 'Evaluation report', value: 'SLES 16.1' }
+    ],
+    followUp: { repo: 'openSUSE/docbuild', number: 833 }
   },
 
   projects: [
