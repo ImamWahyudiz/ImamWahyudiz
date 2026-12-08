@@ -4,10 +4,11 @@ export const profile = {
   name: 'Imam Wahyudi',
   handle: '@ImamWahyudiz',
   role: 'Informatics student · open source contributor',
-  tagline:
-    'Informatics student at UIN Sunan Kalijaga. I send fixes to openSUSE, Kubernetes and OpenTelemetry, and build local-first tools.',
+  occupation: 'Informatics student',
+  // The billboard's two-part line: the second half is the accent.
+  tagline: ['builds developer tools,', 'fixes them upstream.'],
   location: 'Yogyakarta, Indonesia',
-  photo: './semi-formal.jpeg',
+  photo: './semi-formal.webp',
   socials: {
     github: 'https://github.com/ImamWahyudiz',
     linkedin: 'https://www.linkedin.com/in/imam-wahyudi-981b50300/',

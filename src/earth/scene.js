@@ -1,5 +1,4 @@
 import './earth.css';
-import github from '../data/github.json';
 import { profile } from '../data/profile.js';
 import { esc } from '../lib/esc.js';
 import { ascentState, createAscent } from './ascent.js';
@@ -38,60 +37,71 @@ function trees() {
   return `<svg class="e-trees" viewBox="0 0 1600 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#1a1542">${at.map(t).join('')}</g></svg>`;
 }
 
-// The planet seen from altitude: a dark disc whose top edge is the limb, a few city lights just under it,
-// and a thin cyan-to-violet atmosphere drawn as stacked strokes (no blur filter: the circle is far too large for one).
-const GLOW = [[44, 0.05], [22, 0.1], [10, 0.2], [4.5, 0.45], [1.8, 1]];
-const LIGHTS = (() => {
+// The night side of the planet seen from orbit. Everything is placed along the limb by (s, d): s is the offset from
+// the screen centre in viewport widths, d the depth below the limb in px. The atmosphere is one radial gradient
+// whose stops are recomputed each frame (a blur filter is far too costly on a circle this large).
+const ATM = 210; // px of atmosphere above the limb
+const GLOW = [[0, '#a8dcff', 1], [5, '#62afff', 0.85], [22, '#3a86ff', 0.55], [60, '#2b6cff', 0.26], [125, '#2b5cff', 0.08], [ATM, '#2b5cff', 0]]; // px, colour, opacity
+const LAND = [[-0.36, 46, 0.24, 34], [-0.02, 70, 0.3, 52], [0.31, 34, 0.16, 26], [0.5, 80, 0.2, 40]]; // s, d, rx (vw), ry
+const CITIES = (() => {
   const r = rng(5);
-  return [-0.31, 0.1, 0.33].flatMap((c) => Array.from({ length: 7 }, () => ({
-    s: c + (r() - 0.5) * 0.07, d: 5 + r() * 34, r: 0.9 + r() * 0.9, c: r() < 0.7 ? '#ffd28a' : '#ff9ec0',
-  })));
+  return [[-0.41, 30, 5], [-0.3, 55, 7], [-0.07, 40, 6], [0.06, 82, 8], [0.27, 26, 6], [0.36, 50, 4], [0.52, 64, 5]]
+    .map(([s, d, n]) => ({ s, d, halo: 6 + n * 2.2, dots: Array.from({ length: n * 2 }, () => ({ s: s + (r() - 0.5) * 0.04, d: d + (r() - 0.5) * 20, r: 0.5 + r() * 0.8 })) }));
 })();
+const SUN = 0.42; // the sunrise sits on the limb right of centre
 
 function limbMarkup() {
   return `<svg class="e-limb" aria-hidden="true">
     <defs>
-      <linearGradient id="limb-atm" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#00f2fe"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
-      <linearGradient id="limb-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#241650"/><stop offset="1" stop-color="#05061a"/></linearGradient>
+      <radialGradient id="limb-atm" gradientUnits="userSpaceOnUse">${GLOW.map(([, c]) => `<stop stop-color="${c}"/>`).join('')}</radialGradient>
+      <linearGradient id="limb-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d2453"/><stop offset=".35" stop-color="#081838"/><stop offset="1" stop-color="#030816"/></linearGradient>
+      <radialGradient id="limb-land"><stop offset="0" stop-color="#1c3b55" stop-opacity=".95"/><stop offset=".6" stop-color="#15304a" stop-opacity=".55"/><stop offset="1" stop-color="#0e2238" stop-opacity="0"/></radialGradient>
+      <radialGradient id="limb-city"><stop offset="0" stop-color="#ffc677" stop-opacity=".4"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="limb-sun"><stop offset="0" stop-color="#fff6e0"/><stop offset=".12" stop-color="#ffd59a" stop-opacity=".9"/><stop offset=".4" stop-color="#ff9d5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
+      <clipPath id="limb-clip"><circle class="limb-clipc"/></clipPath>
     </defs>
-    <g class="limb-glow">${GLOW.map(() => '<circle fill="none" stroke="url(#limb-atm)"/>').join('')}</g>
+    <circle class="limb-glow" fill="url(#limb-atm)"/>
     <circle class="limb-disc" fill="url(#limb-fill)"/>
-    <g class="limb-lights">${LIGHTS.map((l) => `<circle r="${l.r.toFixed(2)}" fill="${l.c}"/>`).join('')}</g>
+    <g clip-path="url(#limb-clip)">
+      <g class="limb-land">${LAND.map(() => '<ellipse fill="url(#limb-land)"/>').join('')}</g>
+      <g class="limb-halos">${CITIES.map(() => '<circle fill="url(#limb-city)"/>').join('')}</g>
+      <g class="limb-dots" fill="#ffe2a8">${CITIES.flatMap((c) => c.dots.map((d) => `<circle r="${d.r.toFixed(2)}"/>`)).join('')}</g>
+      <circle class="limb-air" fill="none" stroke="#5aa8ff" stroke-opacity=".35" stroke-width="10"/>
+    </g>
+    <ellipse class="limb-sun" fill="url(#limb-sun)"/>
   </svg>`;
 }
 
-const stats = [
-  [github.stats.merged, 'merged upstream PRs'],
-  [github.stats.orgs, 'organizations'],
-  [github.stats.open, 'PRs in review'],
-];
-
 function markup() {
-  const { name, role, tagline, photo, socials } = profile;
+  const { name, occupation, location, tagline, photo, socials } = profile;
+  const [first, ...rest] = name.split(' ');
+  // Lamp light and dusk grade are painted only on the cut-out: the photo itself is the overlay's mask.
+  const u = `url('${encodeURI(photo).replace(/'/g, '%27')}')`;
+  const mask = esc(`-webkit-mask-image:${u};mask-image:${u}`);
   return `
-    <div class="e-glow e-layer" aria-hidden="true"></div>
+    <div class="e-glow e-layer" style="--k:.5" aria-hidden="true"></div>
     ${limbMarkup()}
-    <div class="e-far e-layer" aria-hidden="true">${skyline()}${trees()}<div class="e-far__plain"></div></div>
+    <div class="e-far e-layer" style="--k:.55" aria-hidden="true">${skyline()}${trees()}<div class="e-far__plain"></div></div>
     <div class="e-mid e-layer" style="--k:.85" aria-hidden="true">
       <svg viewBox="0 0 1600 40" preserveAspectRatio="none"><path d="M0 30C300 8 600 36 900 18S1400 10 1600 24V40H0Z" fill="#14103a"/></svg><div class="e-mid__plain"></div>
     </div>
     <aside class="board e-layer" style="--k:1.05" aria-label="Profile summary">
-      <div class="board__sign">
-        <i class="board__post board__post--l" aria-hidden="true"></i><i class="board__post board__post--r" aria-hidden="true"></i>
-        <div class="board__beams" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="board__lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="board__rig">
+        <div class="board__arms" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="board__face">
-          <header class="board__head">
-            <img class="board__photo" src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="112" height="112" decoding="async" />
-            <div><h1>${esc(name)}</h1><p class="board__role">${esc(role)}</p></div>
-          </header>
-          <p class="board__tag">${esc(tagline)}</p>
-          <ul class="board__stats">${stats.map(([n, l]) => `<li><b>${esc(n)}</b><span>${esc(l)}</span></li>`).join('')}</ul>
-          <footer class="board__foot">
-            <nav aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:${esc(socials.email)}">Email</a></nav>
-            <button class="board__cue" type="button">Scroll to look up <span aria-hidden="true">&darr;</span></button>
+          <div class="board__person"><img src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="493" height="613" decoding="async" fetchpriority="high" /><i class="board__grade" style="${mask}" aria-hidden="true"></i></div>
+          <div class="board__copy">
+            <h1 class="board__name"><span class="board__first">${esc(first)}</span> <span class="board__last">${esc(rest.join(' '))}</span></h1>
+            <p class="board__pitch"><span>${esc(tagline[0])}</span> <span>${esc(tagline[1])}</span></p>
+          </div>
+          <button class="board__cue" type="button"><svg class="board__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5 8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg><span class="board__cue-txt">Look up<span class="sr-only"> to the sky</span></span></button>
+          <footer class="board__plate">
+            <p>${esc(occupation)} &middot; ${esc(location)}</p>
+            <nav aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">&middot;</span><a href="mailto:${esc(socials.email)}">Email</a></nav>
           </footer>
         </div>
+        <div class="board__beams" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="board__base" aria-hidden="true"><i class="board__rail"></i><i class="board__deck"></i><i class="board__beam"></i><i class="board__pole"></i><i class="board__pole"></i><i class="board__ladder"></i></div>
       </div>
     </aside>
     <div class="e-road e-layer" style="--k:1" aria-hidden="true"><div class="cars"></div></div>`;
@@ -112,52 +122,68 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   root.append(earth);
 
   const cars = mountCars(earth.querySelector('.cars'), { reduced });
+  // Show the lamp grade only once the photo is there, or the masked overlay paints a bare silhouette first.
+  const photoEl = earth.querySelector('.board__person img');
+  const lit = () => photoEl.parentElement.classList.add('is-loaded');
+  if (photoEl.complete && photoEl.naturalWidth) lit(); else photoEl.addEventListener('load', lit, { once: true });
   const limb = earth.querySelector('.e-limb');
-  const atm = limb.querySelector('#limb-atm'), fill = limb.querySelector('#limb-fill'), disc = limb.querySelector('.limb-disc');
-  const rings = [...limb.querySelectorAll('.limb-glow circle')], lights = [...limb.querySelectorAll('.limb-lights circle')];
+  const q = (sel) => limb.querySelector(sel), qa = (sel) => [...limb.querySelectorAll(sel)];
+  const atm = q('#limb-atm'), glow = q('.limb-glow'), stops = qa('#limb-atm stop'), fill = q('#limb-fill'), disc = q('.limb-disc'), clip = q('.limb-clipc'), air = q('.limb-air'), sun = q('.limb-sun');
+  const land = qa('.limb-land ellipse'), halos = qa('.limb-halos circle'), dots = qa('.limb-dots circle');
+  const dotData = CITIES.flatMap((c) => c.dots);
+  const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
   let hideT = 0;
 
   function drawLimb(s) {
     limb.style.opacity = s.limbAlpha;
     if (s.limbAlpha <= 0) return;
     const W = innerWidth, H = innerHeight, R = s.limbR * W, cx = W / 2, top = s.limbY * H, cy = top + R;
-    atm.setAttribute('x2', W);
-    fill.setAttribute('y1', top); fill.setAttribute('y2', top + 0.22 * H);
-    disc.setAttribute('cx', cx); disc.setAttribute('cy', cy); disc.setAttribute('r', R);
-    const g = s.limbGlow * (1 + 0.6 * s.haze);
-    rings.forEach((c, i) => {
-      const [w, o] = GLOW[i];
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R + w / 2);
-      c.setAttribute('stroke-width', w); c.setAttribute('stroke-opacity', Math.min(1, o * g));
+    // A point s viewport widths from the centre, d px below the limb, and the limb's tilt there in degrees.
+    const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), deg: (a * 180) / Math.PI }; };
+    set(fill, { y1: top, y2: top + 0.3 * H });
+    for (const c of [disc, clip]) set(c, { cx, cy, r: R });
+    set(air, { cx, cy, r: R - 5 });
+    const g = Math.min(1, s.limbGlow * (1 + 0.5 * s.haze)), Ro = R + ATM;
+    set(atm, { cx, cy, r: Ro });
+    set(glow, { cx, cy, r: Ro });
+    stops.forEach((st, i) => {
+      const [d, , o] = GLOW[i];
+      set(st, { offset: (R + d) / Ro, 'stop-opacity': o * g });
     });
-    lights.forEach((c, i) => {
-      const l = LIGHTS[i], a = (l.s * W) / R;
-      c.setAttribute('cx', cx + (R - l.d) * Math.sin(a)); c.setAttribute('cy', cy - (R - l.d) * Math.cos(a));
+    land.forEach((e, i) => {
+      const [sw, d, rx, ry] = LAND[i], p = at(sw, d);
+      set(e, { cx: p.x, cy: p.y, rx: rx * W, ry, transform: `rotate(${p.deg} ${p.x} ${p.y})` });
     });
+    const hk = Math.min(1, Math.max(0.6, W / 1200)); // smaller city glows on narrow screens
+    halos.forEach((c, i) => { const k = CITIES[i], p = at(k.s, k.d); set(c, { cx: p.x, cy: p.y, r: k.halo * hk }); });
+    dots.forEach((c, i) => { const k = dotData[i], p = at(k.s, k.d); set(c, { cx: p.x, cy: p.y }); });
+    const p = at(SUN, 0), sw = Math.max(160, 0.22 * W);
+    set(sun, { cx: p.x, cy: p.y, rx: sw, ry: sw * 0.16, transform: `rotate(${p.deg} ${p.x} ${p.y})`, opacity: s.limbGlow });
   }
 
   function render(p) {
     const s = ascentState(p);
-    // Coming back down in reduced motion: unhide, flush styles, then drop `.out` so the crossfade really runs.
+    // Coming back down: unhide and re-measure. The layout read also flushes styles, so in reduced motion dropping
+    // `.out` below really runs the crossfade.
     if (p < 1 && earth.hidden) {
       earth.hidden = false; sky.hidden = false;
-      if (reduced) void earth.offsetWidth;
+      measure();
     }
     s.skyStops.forEach((c, i) => sky.style.setProperty(`--s${i}`, c));
     // Fade the gradient out at the very end so it meets the page's own background without a jump.
     const fade = Math.min(1, Math.max(0, (p - 0.8) / 0.2));
     sky.style.opacity = reduced ? (p >= 1 ? 0 : 1) : 1 - fade;
     earth.style.setProperty('--g', reduced ? 0 : s.groundY);
-    earth.style.setProperty('--fy', reduced ? 0 : (s.limbY - 0.6) * 100); // far layer and glow follow the horizon (vh)
     earth.style.setProperty('--glow', s.glow);
     earth.style.setProperty('--far', s.farAlpha);
+    earth.style.setProperty('--ga', reduced ? 1 : s.groundAlpha);
     earth.classList.toggle('out', reduced && p >= 1);
     earth.inert = p > 0.15; // the billboard is leaving: keep its links and button out of tab order and the a11y tree
     clearTimeout(hideT);
     if (p >= 1) hideT = setTimeout(() => { earth.hidden = true; sky.hidden = true; }, reduced ? 520 : 0);
     if (reduced) limb.style.opacity = 0; else drawLimb(s);
     cars.setActive(p < 1);
-    onProgress(s, p);
+    onProgress(s, p, clear);
     // Back on the ground: the sky went inert and took focus with it, so hand it to the cue.
     if (p === 0 && lastP > 0 && focusLostFromSky()) cue.focus({ preventScroll: true });
     lastP = p;
@@ -187,7 +213,20 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     onLeave,
   });
 
-  addEventListener('resize', () => render(asc.p));
+  // Top edge of the billboard (photo or lamp arms, whichever is higher) in px, ignoring the ascent transform:
+  // the sky keeps the constellation silhouettes above it while we are on the ground.
+  let clear = innerHeight;
+  const measure = () => {
+    if (earth.hidden) return;
+    clear = Math.min(...['.board__person', '.board__arms'].map((sel) => {
+      let y = 0;
+      for (let el = earth.querySelector(sel); el && el !== earth; el = el.offsetParent) y += el.offsetTop;
+      return y;
+    }));
+  };
+  measure();
+  addEventListener('resize', () => { measure(); render(asc.p); });
+  document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
 
   // Initial state: reports progress and tells the sky whether it starts interactive.
