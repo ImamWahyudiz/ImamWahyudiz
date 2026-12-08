@@ -49,8 +49,6 @@ export const profile = {
       featured: true,
       title: 'Cherdocky',
       summary: 'Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device.',
-      image: './projects/cherdocky-preview.png',
-      alt: 'Cherdocky OCR benchmark charts',
       tags: ['OCR', 'Offline-first', 'Vue 3'],
       demo: 'https://imamwahyudiz.github.io/Cherdocky/'
     },
@@ -58,8 +56,6 @@ export const profile = {
       repo: 'modeldrift',
       title: 'ModelDrift',
       summary: 'Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes.',
-      image: './projects/modeldrift-architecture.svg',
-      alt: 'ModelDrift architecture: baseline, drift engine and report stages',
       tags: ['SciPy', 'CLI', 'CI']
     },
     {
@@ -67,8 +63,6 @@ export const profile = {
       title: 'pnetlab-mcp-server',
       fork: true,
       summary: 'Fork of an MCP server that lets AI agents work with PNETLab network labs through its API.',
-      image: './projects/pnetlab-mcp-architecture.svg',
-      alt: 'pnetlab-mcp-server architecture: agent, MCP server and PNETLab API',
       tags: ['MCP', 'Networking']
     },
     {
@@ -76,8 +70,6 @@ export const profile = {
       title: 'HMPS Platform',
       private: true,
       summary: 'Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern.',
-      image: './projects/hmps-dashboard.svg',
-      alt: 'HMPS Platform admin dashboard',
       tags: ['NestJS', 'PostgreSQL', 'Docker']
     },
     {
@@ -85,8 +77,6 @@ export const profile = {
       title: 'Bank Statement Converter',
       contributor: true,
       summary: 'Browser-based parser that turns Indonesian bank statements into Odoo bank statement format and an Excel audit sheet. I contributed the BCA, BSI and BRI parsers to the IndahCodee project.',
-      image: './projects/bank-converter-workflow.svg',
-      alt: 'Bank statement converter workflow from bank PDFs to Odoo and Excel outputs',
       tags: ['JavaScript', 'Client-side', 'Odoo']
     }
   ],
