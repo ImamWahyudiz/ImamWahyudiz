@@ -1,3 +1,5 @@
+import { sectionIdFromHash } from '../sky/route.js';
+
 // Ascent: a pure p -> scene mapping plus the input driver that moves p (0 = on Earth, 1 = in the sky).
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -47,6 +49,7 @@ export function ascentState(input) {
   };
 }
 
+const WHEEL_LEAVE = 150; // px of upward wheel travel needed to leave the sky root
 const MAX_SPEED = 1 / 1500; // a full ascent takes at least 1.5 s however hard the input
 // One animation step toward `target`: exponential ease with a speed cap, landing exactly.
 export function stepProgress(p, target, dt) {
@@ -58,7 +61,7 @@ export function stepProgress(p, target, dt) {
 
 // Wheel, touch and keys drive p. A section being open (#/id) hands wheel and touch to the panel.
 export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArrive, onLeave }) {
-  let p = start, target = start, raf = 0, last = 0, idle = 0, drag = null, lock = 0;
+  let p = start, target = start, raf = 0, last = 0, idle = 0, drag = null, lock = 0, wheelAcc = 0, wheelAt = 0;
 
   const emit = (prev) => {
     onChange(p);
@@ -103,8 +106,16 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     if (e.ctrlKey || e.deltaY === 0) return;
     const H = innerHeight;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * H : e.deltaY;
-    if (!owns(dy)) return;
+    if (!owns(dy)) { wheelAcc = 0; return; }
     e.preventDefault();
+    // At the sky root one stray notch must not descend: upward scrolling has to add up first (it resets after a pause).
+    if (p >= 1 && target >= 1) {
+      const now = performance.now();
+      wheelAcc = now - wheelAt > 400 ? dy : wheelAcc + dy;
+      wheelAt = now;
+      if (wheelAcc > -WHEEL_LEAVE) return;
+    }
+    wheelAcc = 0;
     nudge(dy / (2 * H));
   };
 
@@ -133,7 +144,7 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     else if (up && p > 0) to(0);
   };
 
-  const onHash = () => { if (/^#\/?\w/.test(location.hash)) to(1, true); };
+  const onHash = () => { if (sectionIdFromHash(location.hash)) to(1, true); };
 
   addEventListener('wheel', onWheel, { passive: false });
   addEventListener('touchstart', onTouchStart, { passive: true });

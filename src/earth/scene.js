@@ -4,6 +4,7 @@ import { profile } from '../data/profile.js';
 import { esc } from '../lib/esc.js';
 import { ascentState, createAscent } from './ascent.js';
 import { mountCars } from './cars.js';
+import { sectionIdFromHash } from '../sky/route.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -100,7 +101,7 @@ function markup() {
  * Builds the Earth scene and the scroll driver. `onProgress(state, p)` feeds the sky (see mountSky.setProgress),
  * `onArrive` / `onLeave` fire when p reaches / leaves 1 (the sky becomes / stops being interactive).
  */
-export function mountEarth(root, { onProgress, onArrive, onLeave }) {
+export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen }) {
   const sky = document.createElement('div');
   sky.className = 'e-sky';
   sky.setAttribute('aria-hidden', 'true');
@@ -157,19 +158,37 @@ export function mountEarth(root, { onProgress, onArrive, onLeave }) {
     if (reduced) limb.style.opacity = 0; else drawLimb(s);
     cars.setActive(p < 1);
     onProgress(s, p);
+    // Back on the ground: the sky went inert and took focus with it, so hand it to the cue.
+    if (p === 0 && lastP > 0 && focusLostFromSky()) cue.focus({ preventScroll: true });
+    lastP = p;
   }
+
+  const focusLostFromSky = () => {
+    const a = document.activeElement;
+    return !a || a === document.body || !!a.closest('.sky');
+  };
+
+  const cue = earth.querySelector('.board__cue');
+  let lastP = 0;
+  // Arriving in the sky: keyboard focus was on Earth (now inert), so move it to the first constellation.
+  const arrive = () => {
+    onArrive();
+    if (sectionOpen()) return;
+    const a = document.activeElement;
+    if (a === document.body || a?.closest('.earth')) document.querySelector('.cst-link')?.focus({ preventScroll: true });
+  };
 
   const asc = createAscent({
     reduced,
-    start: /^#\/?\w/.test(location.hash) ? 1 : 0,
-    sectionOpen: () => /^#\/?\w/.test(location.hash),
+    start: sectionIdFromHash(location.hash) ? 1 : 0,
+    sectionOpen,
     onChange: render,
-    onArrive,
+    onArrive: arrive,
     onLeave,
   });
 
   addEventListener('resize', () => render(asc.p));
-  earth.querySelector('.board__cue').addEventListener('click', () => asc.to(1));
+  cue.addEventListener('click', () => asc.to(1));
 
   // Initial state: reports progress and tells the sky whether it starts interactive.
   asc.emit();

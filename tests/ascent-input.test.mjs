@@ -75,7 +75,21 @@ test('a wheel gesture upward at the end descends; the sky root leaves downward w
   assert.equal(down.prevented, false);
   const up = { ...down, deltaY: -120, prevented: false, preventDefault() { this.prevented = true; } };
   handlers.wheel(up);
+  handlers.wheel({ ...up });
   assert.equal(up.prevented, true);
   assert.equal(a.p, 0);
+  a.destroy();
+});
+
+test('one upward wheel notch at the sky root does not descend; accumulated scrolling does', async () => {
+  const { a, handlers } = await setup();
+  a.to(1, true);
+  const wheel = (deltaY) => ({ deltaY, deltaMode: 0, ctrlKey: false, prevented: false, preventDefault() { this.prevented = true; } });
+  const one = wheel(-100);
+  handlers.wheel(one);
+  assert.equal(one.prevented, true, 'gesture is still owned so the page does not scroll');
+  assert.equal(a.p, 1, 'a single notch stays in the sky');
+  handlers.wheel(wheel(-100));
+  assert.equal(a.p, 0, 'continued upward scrolling returns to Earth');
   a.destroy();
 });
