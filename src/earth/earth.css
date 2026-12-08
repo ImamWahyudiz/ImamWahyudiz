@@ -63,7 +63,7 @@
 .board__rig { --bw: min(46vw, 640px, 74vh); position: relative; width: var(--bw); margin-left: clamp(24px, 9vw, 180px);
   container-type: inline-size; }
 
-.board__face { position: relative; pointer-events: auto; display: grid; grid-template-columns: 41% 1fr;
+.board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 44% 1fr;
   grid-template-areas: '. copy' 'plate plate'; color: #e8f1ff;
   border: max(3px, .7cqw) solid #10152a; border-radius: 2px;
   box-shadow: 0 0 0 1px #262d48, 0 1.2cqw 3cqw rgba(0, 0, 0, .6);
@@ -76,8 +76,8 @@
     radial-gradient(120% 90% at 30% 100%, #16204a, transparent 60%),
     linear-gradient(180deg, #0c1330, #070b1c); }
 
-/* The extension: the cut-out stands on the plate and rises past the top edge of the face */
-.board__person { position: absolute; z-index: 1; left: 1.5%; bottom: var(--plate-h); width: 40%; aspect-ratio: 493 / 613; }
+/* The cut-out stands on the plate and fills the face height, inside the frame */
+.board__person { position: absolute; z-index: 1; left: 3%; top: 2cqw; bottom: var(--plate-h); aspect-ratio: 493 / 613; }
 .board__person img { display: block; width: 100%; height: 100%; filter: saturate(.88) contrast(1.04) brightness(.94); }
 .board__grade { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: soft-light;
   background: linear-gradient(185deg, rgba(255, 196, 120, .95), rgba(255, 196, 120, .25) 32%, rgba(40, 52, 120, .55) 72%, rgba(14, 18, 60, .9)); }
@@ -94,7 +94,7 @@
 .board__pitch span + span { color: #a855f7; padding-left: 3cqw; }
 
 /* The sticker: the ascend control, slapped on over the right edge */
-.board__cue { position: absolute; z-index: 4; right: -3.4cqw; top: 9cqw; width: max(64px, 13.5cqw); aspect-ratio: 1;
+.board__cue { position: absolute; z-index: 4; right: 3cqw; top: 9cqw; width: max(64px, 13.5cqw); aspect-ratio: 1;
   display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   color: #04060d; transform: rotate(-11deg);
   font: 800 max(13px, 2.9cqw) / .9 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em;
@@ -176,7 +176,7 @@
   .e-sky, .earth { --road: clamp(84px, 13vh, 150px); --post: clamp(28px, 6vh, 64px); }
   .board__rig { --bw: min(calc(100vw - 40px), 560px); margin-inline: auto; }
   .board__face { grid-template-columns: 46% 1fr; grid-template-areas: '. copy' 'pitch pitch' 'plate plate'; --plate-h: max(44px, 9cqw); }
-  .board__person { left: 2%; bottom: auto; top: -15cqw; width: 44%;
+  .board__person { left: 2%; bottom: auto; top: 2cqw; width: 44%; aspect-ratio: 493 / 613;
     -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
   .board__copy { display: contents; }
   .board__name { grid-area: copy; position: relative; z-index: 2; padding: 4cqw 4cqw 3cqw 0; align-self: end; }
@@ -184,7 +184,7 @@
   .board__last { font-size: 12.9cqw; margin-top: 1.6cqw; }
   .board__pitch { grid-area: pitch; position: relative; z-index: 2; margin: 0; padding: 1cqw 5cqw 4cqw; font-size: 6.6cqw; }
   .board__pitch span + span { padding-left: 6cqw; }
-  .board__cue { right: -2.5cqw; top: auto; bottom: calc(var(--plate-h) + .5cqw); width: max(64px, 19cqw); font-size: max(13px, 4.1cqw); }
+  .board__cue { right: 3cqw; top: auto; bottom: calc(var(--plate-h) + .5cqw); width: max(64px, 19cqw); font-size: max(13px, 4.1cqw); }
   .board__plate { flex-direction: column; align-items: flex-start; gap: .4cqw; padding: 1.4cqw 3.6cqw; font-size: max(11px, 3.2cqw); }
   .board__plate nav { gap: 2.4cqw; }
   .board__arms { top: -9cqw; height: 9cqw; }

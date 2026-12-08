@@ -125,7 +125,9 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   // Show the lamp grade only once the photo is there, or the masked overlay paints a bare silhouette first.
   const photoEl = earth.querySelector('.board__person img');
   const lit = () => photoEl.parentElement.classList.add('is-loaded');
-  photoEl.decode().then(lit, () => photoEl.addEventListener('load', lit, { once: true })); // decode(): ready to paint, not just loaded
+  const onLoad = () => (photoEl.complete && photoEl.naturalWidth ? lit() : photoEl.addEventListener('load', lit, { once: true }));
+  // decode(): ready to paint, not just loaded. Fall back to load where decode is missing or rejects.
+  if (photoEl.decode) photoEl.decode().then(lit, onLoad); else onLoad();
   const limb = earth.querySelector('.e-limb');
   const q = (sel) => limb.querySelector(sel), qa = (sel) => [...limb.querySelectorAll(sel)];
   const atm = q('#limb-atm'), glow = q('.limb-glow'), stops = qa('#limb-atm stop'), fill = q('#limb-fill'), disc = q('.limb-disc'), clip = q('.limb-clipc'), air = q('.limb-air'), sun = q('.limb-sun');
