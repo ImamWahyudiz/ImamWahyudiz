@@ -1,0 +1,87 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { layoutSky, labelBoxes, zoomTransform } from '../src/sky/layout.js';
+
+const VIEWPORTS = [
+  [1440, 900],
+  [1280, 720],
+  [1024, 768],
+  [768, 1024],
+  [375, 812],
+  [360, 640],
+];
+
+const overlap = (a, b, gap = 0) =>
+  a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
+
+for (const [W, H] of VIEWPORTS) {
+  const tag = `${W}x${H}`;
+  const L = layoutSky(W, H);
+
+  test(`constellation boxes do not overlap (${tag})`, () => {
+    assert.equal(L.constellations.length, 5);
+    const cs = L.constellations;
+    for (let i = 0; i < cs.length; i++)
+      for (let j = i + 1; j < cs.length; j++)
+        assert.ok(!overlap(cs[i].box, cs[j].box), `${cs[i].id} overlaps ${cs[j].id}`);
+  });
+
+  test(`label and subtitle boxes do not overlap each other or any star (min 6px gap) (${tag})`, () => {
+    const boxes = labelBoxes(L);
+    assert.equal(boxes.length, 10);
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const own = boxes[i].id === boxes[j].id; // label and its own subtitle are stacked, never touching
+        assert.ok(!overlap(boxes[i], boxes[j], own ? 0 : 6), `${boxes[i].id}/${boxes[j].id} text boxes collide`);
+      }
+    for (const b of boxes)
+      for (const c of L.constellations)
+        for (const s of c.stars) {
+          const sb = { x: s.x - s.r, y: s.y - s.r, w: 2 * s.r, h: 2 * s.r };
+          assert.ok(!overlap(b, sb, 6), `${b.id} text too close to a star of ${c.id}`);
+        }
+  });
+
+  test(`all label boxes are inside the viewport with 12px margin (${tag})`, () => {
+    for (const b of labelBoxes(L)) {
+      assert.ok(b.x >= 12 && b.y >= 12 && b.x + b.w <= W - 12 && b.y + b.h <= H - 12, `${b.id} outside: ${JSON.stringify(b)}`);
+    }
+  });
+
+  for (const panelOpen of [true, false]) {
+    test(`zoomTransform keeps the zoomed box inside the target area, panelOpen=${panelOpen} (${tag})`, () => {
+      const { portrait } = L;
+      const panelW = Math.min(560, 0.46 * W);
+      const area = portrait
+        ? panelOpen
+          ? { x: 0, y: 0, w: W, h: 0.38 * H }
+          : { x: 0, y: 0, w: W, h: H }
+        : panelOpen
+          ? { x: 0, y: 0, w: W - panelW, h: H }
+          : { x: 0, y: 0, w: W, h: H };
+      for (const c of L.constellations) {
+        const { tx, ty, s } = zoomTransform(c.box, W, H, { portrait, panelOpen });
+        assert.ok(s > 0 && s <= 2.8 + 1e-9, `scale ${s} out of range`);
+        const x0 = tx + c.box.x * s, y0 = ty + c.box.y * s;
+        const x1 = x0 + c.box.w * s, y1 = y0 + c.box.h * s;
+        const eps = 1e-6;
+        assert.ok(
+          x0 >= area.x - eps && y0 >= area.y - eps && x1 <= area.x + area.w + eps && y1 <= area.y + area.h + eps,
+          `${c.id} zoomed box [${x0.toFixed(0)},${y0.toFixed(0)},${x1.toFixed(0)},${y1.toFixed(0)}] outside area`
+        );
+      }
+    });
+  }
+}
+
+test('portrait switches on narrow or tall viewports only', () => {
+  assert.equal(layoutSky(1440, 900).portrait, false);
+  assert.equal(layoutSky(1024, 768).portrait, false);
+  assert.equal(layoutSky(768, 1024).portrait, true);
+  assert.equal(layoutSky(700, 400).portrait, true);
+});
+
+test('zoomTransform caps the scale at 2.8', () => {
+  const tiny = { x: 100, y: 100, w: 10, h: 10 };
+  assert.equal(zoomTransform(tiny, 1440, 900, { portrait: false, panelOpen: true }).s, 2.8);
+});

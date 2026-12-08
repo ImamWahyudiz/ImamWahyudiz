@@ -1,0 +1,153 @@
+:root {
+  --void: #04060d;
+  --ink: #e8f1ff;
+  --muted: #7d8bb0;
+  --faint: #1a2340;
+  --sky-ease: cubic-bezier(.65, .05, .25, 1);
+  --dur: 900ms;
+}
+
+html, body { height: 100%; overflow: hidden; }
+body {
+  background:
+    radial-gradient(60% 45% at 70% 30%, rgba(168, 85, 247, .10), transparent 70%),
+    radial-gradient(50% 40% at 25% 75%, rgba(0, 242, 254, .07), transparent 70%),
+    var(--void);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.sky { position: fixed; inset: 0; overflow: hidden; }
+.sky.instant *, .sky.instant *::before { transition: none !important; }
+
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
+.sky.in .stars { transform: scale(1.12); opacity: .55; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; }
+.grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
+
+/* Constellations */
+.cst { transition: opacity 500ms; }
+.cst-link { cursor: pointer; outline: none; box-shadow: none; }
+.cst .hit { fill: transparent; }
+.cst line { stroke: rgba(200, 220, 255, .22); stroke-width: 1; transition: stroke 300ms; }
+.cst .star { fill: var(--ink); transition: fill 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
+.cst .glow { fill: url(#halo); opacity: .55; transition: opacity 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
+.cst .label { fill: var(--ink); font: 600 12px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; }
+.cst .sub { fill: var(--muted); font: 400 11px var(--font-mono); letter-spacing: .06em; }
+.cst .ring { fill: none; stroke: var(--cyan); stroke-width: 1; opacity: 0; }
+.cst-link:hover line, .cst-link:focus-visible line, .cst.active line { stroke: rgba(0, 242, 254, .75); }
+.cst-link:hover .star, .cst-link:focus-visible .star, .cst.active .star { fill: #fff; }
+.cst-link:hover .glow, .cst-link:focus-visible .glow, .cst.active .glow { opacity: 1; }
+.cst-link:focus-visible .ring { opacity: .6; }
+.sky.in .cst:not(.active) { opacity: .08; pointer-events: none; }
+.sky.in .cst.active .label, .sky.in .cst.active .sub { opacity: 0; transition: opacity 300ms; }
+.sky.in .cst.active .cst-link { pointer-events: none; }
+
+/* Item stars (level 2) */
+.item { outline: none; pointer-events: none; cursor: pointer; }
+.sky.in .cst.active .item { pointer-events: auto; }
+.item .item-hit { fill: transparent; }
+.item .item-ring { fill: none; stroke: var(--cyan); stroke-width: 1; opacity: 0; transition: opacity 200ms; }
+.item:hover .item-ring, .item:focus-visible .item-ring, .item.hot .item-ring { opacity: .9; }
+.item .item-label { fill: var(--ink); font-family: var(--font-mono); font-weight: 500; opacity: 0; transition: opacity 400ms 300ms; pointer-events: none; }
+.sky.in .cst.active .item-label { opacity: .9; }
+.cst .star.hot { fill: var(--cyan); transform: scale(1.8); }
+.cst .glow.hot { opacity: 1; transform: scale(1.6); }
+
+/* Intro: lines draw in once, stars fade in */
+.sky.intro .cst line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sky-draw 1s ease-out forwards; animation-delay: calc(var(--i) * 110ms + 250ms); }
+.sky.intro .star, .sky.intro .glow, .sky.intro .label, .sky.intro .sub { opacity: 0; animation: sky-fade .8s ease-out forwards; animation-delay: calc(var(--i) * 110ms); }
+.sky.intro .stars { animation: sky-fade 1s ease-out both; }
+@keyframes sky-draw { to { stroke-dashoffset: 0; } }
+@keyframes sky-fade { to { opacity: var(--to, 1); } }
+.sky.intro .glow { --to: .55; }
+
+/* Chrome around the sky */
+.corner { position: fixed; z-index: 3; }
+.id { top: 28px; left: 32px; }
+.id h1 { font: 700 20px/1.2 var(--font-body); letter-spacing: -.01em; }
+.id p { margin-top: 4px; color: var(--muted); font: 400 12px var(--font-mono); }
+.links { top: 30px; right: 32px; display: flex; gap: 20px; }
+.links a { color: var(--muted); font: 500 12px var(--font-mono); }
+.links a:hover, .links a:focus-visible { color: var(--cyan); }
+.hint { bottom: 26px; left: 32px; color: var(--muted); font: 400 11px var(--font-mono); letter-spacing: .04em; transition: opacity 400ms; }
+.hint kbd { font: inherit; color: var(--ink); border: 1px solid var(--faint); border-radius: 4px; padding: 1px 5px; }
+.sky.in .hint { opacity: 0; }
+
+.crumb { top: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+  font: 500 12px var(--font-mono); color: var(--muted); opacity: 0; pointer-events: none; transition: opacity 400ms; }
+.crumb button { all: unset; cursor: pointer; color: var(--cyan); }
+.crumb button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.sky.in .crumb { opacity: 1; pointer-events: auto; }
+
+/* Panel */
+.panel { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(560px, 46vw);
+  padding: 0 48px 48px; overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(90deg, rgba(4, 6, 13, 0), rgba(4, 6, 13, .88) 18%);
+  transform: translateX(40px); opacity: 0; pointer-events: none;
+  transition: transform var(--dur) var(--sky-ease), opacity 500ms; }
+.sky.in .panel { transform: none; opacity: 1; pointer-events: auto; transition-delay: 250ms; }
+.sky.in.collapsed .panel { transform: translateX(100%); opacity: 0; pointer-events: none; transition-delay: 0ms; }
+.panel { -webkit-mask-image: linear-gradient(transparent 56px, #000 104px); mask-image: linear-gradient(transparent 56px, #000 104px); }
+.panel__body { padding-top: 112px; }
+.panel:focus { outline: none; }
+.panel h2:focus { outline: none; box-shadow: none; }
+
+.toggle { position: fixed; z-index: 4; top: 60px; right: 32px; min-height: 36px; padding: 0 16px;
+  background: rgba(4, 6, 13, .7); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 999px;
+  font: 500 12px var(--font-mono); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 400ms, border-color 200ms, color 200ms; }
+.toggle:hover { border-color: var(--cyan); color: var(--cyan); }
+.sky.in .toggle { opacity: 1; pointer-events: auto; }
+
+/* Renderer output inside the panel (reshaped properly in the panel-content task) */
+.panel .section { padding-block: 0; }
+.panel .container { max-width: none; padding-inline: 0; }
+.panel .org-grid, .panel .layers, .panel .projects { grid-template-columns: minmax(0, 1fr); }
+.panel .section-head h2 { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; }
+.panel .card { background: rgba(10, 16, 32, .6); border-color: var(--faint); }
+/* Neutral hairlines only: no colored side stripes on cards. */
+.panel .org, .panel .org--collab { border-left: 1px solid var(--faint); }
+.panel .project--featured { display: flex; grid-column: auto; }
+.panel .project--featured .project__img { height: auto; aspect-ratio: 960 / 440; border-right: 0; border-bottom: 1px solid var(--line); }
+.panel .project--featured .project__body { padding: 0 var(--space-4) var(--space-4); }
+.panel .skills__group { grid-template-columns: minmax(0, 1fr); }
+.panel [data-hot] { background-color: rgba(0, 242, 254, .07); transition: background-color 200ms; }
+
+/* Tooltip window */
+.tip { position: fixed; z-index: 6; left: 0; top: 0; max-width: 240px; padding: 10px 12px; pointer-events: none;
+  background: rgba(8, 12, 24, .95); border: 1px solid var(--line-strong); border-radius: 8px;
+  opacity: 0; transition: opacity 150ms; }
+.tip.show { opacity: 1; }
+.tip b { display: block; font: 600 13px/1.3 var(--font-body); }
+.tip span { display: block; margin-top: 2px; color: var(--cyan); font: 400 11px var(--font-mono); }
+.tip i { display: block; margin-top: 6px; color: var(--muted); font: normal 400 12px/1.4 var(--font-body); }
+
+@media (max-width: 719px), (max-aspect-ratio: 9/10) {
+  .id { top: 20px; left: 20px; }
+  .links { display: none; }
+  .hint { left: 20px; bottom: 18px; }
+  .hint .keys { display: none; }
+  .crumb { top: 20px; left: auto; right: 20px; transform: none; }
+  .sky.in .id { opacity: 0; }
+  .panel { top: 38%; width: 100%; padding: 0 20px 40px; border-radius: 16px 16px 0 0; border-top: 1px solid var(--faint);
+    transform: translateY(40px); background: rgba(4, 6, 13, .94); }
+  .sky.in.collapsed .panel { transform: translateY(calc(100% - 56px)); opacity: 1; pointer-events: auto; transition-delay: 0ms; }
+  .sky.in.collapsed .panel__body { visibility: hidden; }
+  .panel { -webkit-mask-image: linear-gradient(transparent 40px, #000 64px); mask-image: linear-gradient(transparent 40px, #000 64px); }
+  .panel__body { padding-top: 64px; }
+  .toggle { top: calc(38% + 10px); right: 16px; min-height: 44px; }
+  .sky.collapsed .toggle { top: calc(100% - 50px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 1ms; }
+  .stars { transition: none; }
+}
+
+noscript { display: block; position: fixed; inset: 0; overflow: auto; padding: 32px; max-width: 60ch; }
+noscript h1 { font-size: 24px; }
+noscript p, noscript ul { margin-top: 16px; }
+noscript li + li { margin-top: 8px; }
+noscript a { color: var(--cyan); text-decoration: underline; }
