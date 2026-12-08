@@ -18,7 +18,7 @@
 
 .earth { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .e-layer { position: absolute; left: 0; right: 0; opacity: var(--ga, 1); will-change: transform;
-  transform: translate3d(0, calc(var(--g, 0) * var(--k) * 130vh), 0); }
+  transform: translate3d(0, calc(var(--g, 0) * var(--k) * 95vh), 0); }
 
 /* Horizon glow: a thin orange band that fades up into violet */
 .e-glow { top: calc(var(--hz) - 15vh); height: 15vh; opacity: var(--glow, 1);
@@ -98,7 +98,7 @@
   display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   color: #04060d; transform: rotate(-11deg);
   font: 800 max(13px, 2.9cqw) / .9 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em;
-  background: radial-gradient(circle at 34% 28%, #c68cff, #a855f7 46%, #8f3fe0);
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, #a855f7, #fff 25%), #a855f7 46%, color-mix(in srgb, #a855f7, #000 15%));
   box-shadow: inset 0 0 0 max(3px, .55cqw) #a855f7, inset 0 0 0 max(4px, .75cqw) rgba(4, 6, 13, .55), .5cqw .9cqw 1.4cqw rgba(0, 0, 0, .5);
   transition: transform 200ms; }
 .board__cue-txt { max-width: 7ch; text-align: center; }
@@ -163,6 +163,12 @@
 
 @media (max-width: 900px) and (min-aspect-ratio: 9/10) {
   .board__rig { --bw: min(60vw, 560px, 74vh); margin-left: 5vw; }
+}
+/* Short landscape (phones on their side): a wider sign on shorter poles so the small print stays on two lines */
+@media (max-height: 520px) and (min-aspect-ratio: 9/10) {
+  .e-sky, .earth { --road: clamp(64px, 19vh, 96px); --post: clamp(24px, 8vh, 40px); }
+  .board__rig { --bw: min(58vw, 104vh, 560px); margin-left: 4vw; }
+  .board__face { --plate-h: 46px; } /* the plate wraps to two rows here */
 }
 
 /* Portrait: a taller face; the photo breaks out at the top left, the name stacks beside it, the line runs below */

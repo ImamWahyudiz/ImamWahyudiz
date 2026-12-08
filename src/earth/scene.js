@@ -125,7 +125,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   // Show the lamp grade only once the photo is there, or the masked overlay paints a bare silhouette first.
   const photoEl = earth.querySelector('.board__person img');
   const lit = () => photoEl.parentElement.classList.add('is-loaded');
-  if (photoEl.complete && photoEl.naturalWidth) lit(); else photoEl.addEventListener('load', lit, { once: true });
+  photoEl.decode().then(lit, () => photoEl.addEventListener('load', lit, { once: true })); // decode(): ready to paint, not just loaded
   const limb = earth.querySelector('.e-limb');
   const q = (sel) => limb.querySelector(sel), qa = (sel) => [...limb.querySelectorAll(sel)];
   const atm = q('#limb-atm'), glow = q('.limb-glow'), stops = qa('#limb-atm stop'), fill = q('#limb-fill'), disc = q('.limb-disc'), clip = q('.limb-clipc'), air = q('.limb-air'), sun = q('.limb-sun');
@@ -173,6 +173,8 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     // Fade the gradient out at the very end so it meets the page's own background without a jump.
     const fade = Math.min(1, Math.max(0, (p - 0.8) / 0.2));
     sky.style.opacity = reduced ? (p >= 1 ? 0 : 1) : 1 - fade;
+    // The warm horizon band sinks with the ground, so no flat dusk colour is left below once the ground is gone.
+    sky.style.setProperty('--hz', `${reduced ? 60 : 60 + 80 * s.groundY}vh`);
     earth.style.setProperty('--g', reduced ? 0 : s.groundY);
     earth.style.setProperty('--glow', s.glow);
     earth.style.setProperty('--far', s.farAlpha);
