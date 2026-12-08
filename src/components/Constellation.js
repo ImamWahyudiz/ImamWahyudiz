@@ -3,7 +3,10 @@ import { layoutNodes } from '../lib/layout.js';
 
 const VIEW = 480;
 const C = VIEW / 2;
-const RADII = [172, 220];
+export const RADII = [172, 232];
+export const MIN_NODE = 50;
+export const MAX_NODE = 72;
+export const nodeDiameter = (merged) => Math.min(MIN_NODE + merged * 5, MAX_NODE);
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -49,13 +52,13 @@ export function renderConstellation(orgs) {
   const nodes = orgs
     .map((org, i) => {
       const { x, y } = pos(pts[i]);
-      const d = Math.min(44 + org.merged * 6, 76);
+      const d = nodeDiameter(org.merged);
       const { label, accent } = meta(org);
       return `
       <button type="button" class="cn-node${org.merged === 0 ? ' is-open-only' : ''}" data-i="${i}"
         aria-pressed="${i === 0}" aria-controls="cn-panel-${i}"
         style="--accent:${accent};--x:${((x / VIEW) * 100).toFixed(2)}%;--y:${((y / VIEW) * 100).toFixed(2)}%;--d:${((d / VIEW) * 100).toFixed(2)}cqw">
-        <span class="cn-node__count">${org.merged}</span>
+        <span class="cn-node__count" aria-hidden="true">${org.merged}</span>
         <span class="cn-node__label">${esc(label)}<span class="sr-only"> ${org.merged} merged</span></span>
       </button>`;
     })
@@ -95,7 +98,7 @@ export function renderConstellation(orgs) {
             ${lines}
           </svg>
           <div class="cn-id">
-            <img class="cn-id__photo" src="${profile.photo}" alt="" width="44" height="44" decoding="async">
+            <img class="cn-id__photo" src="${profile.photo}" alt="" width="72" height="72" decoding="async">
             <div class="cn-id__text">
               <strong>${esc(profile.name)}</strong>
               <span>${esc(profile.role)}</span>
@@ -106,7 +109,7 @@ export function renderConstellation(orgs) {
         </div>
         <p class="cn-hint">Upstream organizations. Select one to list its pull requests.</p>
       </div>
-      <div class="cn-panels" aria-live="polite">${panels}</div>
+      <div class="cn-panels" aria-live="off">${panels}</div>
       <div class="cn-acc">${accordion}</div>
     </div>`;
 }
