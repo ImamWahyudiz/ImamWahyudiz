@@ -3,10 +3,11 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Sky gradient keyframes (top -> horizon): twilight, deep blue, void.
+// Sky gradient keyframes (top -> horizon): dusk, deep violet night, near-black, void. No daylight blues.
 const KEYS = [
   { at: 0, stops: ['#070a22', '#1a1a52', '#5a3478', '#b25a7a'] },
-  { at: 0.5, stops: ['#04081c', '#081640', '#0e2d6a', '#1c4a86'] },
+  { at: 0.45, stops: ['#04061a', '#0a0b30', '#1a1048', '#3a1a58'] },
+  { at: 0.75, stops: ['#04060d', '#050718', '#0a0a24', '#140e30'] },
   { at: 1, stops: ['#04060d', '#04060d', '#04060d', '#04060d'] },
 ];
 
@@ -15,21 +16,32 @@ const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0'
 const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => lerp(v, y[i], t))); };
 
 function stopsAt(p) {
-  const i = p < KEYS[1].at ? 0 : 1;
+  let i = 0;
+  while (i < KEYS.length - 2 && p > KEYS[i + 1].at) i++;
   const a = KEYS[i], b = KEYS[i + 1], t = smooth((p - a.at) / (b.at - a.at));
   return a.stops.map((c, n) => mix(c, b.stops[n], t));
 }
 
+/*
+ * p 0 -> 0.45  camera rises: near ground slides down with parallax, the flat horizon starts to curve
+ * p 0.35 -> 0.75  a dark planet limb with city lights and a thin atmosphere line drops down the screen
+ * p 0.75 -> 1  the limb leaves the bottom edge, stars sharpen, silhouettes resolve into the real constellations
+ */
 export function ascentState(input) {
   const p = clamp(Number.isFinite(input) ? input : 0);
-  const haze = clamp(1 - Math.abs(p - 0.6) / 0.4);
+  const exit = smooth(clamp((p - 0.75) / 0.25));
   return {
-    groundY: smooth(clamp(p / 0.55)), // 1 = ground, road and billboard fully off-screen
-    haze: smooth(haze), // atmosphere layer, peaks at p = 0.6
-    glow: 1 - smooth(clamp(p / 0.7)), // orange horizon band
+    groundY: Math.pow(clamp(p / 0.45), 1.6), // 1 = near ground, road and billboard fully off-screen
+    haze: smooth(clamp(1 - Math.abs(p - 0.55) / 0.3)), // brief brightening of the thin air layer, peaks at 0.55
+    glow: 1 - smooth(clamp(p / 0.4)), // orange horizon band
+    farAlpha: 1 - smooth(clamp((p - 0.1) / 0.3)), // flat far plain and skyline hand over to the limb
+    limbY: 0.6 + 0.3 * smooth(clamp(p / 0.75)) + 0.35 * exit, // limb apex as a fraction of viewport height
+    limbR: Math.min(30, 1 / (0.033 + 0.82 * smooth(clamp(p / 0.8)))), // curvature radius in viewport widths
+    limbAlpha: smooth(clamp((p - 0.05) / 0.25)) * (1 - smooth(clamp((p - 0.9) / 0.1))),
+    limbGlow: smooth(clamp((p - 0.2) / 0.25)) * (1 - smooth(clamp((p - 0.8) / 0.2))),
     skyStops: stopsAt(p),
     starAlpha: lerp(0.5, 1, smooth(p)),
-    constellationAlpha: lerp(0.3, 1, smooth(p)),
+    constellationAlpha: lerp(0.3, 1, smooth(clamp((p - 0.35) / 0.6))),
     labelsOn: p >= 0.92,
     skyInteractive: p >= 1,
   };
@@ -57,7 +69,7 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
   function frame(now) {
     raf = 0;
     const prev = p;
-    p = stepProgress(p, target, Math.min(now - last, 64));
+    p = stepProgress(p, target, Math.max(0, Math.min(now - last, 64)));
     last = now;
     emit(prev);
     if (p !== target) raf = requestAnimationFrame(frame);

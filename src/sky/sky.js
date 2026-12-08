@@ -55,7 +55,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
       <g id="world"></g>
     </svg>
     <div class="top">
-      <header class="id"><h1>${esc(name)}</h1><p>${esc(role)}</p></header>
+      <header class="id"><p class="name">${esc(name)}</p><p class="role">${esc(role)}</p></header>
       <div class="crumb"><button id="back" type="button">Sky</button><span aria-hidden="true">/</span><span id="crumb-name"></span></div>
       <nav class="links" aria-label="Elsewhere"><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><a href="mailto:${esc(socials.email)}">Email</a></nav>
     </div>
@@ -72,7 +72,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   const closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
   const field = createStarfield($('.stars'), { still: reduced });
 
-  let W, H, L, current = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
+  let interactive = true, queued = null, W, H, L, current = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
   const items = {}; // id -> [{title, meta, hint, label}]
   const itemStars = {}; // id -> star indexes (brightest first)
 
@@ -137,6 +137,13 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (settled) return;
     settled = true;
     root.classList.add('settled');
+    if (queued) { // Enter/Space on a star during the zoom: run it now
+      const q = queued;
+      queued = null;
+      hover(q.id, q.n, true);
+      activate(q.id, q.n);
+      return;
+    }
     const f = document.activeElement?.closest?.('.item');
     if (shown) showTip(shown.id, shown.n);
     else if (f) hover(f.closest('.cst').dataset.id, +f.dataset.n, true);
@@ -257,8 +264,9 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   world.addEventListener('focusout', (e) => { if (e.target.closest?.('.item') && !pinned) hover(null, null, false); });
   world.addEventListener('click', (e) => {
     const it = e.target.closest?.('.item');
-    if (!it || !settled) return;
+    if (!it) return;
     const id = it.closest('.cst').dataset.id, n = +it.dataset.n;
+    if (!settled) { queued = { id, n }; return; }
     hover(id, n, true);
     activate(id, n);
   });
@@ -267,6 +275,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); it.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
   });
   addEventListener('pointerdown', (e) => {
+    if (!interactive) return;
     lastPointer = e.pointerType;
     if (pinned && !e.target.closest?.('.item')) { pinned = false; hover(null, null, false); }
   });
@@ -286,6 +295,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     const c = L.constellations.find((x) => x.id === id);
     if (!c) return close(first);
     const switching = current !== id;
+    queued = null;
     current = id;
     collapsed = false;
     hover(null, null, false);
@@ -313,6 +323,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
 
   function close(first) {
     const prev = current;
+    queued = null;
     current = null;
     collapsed = false;
     root.classList.remove('in', 'collapsed', 'settled');
@@ -347,7 +358,7 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   closeBtn.addEventListener('click', () => setCollapsed(true));
   reopen.addEventListener('click', () => setCollapsed(false));
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, [contenteditable]')) return;
+    if (!interactive || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, [contenteditable]')) return;
     if (e.key === 'Escape' && current) { leave(); return; }
     const c = L.constellations.find((x) => x.key === e.key);
     if (c) goTo(c.id);
@@ -385,7 +396,15 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
     svg.style.transform = p < 1 ? `translateY(${(1 - e) * 0.05 * H}px) scale(${k0 + (1 - k0) * e})` : '';
   }
   const setProgress = (st, p) => { prog = { st, p }; applyProgress(); };
-  const setInteractive = (on) => { root.inert = !on; };
+  // One h1 per mode: the billboard's on Earth, this header's in the sky.
+  const nameEl = $('.id .name');
+  const setInteractive = (on) => {
+    interactive = on;
+    root.inert = !on;
+    if (on) root.removeAttribute('aria-hidden'); else root.setAttribute('aria-hidden', 'true');
+    if (on) { nameEl.setAttribute('role', 'heading'); nameEl.setAttribute('aria-level', '1'); }
+    else { nameEl.removeAttribute('role'); nameEl.removeAttribute('aria-level'); }
+  };
 
   /* ---------- Start ---------- */
   const deepLink = /^#\/?\w/.test(location.hash);
@@ -398,5 +417,6 @@ export function mountSky(root, { renderSection, itemsFor, intro = true }) {
   render();
   route(true);
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('instant')));
-  return { setProgress, setInteractive };
+  setInteractive(true);
+  return { setProgress, setInteractive, get interactive() { return interactive; } };
 }

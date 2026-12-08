@@ -10,6 +10,10 @@
 .earth { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
 .e-layer { position: absolute; left: 0; right: 0; transform: translate3d(0, calc(var(--g, 0) * var(--k) * 130vh), 0); will-change: transform; }
 
+/* Far layer and the horizon glow follow the limb (--fy) instead of the near-ground parallax */
+.e-far, .e-glow { transform: translate3d(0, calc(var(--fy, 0) * 1vh), 0); }
+.e-far { opacity: var(--far, 1); }
+
 /* Horizon glow: a thin orange band that fades up into violet */
 .e-glow { top: calc(var(--hz) - 15vh); height: 15vh; opacity: var(--glow, 1);
   background: linear-gradient(to top, rgba(255, 150, 70, .8), rgba(255, 100, 120, .32) 38%, rgba(168, 85, 247, .1) 75%, transparent); }
@@ -87,10 +91,8 @@
 .board a:focus-visible, .board__cue:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 @keyframes e-bob { 50% { transform: translateY(3px); } }
 
-/* Atmosphere: a haze band sweeps up the screen as the ground leaves */
-.e-haze { position: absolute; left: 0; right: 0; top: 0; height: 170vh; pointer-events: none;
-  opacity: calc(var(--haze, 0) * .62); transform: translate3d(0, calc(var(--hy, 120) * 1vh - 40vh), 0);
-  background: linear-gradient(transparent, rgba(120, 190, 255, .5) 36%, rgba(225, 242, 255, .72) 50%, rgba(0, 242, 254, .25) 66%, transparent); }
+/* Planet limb (seen from altitude); drawn by scene.js */
+.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 
 @media (max-width: 900px) {
   .board__sign { margin-inline: auto; width: min(540px, calc(100vw - 48px)); }

@@ -6,6 +6,7 @@ test('p=0 shows ground and no labels', () => {
   const s = ascentState(0);
   assert.equal(s.groundY, 0);
   assert.equal(s.glow, 1);
+  assert.equal(s.limbGlow, 0);
   assert.equal(s.haze, 0);
   assert.equal(s.labelsOn, false);
   assert.equal(s.skyInteractive, false);
@@ -16,6 +17,7 @@ test('p=1 sky interactive with labels', () => {
   const s = ascentState(1);
   assert.equal(s.groundY, 1);
   assert.equal(s.haze, 0);
+  assert.equal(s.limbGlow, 0);
   assert.equal(s.labelsOn, true);
   assert.equal(s.skyInteractive, true);
   assert.equal(s.constellationAlpha, 1);
@@ -38,19 +40,20 @@ test('monotonic star alpha', () => {
   }
 });
 
-test('ground exits before haze peak', () => {
-  assert.equal(ascentState(0.55).groundY, 1);
-  assert.ok(ascentState(0.54).groundY < 1);
+test('ground exits (p=0.45) before the thin-air haze peaks (p=0.55)', () => {
+  assert.equal(ascentState(0.45).groundY, 1);
+  assert.ok(ascentState(0.44).groundY < 1);
   let best = 0, at = 0;
   for (let i = 0; i <= 100; i++) {
     const h = ascentState(i / 100).haze;
     if (h > best) { best = h; at = i / 100; }
   }
-  assert.ok(Math.abs(at - 0.6) <= 0.02, `haze peaks near 0.6, got ${at}`);
-  assert.ok(at >= 0.55, 'haze peaks after the ground is gone');
+  assert.ok(Math.abs(at - 0.55) <= 0.02, `haze peaks near 0.55, got ${at}`);
+  assert.ok(at >= 0.45, 'haze peaks after the ground is gone');
 });
 
-test('ground never moves back up as p grows', () => {
+test('ground stays on screen through the early ascent and never moves back up', () => {
+  assert.ok(ascentState(0.2).groundY < 0.3, 'billboard is still mostly in view at p=0.2');
   let prev = -1;
   for (let i = 0; i <= 100; i++) {
     const g = ascentState(i / 100).groundY;
@@ -59,12 +62,35 @@ test('ground never moves back up as p grows', () => {
   }
 });
 
-test('sky stops are hex colours and settle to the void', () => {
+test('the planet limb is flat and hidden at p=0, curves as p grows, drops and exits at p=1', () => {
+  const a = ascentState(0), z = ascentState(1);
+  assert.equal(a.limbAlpha, 0);
+  assert.equal(a.farAlpha, 1);
+  assert.ok(a.limbR >= 30, 'flat at ground level');
+  assert.equal(z.limbAlpha, 0);
+  assert.ok(z.limbY >= 1.2, 'limb is below the bottom edge at p=1');
+  let r = Infinity, y = 0;
+  for (let i = 0; i <= 100; i++) {
+    const s = ascentState(i / 100);
+    assert.ok(s.limbR <= r + 1e-9, 'curvature radius never grows');
+    assert.ok(s.limbY >= y - 1e-9, 'limb only drops');
+    r = s.limbR; y = s.limbY;
+  }
+  const mid = ascentState(0.55);
+  assert.equal(mid.limbAlpha, 1);
+  assert.ok(mid.limbGlow > 0.8 && mid.limbY < 1, 'limb and its glow are on screen mid-ascent');
+  assert.equal(ascentState(0.5).farAlpha, 0, 'flat far layer has handed over');
+});
+
+test('sky stops are hex colours, never daylight blue, and settle to the void', () => {
   const hex = /^#[0-9a-f]{6}$/;
-  for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+  for (const p of [0, 0.25, 0.45, 0.5, 0.6, 0.75, 1]) {
     const { skyStops } = ascentState(p);
     assert.equal(skyStops.length, 4);
-    skyStops.forEach((c) => assert.match(c, hex));
+    skyStops.forEach((c) => {
+      assert.match(c, hex);
+      if (p >= 0.45) assert.ok(parseInt(c.slice(5, 7), 16) <= 0x60, `${c} too bright blue at p=${p}`);
+    });
   }
   assert.deepEqual(ascentState(1).skyStops, ['#04060d', '#04060d', '#04060d', '#04060d']);
 });

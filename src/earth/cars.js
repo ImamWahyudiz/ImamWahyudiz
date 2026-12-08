@@ -66,7 +66,7 @@ export function mountCars(layer, { reduced }) {
   }
 
   function onVisibility() {
-    running.forEach((a) => (document.hidden ? a.pause() : a.play()));
+    running.forEach((a) => (document.hidden ? a.pause() : active && a.play()));
     if (document.hidden) clearTimeout(timer); else schedule();
   }
   document.addEventListener('visibilitychange', onVisibility);
