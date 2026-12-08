@@ -89,3 +89,15 @@
 - [ ] Cars: 3 SVG silhouette types with head- and taillights, random 4–10s gaps, both directions, paused when the tab is hidden, none under reduced motion.
 - [ ] Reduced motion: no cars and no parallax, and the ascent is a crossfade.
 - [ ] Browser check at all 6 viewports, with screenshots at p=0, 0.5 and 1. Commit.
+
+### Task 4: Billboard redesign, Earth exit, road, general copy
+**Spec:** "Addendum 2" in the spec. Every bullet there is a requirement.
+**Files:** `src/earth/scene.js`, `src/earth/earth.css`, `src/earth/ascent.js` (keyframes only if needed), `src/earth/cars.js`, `src/data/profile.js`, `src/components/*.js` (leads only), `scripts/build-readme-svg.cjs` / `README.md` (intro copy), `index.html` (preload fonts if useful), new `src/assets/fonts/*.woff2` + `@font-face`, `public/semi-formal.*`.
+- [ ] Billboard markup and CSS per Addendum 2 (structure, extension photo, varied type, sticker as ascend button, bottom plate). Keep Earth a11y: single h1 (the name), sticker is a `<button>` with an accessible name, focus visible.
+- [ ] Fonts self-hosted (download woff2 from the official Google Fonts / upstream OFL repos), `@font-face` with swap; include the OFL licence text next to the files.
+- [ ] Optimised photo; profile `photo` points to it; old jpeg deleted; grep for stale refs.
+- [ ] Earth constellations moved up + dimmed lines that brighten with p.
+- [ ] Ascent: ground layers fully gone before the limb shows; limb redesign (dark blue, land hint, city clusters, thick blue atmosphere, sunrise glow edge). Update the pure `ascentState(p)` tests for the new ordering invariant (ground opacity 0 at the p where limb opacity first > 0).
+- [ ] Road centre line between lanes; cars opaque above markings.
+- [ ] General copy in profile tagline / panel leads / README intro.
+- [ ] `npm test`, `npx vite build`, README generator idempotent; browser screenshots at 1440×900, 768×1024, 375×812, 360×640 of the Earth scene, mid-ascent (limb visible) and sky. Commit.

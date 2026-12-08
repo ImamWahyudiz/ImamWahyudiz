@@ -82,3 +82,32 @@ The page opens on Earth. Scrolling moves the camera up into the sky described ab
 **Mobile**
 - The billboard scales to fit the width and stays readable.
 - Touch scroll drives the same ascent.
+
+## Addendum 2: Billboard redesign and Earth exit (2026-12-09)
+
+Supersedes the billboard contents above. Decided with the user in a grilling session.
+
+**Billboard: concept A, "extension poster"**
+- Structure: a real roadside billboard. Steel poles (2 or 3), a catwalk with railing and a ladder under the face, and 3 lamps on arms that cast visible light cones down onto the face.
+- Photo: the transparent cut-out `public/semi-formal.png`, full colour, breaking above the board's top edge (the "extension"). Warm lamp light from above and a slight dusk grade so it looks lit outdoors. Ship an optimised copy (target ≤ 150 KB, WebP or PNG). Delete `public/semi-formal.jpeg`.
+- Face: dark poster with a faint printed-paper texture (CSS/SVG noise, no image dependency if possible).
+- Type, varied like a real ad:
+  - "IMAM" huge, outlined (stroke #00f2fe), condensed bold display face.
+  - "WAHYUDI" solid #e8f1ff, same display face, smaller.
+  - Italic serif accent: "builds developer tools," (#e8f1ff) / "fixes them upstream." (#a855f7).
+  - A round violet (#a855f7) "look up" sticker that is the ascend control (button, keyboard reachable, replaces "Scroll to look up").
+  - Small plate at the bottom edge of the face: "Informatics student · Yogyakarta, Indonesia" plus GitHub · Email links.
+  - No stats on the billboard.
+- Fonts: Big Shoulders Display (800) for the name and Instrument Serif Italic for the accent, both SIL OFL, self-hosted woff2 in the repo (`src/assets/fonts/`), `font-display: swap`, latin subset; together ≤ 80 KB.
+- Mobile (portrait ≤ 0.9 aspect): taller board, photo breaks out top-left, name stacked; all text readable at 360×640.
+
+**Earth view details**
+- Constellation silhouettes seen from Earth sit in the top ~40% of the sky, clear of the billboard. Lines at ~40% of the previous opacity, stars kept; lines brighten as the ascent begins. They still resolve into the real sky constellations.
+- Road: the centre line sits between the two lanes; cars are opaque and drawn above all road markings, so no marking ever shows through a car body. Two lanes, opposite directions.
+
+**Ascent: leaving Earth**
+- Billboard, road, cars, trees and skyline slide down and are fully gone (opacity 0 / off-screen) before the planet limb becomes visible. Never both on screen.
+- The limb must read as Earth seen from orbit at night: a curved dark-blue planet (not flat purple) with a faint land/ocean hint, warm city-light clusters, a thicker blue atmosphere band, and a small sunrise glow at one edge of the limb.
+
+**Copy**
+- Tone is general (anyone visiting: maintainers, recruiters, developers), no program names. Applies to the billboard, the panel leads, and the README intro. Facts unchanged (merged PRs, Hack Week, epic #800, PR #833).
