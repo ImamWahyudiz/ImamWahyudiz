@@ -64,6 +64,8 @@ body {
 .sky.ascending:not(.labels-on) :is(.top, .hint) { opacity: 0; pointer-events: none; }
 .sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); stroke-opacity: var(--cst-line, 1); }
 .sky.ascending .cst .glow { opacity: .9; }
+.sky.ascending .cst line { stroke-width: var(--sk, 1); }
+.sky.ascending .cst :is(.star, .glow) { transform: scale(var(--sk, 1)); transition: none; }
 
 /* Chrome around the sky: one baseline row (28px top, 32px sides), breadcrumb centered */
 .top { position: fixed; z-index: 3; top: 0; left: 0; right: 0; padding: 28px 32px 0; display: grid;

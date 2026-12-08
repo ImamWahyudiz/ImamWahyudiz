@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ascentState, stepProgress } from '../src/earth/ascent.js';
 
 test('p=0 shows ground and no labels', () => {
@@ -40,9 +41,9 @@ test('monotonic star alpha', () => {
   }
 });
 
-test('ground exits (p=0.45) before the thin-air haze peaks (p=0.55)', () => {
-  assert.equal(ascentState(0.45).groundY, 1);
-  assert.ok(ascentState(0.44).groundY < 1);
+test('ground exits (p=0.40) before the thin-air haze peaks (p=0.55)', () => {
+  assert.equal(ascentState(0.4).groundY, 1);
+  assert.ok(ascentState(0.39).groundY < 1);
   let best = 0, at = 0;
   for (let i = 0; i <= 100; i++) {
     const h = ascentState(i / 100).haze;
@@ -99,7 +100,7 @@ test('every ground layer is gone (moved off and opacity 0) at the p where the li
 });
 
 test('from Earth the constellation lines are dimmed and brighten as the ascent begins; stars are not', () => {
-  assert.ok(Math.abs(ascentState(0).lineAlpha - 0.4) < 1e-9);
+  assert.ok(Math.abs(ascentState(0).lineAlpha - 0.6) < 1e-9);
   assert.equal(ascentState(0.3).lineAlpha, 1);
   let prev = 0;
   for (let i = 0; i <= 100; i++) {
@@ -138,4 +139,22 @@ test('stepProgress eases toward the target, caps speed and lands exactly', () =>
   for (let i = 0; i < 400; i++) p = stepProgress(p, 0, 16);
   assert.equal(p, 0);
   assert.equal(stepProgress(0.5, 0.5, 16), 0.5);
+});
+
+test('ascentState keys reach the CSS variables that use them (static wiring check, no DOM)', () => {
+  const read = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+  const keys = Object.keys(ascentState(0));
+  const wires = [
+    ['earth/scene.js', 'earth/earth.css', '--g', 'groundY'],
+    ['earth/scene.js', 'earth/earth.css', '--ga', 'groundAlpha'],
+    ['earth/scene.js', 'earth/earth.css', '--glow', 'glow'],
+    ['earth/scene.js', 'earth/earth.css', '--far', 'farAlpha'],
+    ['sky/sky.js', 'sky/sky.css', '--cst-a', 'constellationAlpha'],
+    ['sky/sky.js', 'sky/sky.css', '--cst-line', 'lineAlpha'],
+  ];
+  for (const [js, css, v, key] of wires) {
+    assert.ok(keys.includes(key), `${key} is an ascentState key`);
+    assert.match(read(js), new RegExp(String.raw`setProperty\('${v}',[^)\n]*\.${key}\b`), `${js} sets ${v} from ${key}`);
+    assert.match(read(css), new RegExp(String.raw`var\(${v}[,)]`), `${css} uses var(${v})`);
+  }
 });

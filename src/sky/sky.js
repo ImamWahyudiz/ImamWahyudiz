@@ -387,15 +387,18 @@ export function mountSky(root, { renderSection, itemsFor }) {
     const { st, p, clear } = prog, e = p * p * (3 - 2 * p);
     const ys = L.constellations.flatMap((c) => c.stars.map((s) => s.y));
     const y0 = Math.min(...ys) - 6, y1 = Math.max(...ys) + 6, top = 0.04 * H;
-    const bottom = Math.min(0.4 * H, (clear ?? H) - 16);
-    const k0 = Math.max(0.12, Math.min(L.portrait ? 0.5 : 0.58, (bottom - top) / (y1 - y0)));
-    const ty0 = top - y0 * k0;
+    // At least the top 30%: on tall portrait boards the lowest shapes may pass behind the billboard's top rather than collapse.
+    const bottom = Math.max(0.3 * H, Math.min(0.4 * H, (clear ?? H) - 16));
+    const kMax = L.portrait ? 0.5 : 0.58, k0 = Math.max(0.12, Math.min(kMax, (bottom - top) / (y1 - y0)));
+    const ty0 = top - y0 * k0, k = k0 + (1 - k0) * e;
     root.classList.toggle('ascending', p < 1);
     root.classList.toggle('labels-on', st.labelsOn);
     root.style.setProperty('--cst-a', st.constellationAlpha);
     root.style.setProperty('--cst-line', st.lineAlpha);
+    // Stars and lines keep the on-screen size they would have at the plain kMax shrink, however tight the band is.
+    root.style.setProperty('--sk', p < 1 ? Math.min(2.2, Math.max(1, kMax / k)) : 1);
     field.look(st.starAlpha, st.starAlpha);
-    svg.style.transform = p < 1 ? `translateY(${(1 - e) * ty0}px) scale(${k0 + (1 - k0) * e})` : '';
+    svg.style.transform = p < 1 ? `translateY(${(1 - e) * ty0}px) scale(${k})` : '';
   }
   const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };
   // One h1 per mode: the billboard's on Earth, this header's in the sky.
