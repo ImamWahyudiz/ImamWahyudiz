@@ -4,7 +4,7 @@
   </a>
 </p>
 
-Informatics student at UIN Sunan Kalijaga in Yogyakarta. I send fixes to openSUSE, Kubernetes and OpenTelemetry, and build local-first tools.
+Informatics student in Yogyakarta, Indonesia. I build developer tools and fix them upstream: merged pull requests to openSUSE, Kubernetes and OpenTelemetry, plus local-first tools of my own.
 
 **Portfolio:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
 
