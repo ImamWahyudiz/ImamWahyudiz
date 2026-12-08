@@ -70,3 +70,22 @@
 - [ ] Hack Week copy: `profile.hackweek.upstream = { epic: {repo:'openSUSE/docbuild', number:800, title:'LLMS Markdown Requirements'}, pr: {repo:'openSUSE/docbuild', number:833} }`. The panel and the README say the project builds on epic #800 and led to upstream PR #833. Remove the old `followUp` field.
 - [ ] README header SVG: `build-readme-svg.cjs` draws the same 5 constellations (shapes imported from `src/sky/shapes.js` via dynamic import) with their labels and subtitles from data, on a void background with the faint grid, 860×420. Animation is a gentle SMIL opacity twinkle on a few stars only. Name and role go at top-left. No external fonts. The README hackweek line mentions epic #800. Running `build:readme` twice must be idempotent.
 - [ ] `npm test`, `npm run build`, and a grep that finds no references to deleted files. Browser check of every panel at 1440 and 375. Commit.
+
+### Task 2b: Earth opening scene and ascent into the sky
+**Files:** Create `src/earth/scene.js` (SVG and DOM scene: sky gradient, horizon glow, far constellation silhouettes, plain, trees, skyline, road, billboard), `src/earth/cars.js`, `src/earth/ascent.js` (scroll-progress driver), `src/earth/earth.css`, and `tests/ascent.test.mjs`. Modify `src/main.js`, `src/sky/sky.js` (expose an `enabled` toggle and a progress hook so the faint silhouettes can interpolate into the real constellations), and `src/sky/starfield.js` (accept a brightness/sharpness parameter).
+**Interfaces:**
+- `ascentState(p: number 0..1) -> { groundY, haze, glow, skyStops:[...], starAlpha, constellationAlpha, labelsOn:boolean, skyInteractive:boolean }`. This is a pure mapping and is unit-tested. The thresholds:
+  - ground fully exits at p=0.55
+  - haze peaks at p≈0.6
+  - constellation labels appear at p≥0.92
+  - the sky is interactive at p=1
+- `mountEarth(root, {onArrive, onLeave})`, `mountCars(layer, {reduced})`.
+- [ ] Tests: `p=0 shows ground and no labels`, `p=1 sky interactive with labels`, `monotonic star alpha`, `ground exits before haze peak`, `clamps out of range`.
+- [ ] Scroll model:
+  - The document is not really scrolled. Use wheel, touch and key input to drive `p` with easing, or use a tall scroll spacer with `position: sticky`. Your call; the choice must work with mobile touch and must not fight the sky's own wheel/zoom handling.
+  - At p=1 the scene locks into sky mode. Wheel up or swipe down at the sky root (no section open) drives p back toward 0.
+  - Deep link `#/id` sets p=1 instantly.
+- [ ] The billboard copy and stats come from `profile` and `github.json`. The photo is `./semi-formal.jpeg`. The billboard is legible at 360px.
+- [ ] Cars: 3 SVG silhouette types with head- and taillights, random 4–10s gaps, both directions, paused when the tab is hidden, none under reduced motion.
+- [ ] Reduced motion: no cars and no parallax, and the ascent is a crossfade.
+- [ ] Browser check at all 6 viewports, with screenshots at p=0, 0.5 and 1. Commit.

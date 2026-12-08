@@ -48,3 +48,37 @@ The user rejected v1. They found it misaligned, they found the constellation loo
 
 ## Removed
 The scrolling page shell is removed: Hero, Navbar, Footer, the old Constellation component and its orbit layout, and the section-card CSS. The section renderers are kept and adapted to render inside the panel.
+
+## Addendum: Earth opening scene (user request, approved 2026-12-08)
+The page opens on Earth. Scrolling moves the camera up into the sky described above.
+
+**Earth scene (scroll position 0)**
+- Full-screen 2D flat silhouette scene at late dusk.
+- Sky: a twilight gradient with a thin orange-to-blue horizon glow. Distant stars are visible. The 5 constellations show as faint glowing shapes with no labels and no detail, placed where they will be in the sky view.
+- Ground: an empty Texas-like plain. A few small distant trees. A small distant city skyline silhouette.
+- A road runs across the foreground.
+- **Billboard** on two posts beside the road, lit by small spotlights. It holds:
+  - the photo (`public/semi-formal.jpeg`)
+  - name and role
+  - a one-line tagline
+  - 3 stats from `github.json`: merged upstream PRs, orgs, open PRs in review
+  - GitHub and Email links
+  - the cue "Scroll to look up ↓"
+- **Cars:** 3 simple silhouette types (sedan, pickup, small truck) with headlights and taillights. They pass occasionally at random 4–10s intervals, in both directions, on separate lanes. There are no cars under reduced motion.
+
+**Ascent (scroll, about 2 viewport heights)**
+- The camera rises. The ground, road and billboard translate down and exit, with layered parallax (far layers move less).
+- The sky gradient shifts from twilight to deep blue to black.
+- An "exiting the atmosphere" effect: a haze layer and the horizon glow band sweep past, there is a slight brightness flash or film, and the stars brighten and sharpen.
+- The faint constellation silhouettes interpolate into the real interactive constellations.
+- At the end, sky mode activates (labels appear, clicks are enabled).
+
+**Return and shortcuts**
+- Scrolling or swiping up at the sky root, with no constellation open, descends back to Earth.
+- Deep links (`#/id`) skip Earth.
+- Keyboard: Space, PageDown, ↓ and Enter on the billboard cue ascend.
+- Under reduced motion the ascent is an instant crossfade.
+
+**Mobile**
+- The billboard scales to fit the width and stays readable.
+- Touch scroll drives the same ascent.
