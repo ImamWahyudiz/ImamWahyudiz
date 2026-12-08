@@ -1,0 +1,47 @@
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { transformPRs } = require('./lib/transform.cjs');
+
+const USER = 'ImamWahyudiz';
+const OUT = path.join(__dirname, '..', 'src', 'data', 'github.json');
+
+const gh = (args) =>
+  JSON.parse(execFileSync('gh', args, { encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'] }));
+
+try {
+  const prs = gh([
+    'search', 'prs', '--author', USER, '--limit', '100',
+    '--json', 'repository,title,state,url,createdAt,closedAt',
+  ]);
+  const rawRepos = gh([
+    'repo', 'list', USER, '--limit', '100',
+    '--json', 'name,description,primaryLanguage,stargazerCount,url,pushedAt,isFork,isArchived',
+  ]);
+
+  const { orgs, hackweek, stats } = transformPRs(prs, {
+    self: USER,
+    denylist: ['kubernetes-sigs/contributor-playground'],
+    hackweekRepo: `${USER}/docbuild-llms-eval`,
+  });
+  const repos = rawRepos
+    .filter((r) => !r.isArchived)
+    .map((r) => ({
+      name: r.name,
+      description: r.description,
+      language: r.primaryLanguage ? r.primaryLanguage.name : null,
+      stars: r.stargazerCount,
+      url: r.url,
+      pushedAt: r.pushedAt,
+      isFork: r.isFork,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const data = { generatedAt: new Date().toISOString(), orgs, hackweek, stats, repos };
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');
+  console.log('github.json updated', JSON.stringify(stats), 'hackweek', hackweek.mergedCount);
+} catch (err) {
+  console.warn('[fetch-github] skipped, keeping existing github.json:', err.message.split('\n')[0]);
+}
+process.exit(0);
