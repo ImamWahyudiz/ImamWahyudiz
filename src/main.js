@@ -1,6 +1,6 @@
 import './index.css';
 import { renderNavbar, setupNavbarEvents } from './components/Navbar.js';
-import { renderHero } from './components/Hero.js';
+import { renderHero, setupHero } from './components/Hero.js';
 import { renderContributions } from './components/Contributions.js';
 import { renderHackWeek } from './components/HackWeek.js';
 import { renderProjects } from './components/Projects.js';
@@ -26,6 +26,7 @@ function initApp() {
   `;
 
   setupNavbarEvents();
+  setupHero();
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
