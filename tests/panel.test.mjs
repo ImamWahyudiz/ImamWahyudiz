@@ -51,3 +51,24 @@ test('renderers escape data', () => {
 test('no colored side stripes are emitted inline', () => {
   for (const id of ids) assert.ok(!/border-left|style="/.test(renderSection(id, data)), id);
 });
+
+test('hostile strings are escaped in contributions, hackweek and contact', async () => {
+  const { esc } = await import('../src/lib/esc.js');
+  const X = '"><img src=x onerror=alert(1)><script>&\'';
+  const hostile = { ...profile,
+    socials: { github: X, linkedin: X, email: X },
+    hackweek: { ...profile.hackweek,
+      layers: profile.hackweek.layers.map((l) => ({ ...l, name: X })),
+      facts: [{ label: X, value: X }],
+      upstream: { ...profile.hackweek.upstream, epic: { ...profile.hackweek.upstream.epic, title: X } } } };
+  const org = { name: X, merged: 1, open: 0, prs: [{ title: X, repo: 'a/b', url: 'https://x/pull/1', state: 'merged' }] };
+  const gh = { ...github, orgs: [org], collab: [org] };
+  for (const id of ids) {
+    const html = renderSection(id, { profile: hostile, github: gh });
+    assert.ok(!/<img|<script/.test(html), `${id}: raw tag`);
+    assert.ok(!html.includes(X), `${id}: unescaped value`);
+  }
+  assert.ok(renderSection('contributions', { profile: hostile, github: gh }).includes(esc(X)));
+  assert.ok(renderSection('hackweek', { profile: hostile, github: gh }).includes(esc(X)));
+  assert.ok(renderSection('contact', { profile: hostile, github: gh }).includes(esc(X)));
+});

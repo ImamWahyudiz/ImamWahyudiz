@@ -118,10 +118,10 @@ function buildTable(profile, github) {
 
 function buildHackweek(profile, github) {
   const hw = profile.hackweek;
-  const facts = [{ value: github.hackweek.mergedCount, label: 'PRs merged in the project repo' }, ...hw.facts].map((f) => `${f.value} ${f.label}`);
+  const facts = [{ value: github.hackweek.mergedCount, label: 'PRs merged in the project repo' }, ...hw.facts].map((f) => `${mdCell(f.value)} ${mdCell(f.label)}`);
   const { epic, pr } = hw.upstream;
   const link = (r, text, kind, n) => `[${text}](https://github.com/${r}/${kind}/${n})`;
-  return `${facts.join(' | ')}. Builds on epic ${link(epic.repo, `${epic.repo}#${epic.number}`, 'issues', epic.number)} (${epic.title}) and led to upstream PR ${link(pr.repo, `${pr.repo}#${pr.number}`, 'pull', pr.number)}.`;
+  return `${facts.join(' | ')}. Builds on epic ${link(epic.repo, `${epic.repo}#${epic.number}`, 'issues', epic.number)} (${mdCell(epic.title)}) and led to upstream PR ${link(pr.repo, `${pr.repo}#${pr.number}`, 'pull', pr.number)}.`;
 }
 
 function buildProjects(profile) {
