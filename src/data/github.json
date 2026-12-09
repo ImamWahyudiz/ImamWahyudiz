@@ -48,6 +48,13 @@
       "open": 1,
       "prs": [
         {
+          "title": "fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5852",
+          "repo": "open-telemetry/opentelemetry-python",
+          "state": "merged",
+          "date": "2026-12-08T20:37:30Z"
+        },
+        {
           "title": "fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size",
           "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5893",
           "repo": "open-telemetry/opentelemetry-python",
@@ -60,13 +67,20 @@
           "repo": "open-telemetry/opentelemetry-python",
           "state": "merged",
           "date": "2026-11-07T00:06:03Z"
-        },
+        }
+      ]
+    },
+    {
+      "name": "kubernetes-sigs",
+      "merged": 1,
+      "open": 0,
+      "prs": [
         {
-          "title": "fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)",
-          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5852",
-          "repo": "open-telemetry/opentelemetry-python",
-          "state": "open",
-          "date": "2026-10-28T05:40:19Z"
+          "title": "fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled",
+          "url": "https://github.com/kubernetes-sigs/kueue/pull/18449",
+          "repo": "kubernetes-sigs/kueue",
+          "state": "merged",
+          "date": "2026-11-13T11:14:08Z"
         }
       ]
     },
@@ -293,7 +307,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-08T00:01:18Z",
+      "pushedAt": "2026-12-08T17:49:12Z",
       "isFork": false
     },
     {
@@ -383,7 +397,7 @@
       "language": "Python",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/opentelemetry-python",
-      "pushedAt": "2026-11-29T03:38:02Z",
+      "pushedAt": "2026-12-08T20:28:29Z",
       "isFork": true
     },
     {
