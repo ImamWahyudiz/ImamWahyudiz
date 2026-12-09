@@ -35,6 +35,7 @@ test('hackweek: merged count comes from data; epic #800 and PR #833 are named', 
   assert.ok(html.includes('44') && html.includes('SLES 16.1'));
   assert.ok(html.includes('docbuild#800') && html.includes('docbuild#833'));
   assert.ok(html.includes('/issues/800') && html.includes('/pull/833'));
+  assert.ok(html.includes(`href="${profile.hackweek.blog}"`) && html.includes('>Blog post</a>'));
   assert.equal(profile.hackweek.followUp, undefined);
   assert.deepEqual(profile.hackweek.upstream.epic, { repo: 'openSUSE/docbuild', number: 800, title: 'LLMS Markdown Requirements' });
   assert.deepEqual(profile.hackweek.upstream.pr, { repo: 'openSUSE/docbuild', number: 833 });
@@ -58,6 +59,7 @@ test('hostile strings are escaped in contributions, hackweek and contact', async
   const hostile = { ...profile,
     socials: { github: X, linkedin: X, email: X },
     hackweek: { ...profile.hackweek,
+      blog: X,
       layers: profile.hackweek.layers.map((l) => ({ ...l, name: X })),
       facts: [{ label: X, value: X }],
       upstream: { ...profile.hackweek.upstream, epic: { ...profile.hackweek.upstream.epic, title: X } } } };

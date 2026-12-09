@@ -12,8 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const app = document.getElementById('app');
   if (!app) return;
   // The page opens on Earth; the sky is inert until the ascent reaches it.
-  const sky = mountSky(app, { renderSection: (id) => renderSection(id, data), itemsFor: (id) => itemsFor(id, data) });
-  mountEarth(document.body, {
+  let earth = null;
+  const sky = mountSky(app, {
+    renderSection: (id) => renderSection(id, data),
+    itemsFor: (id) => itemsFor(id, data),
+    onDescend: () => earth?.to(0),
+  });
+  earth = mountEarth(document.body, {
     onProgress: sky.setProgress, // (state, p, billboard top px)
     onArrive: () => sky.setInteractive(true),
     onLeave: () => sky.setInteractive(false),

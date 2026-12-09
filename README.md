@@ -6,7 +6,7 @@
 
 Informatics student in Yogyakarta, Indonesia. I build developer tools and fix them upstream: merged pull requests to openSUSE, Kubernetes and OpenTelemetry, plus local-first tools of my own.
 
-**Portfolio:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
+**Profile page:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
 
 ## Upstream contributions
 
@@ -55,6 +55,8 @@ Checks whether the Markdown and llms.txt that docbuild generates from SUSE docum
 | Project | What it is |
 | --- | --- |
 | [Cherdocky](https://github.com/ImamWahyudiz/Cherdocky) ([demo](https://imamwahyudiz.github.io/Cherdocky/)) | Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device. |
+| [ZISWAFier Lite](https://github.com/ImamWahyudiz/ziswafierlite) ([demo](https://ziswafierlite.vercel.app)) | Client-side ZISWAF bank-statement classifier and reconciliation demo. Runs a 5-layer hybrid classification pipeline in the browser and exports SIAK-ready Excel/CSV journals with zero backend. |
+| [INFONIC 2026](https://github.com/ImamWahyudiz/INFONIC_2026) ([demo](https://imamwahyudiz.github.io/INFONIC_2026/)) | Orientation web page, learning modules, and hands-on Git & GitHub workflow repository for incoming Informatics freshmen at UIN Sunan Kalijaga, practicing real Fork and Pull Request reviews. |
 | [ModelDrift](https://github.com/ImamWahyudiz/modeldrift) | Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes. |
 | [pnetlab-mcp-server](https://github.com/ImamWahyudiz/pnetlab-mcp-server) (fork) | Fork of an MCP server that lets AI agents work with PNETLab network labs through its API. |
 | HMPS Platform (private repo) | Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern. |

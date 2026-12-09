@@ -99,6 +99,21 @@ test('every ground layer is gone (moved off and opacity 0) at the p where the li
   assert.equal(ascentState(0).groundAlpha, 1);
 });
 
+test('atmospheric clouds and stratospheric veil bridge the ground exit into a gently curving limb', () => {
+  const a = ascentState(0), handoff = ascentState(0.4), z = ascentState(1);
+  assert.equal(a.cloudAlpha, 0);
+  assert.equal(a.atmoVeil, 0);
+  assert.equal(a.flareAlpha, 0);
+  assert.equal(z.cloudAlpha, 0);
+  assert.equal(z.atmoVeil, 0);
+  assert.equal(z.flareAlpha, 0);
+  assert.ok(handoff.cloudAlpha > 0.7 && handoff.atmoVeil > 0.8, 'clouds and airglow bridge are active right across the ground-to-limb handoff');
+  assert.ok(handoff.limbR >= 10, `limb starts nearly flat at handoff (got ${handoff.limbR}) before curving into a sphere`);
+  assert.ok(ascentState(0.75).limbR < 2, 'limb curves into a clear planetary arc in orbit');
+  assert.equal(handoff.flareAlpha, 0, 'sunrise flare waits until after the limb begins emerging');
+  assert.ok(ascentState(0.62).flareAlpha > 0.9, 'sunrise flare blooms once clear of the atmosphere');
+});
+
 test('from Earth the constellation lines are dimmed and brighten as the ascent begins; stars are not', () => {
   assert.ok(Math.abs(ascentState(0).lineAlpha - 0.6) < 1e-9);
   assert.equal(ascentState(0.3).lineAlpha, 1);

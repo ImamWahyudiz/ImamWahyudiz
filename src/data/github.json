@@ -65,8 +65,22 @@
           "title": "fix(metrics): add explicit bucket boundaries advisory to duration histograms",
           "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5895",
           "repo": "open-telemetry/opentelemetry-python",
-          "state": "open",
+          "state": "merged",
           "date": "2026-11-07T00:06:03Z"
+        }
+      ]
+    },
+    {
+      "name": "kubernetes-sigs",
+      "merged": 1,
+      "open": 0,
+      "prs": [
+        {
+          "title": "fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled",
+          "url": "https://github.com/kubernetes-sigs/kueue/pull/18449",
+          "repo": "kubernetes-sigs/kueue",
+          "state": "merged",
+          "date": "2026-11-13T11:14:08Z"
         }
       ]
     },

@@ -29,7 +29,9 @@ export function renderHackWeek({ profile, github }) {
   <dl class="facts">${facts.map((x) => `<div><dt>${esc(x.value)}</dt><dd>${esc(x.label)}</dd></div>`).join('')}</dl>
   <p class="actions">
     <a href="${esc(hw.url)}" ${EXT}>Hack Week page</a>
-    <a href="${esc(hw.repo)}" ${EXT}>Repository</a>
+    <a href="${esc(hw.repo)}" ${EXT}>Repository</a>${
+    hw.blog ? `\n    <a href="${esc(hw.blog)}" ${EXT}>Blog post</a>` : ''
+  }
   </p>`,
   };
 }

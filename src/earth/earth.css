@@ -8,16 +8,15 @@
   src: url('../assets/fonts/instrument-serif-italic-latin.woff2') format('woff2');
 }
 
-.e-sky {
-  position: fixed; inset: 0;
-  --s0: #070a22; --s1: #1a1a52; --s2: #5a3478; --s3: #b25a7a;
-  background: linear-gradient(180deg, var(--s0) 0, var(--s1) calc(var(--hz, 60vh) * .5), var(--s2) calc(var(--hz, 60vh) * .85), var(--s3) var(--hz, 60vh), var(--s3));
-}
+.e-sky { position: fixed; inset: 0; pointer-events: none; }
+.e-sky__dusk, .e-sky__night { position: absolute; inset: 0; will-change: opacity; }
+.e-sky__dusk { background: linear-gradient(180deg, #070a22 0, #1a1a52 30vh, #5a3478 51vh, #b25a7a 60vh, #b25a7a); }
+.e-sky__night { background: linear-gradient(180deg, #04061a 0, #0a0b30 35vh, #1a1048 70vh, #2a1448 100%); }
 .e-sky, .earth { --hz: 60vh; --road: clamp(96px, 17vh, 180px); --post: clamp(56px, 13vh, 130px); --steel: #161c36; --rim: rgba(176, 194, 255, .34); }
 .e-sky[hidden], .earth[hidden] { display: none; }
 
 .earth { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
-.e-layer { position: absolute; left: 0; right: 0; opacity: var(--ga, 1); will-change: transform;
+.e-layer { position: absolute; left: 0; right: 0; opacity: var(--ga, 1); will-change: transform, opacity; contain: layout style;
   transform: translate3d(0, calc(var(--g, 0) * var(--k) * 95vh), 0); }
 
 /* Horizon glow: a thin orange band that fades up into violet */
@@ -26,11 +25,11 @@
 .e-glow::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
   background: linear-gradient(90deg, transparent, #ffb36b 18%, #ffd09a 50%, #ffb36b 82%, transparent); }
 
-/* Far: city skyline, distant trees, hazy plain */
-.e-far { top: calc(var(--hz) - 13vh); bottom: 0; opacity: var(--far, 1); }
-.e-skyline { position: absolute; top: 0; right: 3vw; width: calc(100% - 3vw); height: 13vh; }
-.e-trees { position: absolute; top: 6vh; left: 0; width: 100%; height: 7vh; }
-.e-far__plain { position: absolute; left: 0; right: 0; top: 13vh; bottom: 0;
+/* Far: Mount Merapi, Yogyakarta skyline (Tugu Jogja & Javanese roofs), distant trees, hazy plain */
+.e-far { top: calc(var(--hz) - 21vh); bottom: 0; opacity: var(--far, 1); }
+.e-skyline { position: absolute; top: 0; right: 0; width: 100%; height: 21vh; }
+.e-trees { position: absolute; top: 14vh; left: 0; width: 100%; height: 7vh; }
+.e-far__plain { position: absolute; left: 0; right: 0; top: 21vh; bottom: 0;
   background: linear-gradient(#3a2c63 0, #2a2258 1.4vh, #1c1745 40%, #14103a); }
 
 /* Mid: nearer, darker plain with a gentle swell */
@@ -61,7 +60,7 @@
    All sizes are in cqw of the rig so the whole sign scales as one object. */
 .board { bottom: calc(var(--road) - 10px); }
 .board__rig { --bw: min(46vw, 640px, 74vh); position: relative; width: var(--bw); margin-left: clamp(24px, 9vw, 180px);
-  container-type: inline-size; }
+  container-type: inline-size; isolation: isolate; }
 
 .board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 39% 1fr;
   grid-template-areas: '. copy' 'plate plate'; color: #e8f1ff;
@@ -94,12 +93,12 @@
 .board__pitch span + span { color: #a855f7; padding-left: 3cqw; }
 
 /* The sticker: the ascend control, slapped on over the right edge */
-.board__cue { position: absolute; z-index: 4; right: 3cqw; top: 9cqw; width: max(64px, 13.5cqw); aspect-ratio: 1;
+.board__cue { position: absolute; z-index: 4; right: 3cqw; top: 9cqw; width: clamp(38px, 12.5cqw, 86px); aspect-ratio: 1;
   display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   color: #04060d; transform: rotate(-11deg);
-  font: 800 max(13px, 2.9cqw) / .9 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em;
+  font: 800 clamp(9.5px, 2.6cqw, 19px) / .9 'Big Shoulders Display', 'Arial Narrow', sans-serif; text-transform: uppercase; letter-spacing: .04em;
   background: radial-gradient(circle at 34% 28%, color-mix(in srgb, #a855f7, #fff 25%), #a855f7 46%, color-mix(in srgb, #a855f7, #000 15%));
-  box-shadow: inset 0 0 0 max(3px, .55cqw) #a855f7, inset 0 0 0 max(4px, .75cqw) rgba(4, 6, 13, .55), .5cqw .9cqw 1.4cqw rgba(0, 0, 0, .5);
+  box-shadow: inset 0 0 0 max(2px, .5cqw) #a855f7, inset 0 0 0 max(3px, .7cqw) rgba(4, 6, 13, .55), .5cqw .9cqw 1.4cqw rgba(0, 0, 0, .5);
   transition: transform 200ms; }
 .board__cue-txt { max-width: 7ch; text-align: center; }
 .board__cue-arrow { width: 1.1em; height: 1.1em; margin-bottom: .1em; animation: e-bob 1.8s ease-in-out infinite; }
@@ -115,9 +114,10 @@
   justify-content: space-between; gap: 2cqw; flex-wrap: wrap; padding: .6cqw 2.4cqw; background: #e8f1ff; color: #04060d;
   font: 500 max(10.5px, 1.75cqw) / 1.3 var(--font-mono); }
 .board__plate nav { display: flex; gap: 1.2cqw; align-items: center; }
-.board__plate a { color: #04060d; font-weight: 600; border-bottom: 1px solid currentColor; padding: 6px 0 3px; }
-.board__plate a:hover { color: #6b21a8; }
-.board__plate a:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; box-shadow: none; }
+.board__plate a, .board__plate button { color: #04060d; font: inherit; font-weight: 600; background: none; border: 0;
+  border-bottom: 1px solid currentColor; padding: 6px 0 3px; cursor: pointer; }
+.board__plate a:hover, .board__plate button:hover { color: #6b21a8; }
+.board__plate a:focus-visible, .board__plate button:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; box-shadow: none; }
 
 /* Gooseneck lamps above the face, and the light they throw down onto it */
 .board__arms { position: absolute; z-index: 3; left: 0; right: 0; top: -7.5cqw; height: 7.5cqw; pointer-events: none; }
@@ -158,8 +158,8 @@
   border-inline: max(1.5px, .3cqw) solid #1e2645;
   background: repeating-linear-gradient(180deg, transparent 0 1.6cqw, #1e2645 1.6cqw calc(1.6cqw + max(1.5px, .28cqw))); }
 
-/* Planet limb (seen from orbit); drawn by scene.js */
-.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+/* Planet limb (seen from orbit); drawn on canvas by scene.js */
+.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: opacity; }
 
 @media (max-width: 900px) and (min-aspect-ratio: 9/10) {
   .board__rig { --bw: min(60vw, 560px, 74vh); margin-left: 5vw; }
@@ -184,7 +184,7 @@
   .board__last { font-size: 12.9cqw; margin-top: 1.6cqw; }
   .board__pitch { grid-area: pitch; position: relative; z-index: 2; margin: 0; padding: 1cqw 5cqw 4cqw; font-size: 6.6cqw; }
   .board__pitch span + span { padding-left: 6cqw; }
-  .board__cue { right: 3cqw; top: auto; bottom: calc(var(--plate-h) + .5cqw); width: max(64px, 19cqw); font-size: max(13px, 4.1cqw); }
+  .board__cue { right: 3cqw; top: auto; bottom: calc(var(--plate-h) + .5cqw); width: clamp(44px, 15cqw, 80px); font-size: clamp(10.5px, 3.3cqw, 18px); }
   .board__plate { flex-direction: column; align-items: flex-start; gap: .4cqw; padding: 1.4cqw 3.6cqw; font-size: max(11px, 3.2cqw); }
   .board__plate nav { gap: 2.4cqw; }
   .board__arms { top: -9cqw; height: 9cqw; }
