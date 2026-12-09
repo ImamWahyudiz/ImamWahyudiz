@@ -77,7 +77,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   const foot = $('.sky-foot'), earthBtn = $('#to-earth'), closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
   const field = createStarfield($('.stars'), { still: reduced });
 
-  let interactive = true, queued = null, W, H, L, starY0 = 0, starY1 = 1, current = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
+  let interactive = true, queued = null, W, H, L, starY0 = 0, starY1 = 1, current = null, selected = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
   const items = {}; // id -> [{title, meta, hint, label}]
   const itemStars = {}; // id -> star indexes (brightest first)
 
@@ -125,6 +125,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     world.querySelectorAll('.cst').forEach((el) => {
       const on = el.dataset.id === current;
       el.classList.toggle('active', on);
+      el.classList.toggle('selected', !current && el.dataset.id === selected);
       el.querySelector('.cst-link').setAttribute('tabindex', current ? '-1' : '0');
       el.querySelectorAll('.item').forEach((it) => {
         it.setAttribute('tabindex', on ? '0' : '-1');
@@ -338,6 +339,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   }
 
   world.addEventListener('pointerover', (e) => {
+    if (!current && selected && e.target.closest?.('.cst-link')) selectRoot(null, { focus: false });
     const it = e.target.closest?.('.item');
     if (it && e.pointerType === 'mouse') hover(it.closest('.cst').dataset.id, +it.dataset.n, true);
   });
@@ -346,6 +348,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (it && e.pointerType === 'mouse' && !it.contains(e.relatedTarget) && !pinned) hover(null, null, false);
   });
   world.addEventListener('focusin', (e) => {
+    const link = !current && e.target.closest?.('.cst-link');
+    if (link) selectRoot(link.closest('.cst').dataset.id, { focus: false });
     const it = e.target.closest?.('.item');
     if (it) hover(it.closest('.cst').dataset.id, +it.dataset.n, true);
   });
@@ -389,6 +393,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const switching = current !== id;
     queued = null;
     activeItem = null;
+    selected = null;
     current = id;
     if (fromRoot) collapsed = false;
     hover(null, null, false);
@@ -421,6 +426,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const prev = current;
     queued = null;
     activeItem = null;
+    selected = prev && !first ? prev : null;
     current = null;
     collapsed = false;
     root.classList.remove('in', 'collapsed', 'settled');
@@ -448,6 +454,26 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   function leave() {
     if (history.state?.sky) history.back();
     else { history.replaceState(null, '', location.pathname + location.search); route(false); }
+  }
+
+  function selectRoot(id, { focus = true } = {}) {
+    selected = id;
+    world.querySelectorAll('.cst').forEach((el) => el.classList.toggle('selected', !current && el.dataset.id === selected));
+    if (focus && selected && !current) {
+      world.querySelector(`.cst[data-id="${selected}"] .cst-link`)?.focus({ preventScroll: true });
+    }
+  }
+
+  function stepRoot(dir) {
+    const len = L.constellations.length;
+    if (!len) return;
+    const focusedId = document.activeElement?.closest?.('.cst-link')?.closest('.cst')?.dataset.id;
+    const base = focusedId || selected;
+    const idx = base ? L.constellations.findIndex((c) => c.id === base) : -1;
+    const next = idx < 0
+      ? (dir > 0 ? 0 : len - 1)
+      : (idx + dir + len) % len;
+    selectRoot(L.constellations[next].id);
   }
 
   function step(dir) {
@@ -483,8 +509,17 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   addEventListener('keydown', (e) => {
     if (!interactive || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, [contenteditable]')) return;
     if (e.key === 'Escape' && current) { leave(); return; }
-    if (current && e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
-    if (current && e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); current ? step(-1) : stepRoot(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); current ? step(1) : stepRoot(1); return; }
+    if (!current && e.key === 'Enter') {
+      const link = e.target.closest?.('.cst-link');
+      const id = link ? link.closest('.cst').dataset.id : selected;
+      if (id && (link || !e.target.closest?.('a, button'))) {
+        e.preventDefault();
+        goTo(id);
+        return;
+      }
+    }
     if (current && e.key === 'ArrowDown') { e.preventDefault(); stepItem(1); return; }
     if (current && e.key === 'ArrowUp') { e.preventDefault(); stepItem(-1); return; }
     const c = L.constellations.find((x) => x.key === e.key);

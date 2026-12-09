@@ -38,12 +38,12 @@ body {
 .cst .label { fill: var(--ink); font: 600 12px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; transition: fill 250ms, opacity 500ms; }
 .cst .sub { fill: var(--muted); font: 400 11px var(--font-mono); letter-spacing: .06em; }
 .cst .ring { fill: none; stroke: var(--cyan); stroke-width: 1; opacity: 0; }
-.cst-link:hover line, .cst-link:focus-visible line, .cst.active line { stroke: rgba(0, 242, 254, .82); }
-.cst-link:hover .star, .cst-link:focus-visible .star, .cst.active .star { fill: #fff; }
-.cst-link:hover .glow, .cst-link:focus-visible .glow, .cst.active .glow { opacity: 1; }
-.cst-link:hover .label-pill, .cst-link:focus-visible .label-pill { fill: rgba(0, 242, 254, .12); stroke: rgba(0, 242, 254, .75); }
-.cst-link:hover .label, .cst-link:focus-visible .label { fill: var(--cyan); }
-.cst-link:focus-visible .ring { opacity: .6; }
+.cst-link:hover line, .cst-link:focus-visible line, .cst.selected line, .cst.active line { stroke: rgba(0, 242, 254, .82); }
+.cst-link:hover .star, .cst-link:focus-visible .star, .cst.selected .star, .cst.active .star { fill: #fff; }
+.cst-link:hover .glow, .cst-link:focus-visible .glow, .cst.selected .glow, .cst.active .glow { opacity: 1; }
+.cst-link:hover .label-pill, .cst-link:focus-visible .label-pill, .cst.selected .label-pill { fill: rgba(0, 242, 254, .12); stroke: rgba(0, 242, 254, .75); }
+.cst-link:hover .label, .cst-link:focus-visible .label, .cst.selected .label { fill: var(--cyan); }
+.cst-link:focus-visible .ring, .cst.selected .ring { opacity: .6; }
 .sky.in .cst:not(.active) { opacity: .08; pointer-events: none; }
 .sky.in .cst .label, .sky.in .cst .sub, .sky.in .cst .label-pill { opacity: 0; transition: opacity 300ms; }
 .sky.in .cst.active .cst-link { pointer-events: none; }
