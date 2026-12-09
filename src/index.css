@@ -25,12 +25,13 @@ body {
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
+a, button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button, [role="button"] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 ::selection { background: rgba(0, 242, 254, 0.3); }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 4px rgba(0, 242, 254, 0.15);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--cyan), 0 0 0 5px rgba(0, 242, 254, 0.18);
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
