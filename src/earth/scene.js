@@ -258,17 +258,25 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   if (photoEl.decode) photoEl.decode().then(lit, onLoad); else onLoad();
   const limb = earth.querySelector('.e-limb');
   const lctx = limb.getContext('2d');
+  const layers = [...earth.querySelectorAll('.e-layer')];
+  const glowEl = earth.querySelector('.e-glow');
+  const farEl = earth.querySelector('.e-far');
+  const gaLayers = layers.filter((el) => el !== glowEl && el !== farEl);
   // Pre-rendered radial sprites avoid allocating CanvasGradients every frame during ascent.
   const cloudLowerSprite = makeSprite(128, [[0, 'rgba(132, 86, 152, 1)'], [0.55, 'rgba(68, 48, 118, 0.5)'], [1, 'rgba(36, 26, 78, 0)']]);
   const cloudUpperSprite = makeSprite(128, [[0, 'rgba(116, 168, 240, 1)'], [0.5, 'rgba(62, 98, 176, 0.45)'], [1, 'rgba(42, 64, 130, 0)']]);
+  const flareSprite = makeSprite(128, [[0, '#fff6e0'], [0.12, 'rgba(255, 213, 154, 0.9)'], [0.4, 'rgba(255, 157, 92, 0.35)'], [1, 'rgba(255, 122, 89, 0)']]);
   let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null, lastGone = null;
   let lastG = -1, lastGlow = -1, lastFar = -1, lastGa = -1;
   let hideT = 0;
 
   function sizeLimb() {
-    lw = innerWidth; lh = innerHeight; ldpr = coarse ? 0.75 : Math.min(devicePixelRatio || 1, 1.25);
-    limb.width = Math.round(lw * ldpr);
-    limb.height = Math.round(lh * ldpr);
+    lw = innerWidth; lh = innerHeight;
+    // Cap internal backing resolution: atmospheric gradients/clouds upscale cleanly on the GPU and cut pixel fill 5-6x.
+    const maxW = coarse ? 420 : 960;
+    ldpr = Math.min(coarse ? 0.75 : 1, maxW / Math.max(1, lw));
+    limb.width = Math.max(1, Math.round(lw * ldpr));
+    limb.height = Math.max(1, Math.round(lh * ldpr));
     lctx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
     // Touch the backing store once on mount so the GPU canvas texture is warm before the first ascent.
     lctx.clearRect(0, 0, lw, lh);
@@ -337,8 +345,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.closePath();
     lctx.fill();
 
-    // Planet night-side ocean disc + clipped winding coastlines & inner air rim
-    lctx.save();
+    // Planet night-side ocean disc (no expensive clip() pass; coastlines sit strictly inside the disc)
     lctx.beginPath();
     lctx.arc(cx, cy, R, a0, a1);
     lctx.lineTo(W + 40, H + 40);
@@ -350,7 +357,6 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     discG.addColorStop(1, '#020612');
     lctx.fillStyle = discG;
     lctx.fill();
-    lctx.clip();
 
     // Organic winding landmasses & archipelagos shaded into the planet's night-side gradient
     const landG = lctx.createLinearGradient(0, top, 0, top + 0.34 * H);
@@ -377,25 +383,15 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.beginPath();
     lctx.arc(cx, cy, R - 5, a0, a1);
     lctx.stroke();
-    lctx.restore();
 
-    // Sunrise flare blooms smoothly after clearing the atmosphere
+    // Sunrise flare blooms smoothly after clearing the atmosphere (pre-rendered sprite)
     if (s.flareAlpha > 0.01) {
-      const p = at(SUN, 0), sw = Math.max(160, 0.22 * W);
+      const p = at(SUN, 0), sw = Math.max(160, 0.22 * W), sh = sw * 0.16;
       lctx.save();
       lctx.globalAlpha = s.limbAlpha * s.flareAlpha;
       lctx.translate(p.x, p.y);
       lctx.rotate(p.rad);
-      lctx.scale(1, 0.16);
-      const sg = lctx.createRadialGradient(0, 0, 0, 0, 0, sw);
-      sg.addColorStop(0, '#fff6e0');
-      sg.addColorStop(0.12, 'rgba(255, 213, 154, 0.9)');
-      sg.addColorStop(0.4, 'rgba(255, 157, 92, 0.35)');
-      sg.addColorStop(1, 'rgba(255, 122, 89, 0)');
-      lctx.fillStyle = sg;
-      lctx.beginPath();
-      lctx.arc(0, 0, sw, 0, Math.PI * 2);
-      lctx.fill();
+      lctx.drawImage(flareSprite, -sw, -sh, sw * 2, sh * 2);
       lctx.restore();
     }
     lctx.restore();
@@ -423,10 +419,10 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     }
     const gVal = reduced ? 0 : s.groundY;
     const gaVal = reduced ? 1 : s.groundAlpha;
-    if (gVal !== lastG) { earth.style.setProperty('--g', reduced ? 0 : s.groundY); lastG = gVal; }
-    if (s.glow !== lastGlow) { earth.style.setProperty('--glow', s.glow); lastGlow = s.glow; }
-    if (s.farAlpha !== lastFar) { earth.style.setProperty('--far', s.farAlpha); lastFar = s.farAlpha; }
-    if (gaVal !== lastGa) { earth.style.setProperty('--ga', reduced ? 1 : s.groundAlpha); lastGa = gaVal; }
+    if (gVal !== lastG) { for (const el of layers) el.style.setProperty('--g', reduced ? 0 : s.groundY); lastG = gVal; }
+    if (s.glow !== lastGlow) { glowEl.style.setProperty('--glow', s.glow); lastGlow = s.glow; }
+    if (s.farAlpha !== lastFar) { farEl.style.setProperty('--far', s.farAlpha); lastFar = s.farAlpha; }
+    if (gaVal !== lastGa) { for (const el of gaLayers) el.style.setProperty('--ga', reduced ? 1 : s.groundAlpha); lastGa = gaVal; }
     const gone = !reduced && p >= 0.42;
     if (gone !== lastGone) { earth.classList.toggle('ground-gone', gone); lastGone = gone; }
     earth.classList.toggle('out', reduced && p >= 1);

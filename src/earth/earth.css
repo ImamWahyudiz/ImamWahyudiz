@@ -1,3 +1,9 @@
+/* Non-inheriting ascent variables prevent per-frame style recalculation across billboard/skyline subtrees. */
+@property --g { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --ga { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --glow { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --far { syntax: '<number>'; inherits: false; initial-value: 1; }
+
 /* Earth: late-dusk opening scene. Flat layered silhouettes, one lit billboard. Layers translate down with --g (0..1). */
 @font-face {
   font-family: 'Big Shoulders Display'; font-style: normal; font-weight: 800; font-display: swap;

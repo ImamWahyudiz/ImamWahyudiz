@@ -184,12 +184,12 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const c = cur();
     if (!c) return;
     const { tx, ty, s } = zoomTransform(c.box, W, H, { portrait: L.portrait, panelOpen: !collapsed });
-    if (instant) world.style.transition = 'none';
-    else { settled = false; root.classList.remove('settled'); field.setPaused(true); clearTimeout(settleT); settleT = setTimeout(settle, 1100); }
-    world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+    if (instant) svg.style.transition = 'none';
+    else { settled = false; root.classList.remove('settled'); field.setPaused(true); clearTimeout(settleT); settleT = setTimeout(settle, coarse ? 700 : 1050); }
+    svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
     if (instant) { settled = false; settle(); }
     layoutItemLabels(c, tx, ty, s);
-    if (instant) { world.getBoundingClientRect(); world.style.transition = ''; }
+    if (instant) { svg.getBoundingClientRect(); svg.style.transition = ''; }
   }
 
   // Item labels scale with viewport size, stay strictly inside the visible constellation stage,
@@ -290,7 +290,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       it.querySelector('.item-hit').setAttribute('r', hit);
     });
   }
-  let closeT = 0;
+  let closeT = 0, zoomRaf = 0;
   function finishClose() {
     clearTimeout(closeT);
     closeT = 0;
@@ -298,8 +298,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     root.classList.remove('closing');
     field.setPaused(false);
   }
-  world.addEventListener('transitionend', (e) => {
-    if (e.target !== world || e.propertyName !== 'transform') return;
+  svg.addEventListener('transitionend', (e) => {
+    if (e.target !== svg || e.propertyName !== 'transform') return;
     if (current) settle();
     else finishClose();
   });
@@ -414,6 +414,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const switching = current !== id;
     clearTimeout(closeT);
     closeT = 0;
+    cancelAnimationFrame(zoomRaf);
+    zoomRaf = 0;
     root.classList.remove('closing');
     queued = null;
     activeItem = null;
@@ -437,7 +439,15 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
         el.addEventListener('click', light);
       });
     }
-    zoomTo(first);
+    if (first || reduced) {
+      zoomTo(true);
+    } else {
+      // Decouple innerHTML DOM layout from frame 1 of the GPU zoom transition so mobile never janks on tap.
+      settled = false;
+      root.classList.remove('settled');
+      field.setPaused(true);
+      zoomRaf = requestAnimationFrame(() => { zoomRaf = 0; if (current === id) zoomTo(false); });
+    }
     $('#crumb-name').textContent = c.name;
     if (!collapsed) {
       setTimeout(() => {
@@ -449,6 +459,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
 
   function close(first) {
     const prev = current;
+    cancelAnimationFrame(zoomRaf);
+    zoomRaf = 0;
     queued = null;
     activeItem = null;
     selected = prev && !first && !coarse ? prev : null;
@@ -459,15 +471,15 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     hover(null, null, false);
     syncActive();
     if (!first && !reduced) {
-      // Keep SVG child labels hidden while #world zooms out so the GPU scales one static layer instead of re-rasterizing text.
+      // Keep SVG child labels hidden while #sky zooms out on the GPU so zero text re-rasterizes mid-flight.
       root.classList.add('closing');
-      world.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      pauseStarsBriefly(coarse ? 650 : 950);
+      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      pauseStarsBriefly(coarse ? 620 : 950);
       clearTimeout(closeT);
-      closeT = setTimeout(finishClose, coarse ? 650 : 950);
+      closeT = setTimeout(finishClose, coarse ? 620 : 950);
     } else {
       root.classList.remove('closing');
-      world.style.transform = '';
+      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
     }
     if (prev && !first && !coarse) world.querySelector(`.cst[data-id="${prev}"] .cst-link`)?.focus({ preventScroll: true });
   }
@@ -583,7 +595,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   // While the camera is still rising (p < 1) the constellations are faint, shrunken silhouettes and the sky is inert.
   // From the ground they sit in a band at the top of the sky (above `clear`, the billboard's top edge in px),
   // then grow from there into their real layout positions as p goes to 1.
-  let prog = null, lastAsc = null, lastLabels = null, lastSk = -1;
+  let prog = null, lastAsc = null, lastLabels = null, lastSk = -1, lastCstA = -1, lastLineA = -1;
   function applyProgress() {
     if (!prog) return;
     const { st, p, clear } = prog, e = p * p * (3 - 2 * p);
@@ -595,18 +607,23 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const asc = p < 1;
     if (asc !== lastAsc) { root.classList.toggle('ascending', asc); lastAsc = asc; }
     if (st.labelsOn !== lastLabels) { root.classList.toggle('labels-on', st.labelsOn); lastLabels = st.labelsOn; }
-    root.style.setProperty('--cst-a', st.constellationAlpha);
-    root.style.setProperty('--cst-line', st.lineAlpha);
-    // Stars and lines keep the on-screen size they would have at the plain kMax shrink; on mobile keep --sk fixed during climb to avoid per-frame SVG style/raster churn.
-    const sk = asc ? (coarse ? 1.25 : Math.min(2.2, Math.max(1, kMax / k))) : 1;
-    if (Math.abs(sk - lastSk) > 0.04 || (sk === 1 && lastSk !== 1)) {
-      root.style.setProperty('--sk', sk);
+    if (st.constellationAlpha !== lastCstA) { svg.style.setProperty('--cst-a', st.constellationAlpha); lastCstA = st.constellationAlpha; }
+    if (st.lineAlpha !== lastLineA) { svg.style.setProperty('--cst-line', st.lineAlpha); lastLineA = st.lineAlpha; }
+    // Keep --sk constant during climb so #sky stays a single static GPU texture instead of re-rasterizing SVG shapes mid-flight.
+    const sk = asc ? 1.35 : 1;
+    if (sk !== lastSk) {
+      svg.style.setProperty('--sk', sk);
       lastSk = sk;
     }
     const climbing = p > 0 && p < 1;
     field.setPaused(climbing || !settled);
     field.look(st.starAlpha, st.starAlpha);
-    svg.style.transform = asc ? `translate3d(0, ${(1 - e) * ty0}px, 0) scale(${k})` : '';
+    if (asc) {
+      const tx = (W * 0.5) * (1 - k), ty = (1 - e) * ty0;
+      svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
+    } else if (!current) {
+      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    }
   }
   const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };
   // One h1 per mode: the billboard's on Earth, this header's in the sky.
