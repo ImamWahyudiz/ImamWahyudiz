@@ -46,7 +46,6 @@ body {
 .cst-link:hover .glow, .cst-link:focus-visible .glow, .cst.selected .glow, .cst.active .glow { opacity: 1; }
 .cst-link:hover .label-pill, .cst-link:focus-visible .label-pill, .cst.selected .label-pill { fill: rgba(0, 242, 254, .12); stroke: rgba(0, 242, 254, .75); }
 .cst-link:hover .label, .cst-link:focus-visible .label, .cst.selected .label { fill: var(--cyan); }
-.cst-link:focus-visible .ring, .cst.selected .ring { opacity: .6; }
 .sky.in .cst:not(.active) { opacity: .08; pointer-events: none; }
 .sky.in .cst .label, .sky.in .cst .sub, .sky.in .cst .label-pill { opacity: 0; transition: opacity 240ms; }
 .sky.closing .cst .label, .sky.closing .cst .sub, .sky.closing .cst .label-pill { opacity: 0; transition: none; }
