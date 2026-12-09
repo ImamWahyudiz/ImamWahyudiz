@@ -25,14 +25,13 @@ body {
 .stars { position: fixed; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; contain: strict; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
 .sky.in .stars { transform: scale(1.12); opacity: .55 !important; }
 
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; opacity: var(--cst-a, 1);
-  will-change: transform, opacity; contain: layout style; transition: transform var(--dur) var(--sky-ease); }
-.sky.ascending #sky { transition: none; }
-#world { transform-origin: 0 0; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; opacity: var(--cst-a, 1); contain: layout style; }
+.sky.ascending #sky { will-change: transform, opacity; transition: none; }
+#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; }
 .grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
 
 /* Constellations */
-.cst { transition: opacity 160ms; }
+.cst { transition: opacity 500ms; }
 .cst-link { cursor: pointer; outline: none; box-shadow: none; }
 .cst .hit { fill: transparent; }
 .cst line { stroke: rgba(200, 220, 255, .3); stroke-width: 1; transition: stroke 300ms; }
@@ -60,8 +59,8 @@ body {
 .item .item-hit { fill: transparent; }
 .item .item-ring { fill: none; stroke: var(--cyan); stroke-width: 1; opacity: 0; transition: opacity 200ms; }
 .item:hover .item-ring, .item:focus-visible .item-ring, .item.hot .item-ring { opacity: .9; }
-.item .item-label { fill: var(--ink); font-family: var(--font-mono); font-weight: 500; opacity: 0; transition: opacity 220ms; pointer-events: none; }
-.sky.in.settled .cst.active .item-label { opacity: .9; }
+.item .item-label { fill: var(--ink); font-family: var(--font-mono); font-weight: 500; opacity: 0; transition: opacity 400ms 300ms; pointer-events: none; }
+.sky.in .cst.active .item-label { opacity: .9; }
 .cst .star.hot { fill: var(--cyan); transform: scale(1.8); }
 .cst .glow.hot { opacity: 1; transform: scale(1.6); }
 
@@ -214,8 +213,20 @@ body {
 .tip span { display: block; margin-top: 2px; color: var(--cyan); font: 400 11px var(--font-mono); }
 .tip i { display: block; margin-top: 6px; color: var(--muted); font: normal 400 12px/1.4 var(--font-body); }
 
+@media (pointer: coarse) {
+  :root { --sky-ease: cubic-bezier(.22, 1, .36, 1); --dur: 420ms; }
+  #sky { transition: transform var(--dur) var(--sky-ease); }
+  .sky.zooming #sky, .sky.closing #sky { will-change: transform; }
+  .sky.zooming #sky *, .sky.closing #sky *, .sky.ascending #sky * { transition: none !important; }
+  #world { transition: none; }
+  .cst { transition: opacity 150ms; }
+  .cst .glow { fill: rgba(120, 232, 255, .15); opacity: .75; }
+  .item .item-label { transition: opacity 200ms; }
+  .sky.in:not(.settled) .cst.active .item-label { opacity: 0; }
+  .sky.in .stars { transform: none; opacity: .55 !important; }
+}
+
 @media (max-width: 719px), (max-aspect-ratio: 9/10) {
-  :root { --dur: 560ms; }
   .top { padding: 16px 16px 0; grid-template-columns: 1fr auto; align-items: center; }
   .links { display: none; }
   .crumb { position: fixed; top: 14px; left: 16px; right: 16px; justify-content: flex-start; }

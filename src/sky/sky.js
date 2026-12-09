@@ -102,7 +102,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
           <rect class="hit" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           <rect class="ring" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           ${c.lines.map(([a, b]) => `<line pathLength="1" x1="${c.stars[a].x}" y1="${c.stars[a].y}" x2="${c.stars[b].x}" y2="${c.stars[b].y}"/>`).join('')}
-          ${c.stars.map((s, i) => `<circle class="glow" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r * 5}"/><circle class="star" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r}"/>`).join('')}
+          ${c.stars.map((s, i) => `<circle class="glow" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r * (coarse ? 3.4 : 5)}"/><circle class="star" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r}"/>`).join('')}
           ${lb ? `<rect class="label-pill" x="${lb.x - 10}" y="${lb.y - 4}" width="${lb.w + 20}" height="${lb.h + 8}" rx="11"/>` : ''}
           <text class="label" x="${c.label.x}" y="${c.label.y}" text-anchor="${c.label.anchor}">${esc(c.name)}</text>
           <text class="sub" x="${c.sub.x}" y="${c.sub.y}" text-anchor="${c.label.anchor}">${esc(c.subText)}</text>
@@ -156,7 +156,10 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   }
 
   /* ---------- Zoom ---------- */
-  let zoomPauseT = 0;
+  // Desktop zooms #world for razor-sharp vector text & smooth original choreography;
+  // Mobile (coarse) zooms #sky (GPU layer during motion, crisp once settled) with lighter effects.
+  const zoomEl = coarse ? svg : world;
+  let zoomPauseT = 0, lastZoom = null;
   function pauseStarsBriefly(ms = 950) {
     field.setPaused(true);
     clearTimeout(zoomPauseT);
@@ -166,8 +169,12 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   function settle() {
     clearTimeout(settleT);
     clearTimeout(zoomPauseT);
+    root.classList.remove('zooming');
     if (settled) return;
     settled = true;
+    if (coarse && lastZoom && lastZoom.c.id === current) {
+      layoutItemLabels(lastZoom.c, lastZoom.tx, lastZoom.ty, lastZoom.s);
+    }
     root.classList.add('settled');
     field.setPaused(false);
     if (queued) { // Enter/Space on a star during the zoom: run it now
@@ -183,13 +190,36 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   function zoomTo(instant) {
     const c = cur();
     if (!c) return;
-    const { tx, ty, s } = zoomTransform(c.box, W, H, { portrait: L.portrait, panelOpen: !collapsed });
-    if (instant) svg.style.transition = 'none';
-    else { settled = false; root.classList.remove('settled'); field.setPaused(true); clearTimeout(settleT); settleT = setTimeout(settle, coarse ? 700 : 1050); }
-    svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
-    if (instant) { settled = false; settle(); }
-    layoutItemLabels(c, tx, ty, s);
-    if (instant) { svg.getBoundingClientRect(); svg.style.transition = ''; }
+    const raw = zoomTransform(c.box, W, H, { portrait: L.portrait, panelOpen: !collapsed });
+    let { tx, ty, s } = raw;
+    // Cap mobile zoom scale to avoid blowing up high-DPR SVG tile memory during scale transitions.
+    if (coarse && s > 1.85) {
+      const bx = c.box.x + c.box.w / 2, by = c.box.y + c.box.h / 2;
+      const cxT = tx + bx * s, cyT = ty + by * s;
+      s = 1.85;
+      tx = cxT - bx * s;
+      ty = cyT - by * s;
+    }
+    lastZoom = { c, tx, ty, s };
+    if (instant) {
+      zoomEl.style.transition = 'none';
+      root.classList.remove('zooming');
+    } else {
+      settled = false;
+      root.classList.remove('settled');
+      root.classList.add('zooming');
+      field.setPaused(true);
+      clearTimeout(settleT);
+      settleT = setTimeout(settle, coarse ? 520 : 1050);
+    }
+    zoomEl.style.transform = coarse ? `translate3d(${tx}px, ${ty}px, 0) scale(${s})` : `translate(${tx}px, ${ty}px) scale(${s})`;
+    if (!coarse) layoutItemLabels(c, tx, ty, s);
+    if (instant) {
+      settled = false;
+      settle();
+      zoomEl.getBoundingClientRect();
+      zoomEl.style.transition = '';
+    }
   }
 
   // Item labels scale with viewport size, stay strictly inside the visible constellation stage,
@@ -298,8 +328,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     root.classList.remove('closing');
     field.setPaused(false);
   }
-  svg.addEventListener('transitionend', (e) => {
-    if (e.target !== svg || e.propertyName !== 'transform') return;
+  zoomEl.addEventListener('transitionend', (e) => {
+    if (e.target !== zoomEl || e.propertyName !== 'transform') return;
     if (current) settle();
     else finishClose();
   });
@@ -465,21 +495,27 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     activeItem = null;
     selected = prev && !first && !coarse ? prev : null;
     current = null;
+    lastZoom = null;
     collapsed = false;
-    root.classList.remove('in', 'collapsed', 'settled');
+    root.classList.remove('in', 'collapsed', 'settled', 'zooming');
     settled = true;
     hover(null, null, false);
     syncActive();
     if (!first && !reduced) {
-      // Keep SVG child labels hidden while #sky zooms out on the GPU so zero text re-rasterizes mid-flight.
-      root.classList.add('closing');
-      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      pauseStarsBriefly(coarse ? 620 : 950);
-      clearTimeout(closeT);
-      closeT = setTimeout(finishClose, coarse ? 620 : 950);
+      if (coarse) {
+        // Mobile: keep SVG child labels hidden while #sky zooms out on GPU, then remove will-change for crisp text.
+        root.classList.add('closing');
+        zoomEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        pauseStarsBriefly(500);
+        clearTimeout(closeT);
+        closeT = setTimeout(finishClose, 500);
+      } else {
+        zoomEl.style.transform = '';
+        pauseStarsBriefly(950);
+      }
     } else {
       root.classList.remove('closing');
-      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      zoomEl.style.transform = '';
     }
     if (prev && !first && !coarse) world.querySelector(`.cst[data-id="${prev}"] .cst-link`)?.focus({ preventScroll: true });
   }
@@ -621,8 +657,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (asc) {
       const tx = (W * 0.5) * (1 - k), ty = (1 - e) * ty0;
       svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
-    } else if (!current) {
-      svg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    } else if (!coarse || !current) {
+      svg.style.transform = '';
     }
   }
   const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };

@@ -195,7 +195,7 @@ const CLOUDS = (() => {
 })();
 
 function limbMarkup() {
-  return '<canvas class="e-limb" aria-hidden="true"></canvas>';
+  return '<canvas class="e-clouds" aria-hidden="true"></canvas><canvas class="e-limb" aria-hidden="true"></canvas>';
 }
 
 function markup() {
@@ -256,88 +256,71 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   const onLoad = () => (photoEl.complete && photoEl.naturalWidth ? lit() : photoEl.addEventListener('load', lit, { once: true }));
   // decode(): ready to paint, not just loaded. Fall back to load where decode is missing or rejects.
   if (photoEl.decode) photoEl.decode().then(lit, onLoad); else onLoad();
+  const cloudsEl = earth.querySelector('.e-clouds');
+  const cctx = cloudsEl.getContext('2d');
   const limb = earth.querySelector('.e-limb');
   const lctx = limb.getContext('2d');
   const layers = [...earth.querySelectorAll('.e-layer')];
   const glowEl = earth.querySelector('.e-glow');
   const farEl = earth.querySelector('.e-far');
   const gaLayers = layers.filter((el) => el !== glowEl && el !== farEl);
-  // Pre-rendered radial sprites avoid allocating CanvasGradients every frame during ascent.
+  // Pre-rendered radial sprites used once on resize to bake static GPU layers (zero canvas redraws during ascent!).
   const cloudLowerSprite = makeSprite(128, [[0, 'rgba(132, 86, 152, 1)'], [0.55, 'rgba(68, 48, 118, 0.5)'], [1, 'rgba(36, 26, 78, 0)']]);
   const cloudUpperSprite = makeSprite(128, [[0, 'rgba(116, 168, 240, 1)'], [0.5, 'rgba(62, 98, 176, 0.45)'], [1, 'rgba(42, 64, 130, 0)']]);
   const flareSprite = makeSprite(128, [[0, '#fff6e0'], [0.12, 'rgba(255, 213, 154, 0.9)'], [0.4, 'rgba(255, 157, 92, 0.35)'], [1, 'rgba(255, 122, 89, 0)']]);
-  let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null, lastGone = null;
+  let lw = 0, lh = 0, limbPad = 0, limbOn = false, cloudsOn = false, lastInert = null, lastCars = null, lastGone = null;
   let lastG = -1, lastGlow = -1, lastFar = -1, lastGa = -1;
   let hideT = 0;
 
-  function sizeLimb() {
+  // Bake both the atmospheric cloud deck and the curved planet limb ONCE on mount/resize.
+  // During Earth <-> Sky transitions, they move purely with GPU transform + opacity (0ms canvas work per frame).
+  function bakeAtmosphere() {
     lw = innerWidth; lh = innerHeight;
-    // Cap internal backing resolution: atmospheric gradients/clouds upscale cleanly on the GPU and cut pixel fill 5-6x.
-    const maxW = coarse ? 420 : 960;
-    ldpr = Math.min(coarse ? 0.75 : 1, maxW / Math.max(1, lw));
-    limb.width = Math.max(1, Math.round(lw * ldpr));
-    limb.height = Math.max(1, Math.round(lh * ldpr));
-    lctx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
-    // Touch the backing store once on mount so the GPU canvas texture is warm before the first ascent.
-    lctx.clearRect(0, 0, lw, lh);
-  }
-  sizeLimb();
+    const maxW = coarse ? 480 : 1080;
+    const sc = Math.min(coarse ? 0.85 : 1, maxW / Math.max(1, lw));
 
-  function drawLimb(s) {
-    const active = s.limbAlpha > 0 || s.cloudAlpha > 0 || s.atmoVeil > 0;
-    if (!active) {
-      if (limbDrawn) { lctx.clearRect(0, 0, lw, lh); limb.style.opacity = '0'; limbDrawn = false; }
-      return;
+    // 1. Pre-bake atmospheric cloud deck + stratospheric horizon veil (taller than viewport so it sweeps smoothly down)
+    const ch = Math.round(lh * 1.45);
+    cloudsEl.style.height = `${ch}px`;
+    cloudsEl.width = Math.max(1, Math.round(lw * sc));
+    cloudsEl.height = Math.max(1, Math.round(ch * sc));
+    cctx.setTransform(sc, 0, 0, sc, 0, 0);
+    cctx.clearRect(0, 0, lw, ch);
+    const veilTop = ch * 0.25, veilBot = ch * 0.88;
+    const vg = cctx.createLinearGradient(0, veilTop, 0, veilBot);
+    vg.addColorStop(0, 'rgba(34, 56, 128, 0)');
+    vg.addColorStop(0.36, 'rgba(48, 86, 178, 0.24)');
+    vg.addColorStop(0.56, 'rgba(96, 162, 245, 0.36)');
+    vg.addColorStop(0.76, 'rgba(38, 62, 132, 0.24)');
+    vg.addColorStop(1, 'rgba(12, 18, 48, 0)');
+    cctx.fillStyle = vg;
+    cctx.fillRect(0, veilTop, lw, veilBot - veilTop);
+    for (const c of CLOUDS) {
+      const py = (0.18 + (c.y0 + 0.35) * 0.72) * ch;
+      const rx = c.rx * lw, ry = c.ry * lh;
+      cctx.globalAlpha = c.a;
+      cctx.drawImage(c.upper ? cloudUpperSprite : cloudLowerSprite, c.x * lw - rx, py - ry, rx * 2, ry * 2);
     }
-    limbDrawn = true;
-    limb.style.opacity = '1';
-    const W = lw, H = lh, R = Math.min(s.limbR * W, 5500), cx = W / 2, top = s.limbY * H, cy = top + R;
+    cctx.globalAlpha = 1;
+
+    // 2. Pre-bake the curved planet limb (ocean, organic winding coastlines, blue atmosphere halo, sunrise flare)
+    limbPad = ATM;
+    const limbH = Math.round(lh * 0.7 + limbPad);
+    limb.style.height = `${limbH}px`;
+    limb.width = Math.max(1, Math.round(lw * sc));
+    limb.height = Math.max(1, Math.round(limbH * sc));
+    lctx.setTransform(sc, 0, 0, sc, 0, 0);
+    lctx.clearRect(0, 0, lw, limbH);
+
+    const W = lw, H = lh, R = Math.min(1.55 * W, 2400), cx = W / 2, top = limbPad, cy = top + R;
     const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), rad: a }; };
-    // Only tessellate the visible top chord of the planet instead of a full 360° circle (avoids Skia large-arc CPU fallback).
-    const span = Math.min(Math.PI, Math.asin(Math.min(1, (W * 0.72) / R)) + 0.12);
+    const span = Math.min(Math.PI, Math.asin(Math.min(1, (W * 0.85) / R)) + 0.18);
     const a0 = -Math.PI / 2 - span, a1 = -Math.PI / 2 + span;
-    lctx.clearRect(0, 0, W, H);
 
-    // 1. Stratospheric horizon veil: bridges the vanished ground horizon into the orbital blue atmosphere.
-    if (s.atmoVeil > 0.005) {
-      const bandTop = Math.max(0, top - 0.34 * H), bandBot = Math.min(H, top + 0.32 * H);
-      const vg = lctx.createLinearGradient(0, bandTop, 0, bandBot);
-      const a = s.atmoVeil;
-      vg.addColorStop(0, 'rgba(34, 56, 128, 0)');
-      vg.addColorStop(0.38, `rgba(48, 86, 178, ${(0.22 * a).toFixed(3)})`);
-      vg.addColorStop(0.56, `rgba(96, 162, 245, ${(0.34 * a).toFixed(3)})`);
-      vg.addColorStop(0.76, `rgba(38, 62, 132, ${(0.24 * a).toFixed(3)})`);
-      vg.addColorStop(1, 'rgba(12, 18, 48, 0)');
-      lctx.fillStyle = vg;
-      lctx.fillRect(0, bandTop, W, bandBot - bandTop);
-    }
-
-    // 2. High-altitude cloud & mist wisps sweeping downward past the camera during the climb.
-    if (s.cloudAlpha > 0.005) {
-      for (const c of CLOUDS) {
-        const py = (c.y0 + s.cloudY * c.speed) * H;
-        const ry = c.ry * H, rx = c.rx * W;
-        if (py + ry < -20 || py - ry > H + 20) continue;
-        // Fade wisps gently near top/bottom viewport edges so they never pop in or clip.
-        const edge = Math.min(1, Math.max(0, Math.min((py + ry) / (0.22 * H), (H + ry - py) / (0.28 * H))));
-        const alpha = c.a * s.cloudAlpha * edge;
-        if (alpha < 0.004) continue;
-        lctx.globalAlpha = alpha;
-        lctx.drawImage(c.upper ? cloudUpperSprite : cloudLowerSprite, c.x * W - rx, py - ry, rx * 2, ry * 2);
-      }
-      lctx.globalAlpha = 1;
-    }
-
-    if (s.limbAlpha <= 0) return;
-
-    // 3. Planet limb & orbital atmosphere (fades in smoothly as the flat horizon bends into a sphere).
-    lctx.save();
-    lctx.globalAlpha = s.limbAlpha;
-
-    // Atmosphere halo (visible upper arc wedge only)
-    const g = Math.min(1, s.limbGlow * (1 + 0.5 * s.haze)), Ro = R + ATM;
+    // Blue atmosphere halo above the limb
+    const Ro = R + ATM;
     const atm = lctx.createRadialGradient(cx, cy, R, cx, cy, Ro);
-    for (const [d, col, o] of GLOW) atm.addColorStop(d / ATM, col + Math.round(o * g * 255).toString(16).padStart(2, '0'));
+    for (const [d, col, o] of GLOW) atm.addColorStop(d / ATM, col + Math.round(o * 255).toString(16).padStart(2, '0'));
     lctx.fillStyle = atm;
     lctx.beginPath();
     lctx.arc(cx, cy, Ro, a0, a1);
@@ -345,11 +328,11 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.closePath();
     lctx.fill();
 
-    // Planet night-side ocean disc (no expensive clip() pass; coastlines sit strictly inside the disc)
+    // Planet night-side ocean disc
     lctx.beginPath();
     lctx.arc(cx, cy, R, a0, a1);
-    lctx.lineTo(W + 40, H + 40);
-    lctx.lineTo(-40, H + 40);
+    lctx.lineTo(W + 60, limbH + 60);
+    lctx.lineTo(-60, limbH + 60);
     lctx.closePath();
     const discG = lctx.createLinearGradient(0, top, 0, top + 0.34 * H);
     discG.addColorStop(0, '#0b214d');
@@ -377,24 +360,48 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
       lctx.fill();
     }
 
-    // Thin inner atmospheric rim (visible upper arc only)
+    // Thin inner atmospheric rim
     lctx.strokeStyle = 'rgba(90, 168, 255, 0.35)';
     lctx.lineWidth = 10;
     lctx.beginPath();
     lctx.arc(cx, cy, R - 5, a0, a1);
     lctx.stroke();
 
-    // Sunrise flare blooms smoothly after clearing the atmosphere (pre-rendered sprite)
-    if (s.flareAlpha > 0.01) {
-      const p = at(SUN, 0), sw = Math.max(160, 0.22 * W), sh = sw * 0.16;
-      lctx.save();
-      lctx.globalAlpha = s.limbAlpha * s.flareAlpha;
-      lctx.translate(p.x, p.y);
-      lctx.rotate(p.rad);
-      lctx.drawImage(flareSprite, -sw, -sh, sw * 2, sh * 2);
-      lctx.restore();
-    }
+    // Sunrise flare on the right limb
+    const sp = at(SUN, 0), sw = Math.max(160, 0.22 * W), sh = sw * 0.16;
+    lctx.save();
+    lctx.translate(sp.x, sp.y);
+    lctx.rotate(sp.rad);
+    lctx.drawImage(flareSprite, -sw, -sh, sw * 2, sh * 2);
     lctx.restore();
+  }
+  bakeAtmosphere();
+
+  function updateAtmosphere(s) {
+    // 1. Cloud deck & stratospheric veil: pure GPU translate3d + opacity
+    const ca = Math.max(s.cloudAlpha, s.atmoVeil);
+    if (ca <= 0.004) {
+      if (cloudsOn) { cloudsEl.style.opacity = '0'; cloudsOn = false; }
+    } else {
+      cloudsOn = true;
+      const cy = (-0.55 + s.cloudY * 0.95) * lh;
+      cloudsEl.style.opacity = ca;
+      cloudsEl.style.transform = `translate3d(0, ${cy}px, 0)`;
+    }
+
+    // 2. Planet limb: pure GPU translate3d + vertical scale (flatter curve at handoff -> full sphere arc in orbit)
+    if (s.limbAlpha <= 0.004) {
+      if (limbOn) { limb.style.opacity = '0'; limbOn = false; }
+    } else {
+      limbOn = true;
+      // Map limbR (12.5 -> 1.16) smoothly into a GPU scaleY (0.42 -> 1.0) & scaleX (1.18 -> 1.0) so the horizon visibly bends with zero canvas redraws!
+      const bend = Math.min(1, Math.max(0, 1.55 / Math.max(1.16, s.limbR)));
+      const sy = 0.42 + 0.58 * bend;
+      const sx = 1.18 - 0.18 * bend;
+      const ty = s.limbY * lh - limbPad * sy;
+      limb.style.opacity = s.limbAlpha;
+      limb.style.transform = `translate3d(0, ${ty}px, 0) scale(${sx}, ${sy})`;
+    }
   }
 
   function render(p) {
@@ -430,7 +437,12 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     if (nextInert !== lastInert) { earth.inert = nextInert; lastInert = nextInert; }
     clearTimeout(hideT);
     if (p >= 1) hideT = setTimeout(() => { earth.hidden = true; sky.hidden = true; }, reduced ? 520 : 0);
-    if (reduced) { if (limbDrawn) { limb.style.opacity = '0'; limbDrawn = false; } } else drawLimb(s);
+    if (reduced) {
+      if (limbOn) { limb.style.opacity = '0'; limbOn = false; }
+      if (cloudsOn) { cloudsEl.style.opacity = '0'; cloudsOn = false; }
+    } else {
+      updateAtmosphere(s);
+    }
     const carsOn = p < 0.4;
     if (carsOn !== lastCars) { cars.setActive(carsOn); lastCars = carsOn; }
     onProgress(s, p, clear);
@@ -475,7 +487,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     }));
   };
   measure();
-  addEventListener('resize', () => { sizeLimb(); measure(); render(asc.p); });
+  addEventListener('resize', () => { bakeAtmosphere(); measure(); render(asc.p); });
   document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
   earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));
