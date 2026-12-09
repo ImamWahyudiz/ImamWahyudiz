@@ -11,7 +11,7 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 ## Upstream contributions
 
 <!-- CONTRIB:START -->
-6 merged and 3 open pull requests across 3 organizations. Counts are refreshed daily from the GitHub API.
+7 merged and 2 open pull requests across 3 organizations. Counts are refreshed daily from the GitHub API.
 
 | Organization | Pull request | Repo | Status |
 | --- | --- | --- | --- |
@@ -20,10 +20,10 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 |  | [feat(cli): group check files deliverables by repository and branch](https://github.com/openSUSE/docbuild/pull/741) | `docbuild#741` | Merged |
 |  | [fix(metadata): re-rank categories in steps of 10](https://github.com/openSUSE/docbuild/pull/739) | `docbuild#739` | Merged |
 |  | [git-obs: Improve manpage and help with examples and workflows](https://github.com/openSUSE/osc/pull/2253) | `osc#2253` | Open |
-| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
-| **OpenTelemetry** | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
+| **OpenTelemetry** | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Merged |
+|  | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
 |  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Open |
-|  | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Open |
+| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
 
 <sub>Collaborations (contributions to a peer's project, not counted above)</sub>
 
