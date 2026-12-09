@@ -60,7 +60,7 @@
    All sizes are in cqw of the rig so the whole sign scales as one object. */
 .board { bottom: calc(var(--road) - 10px); }
 .board__rig { --bw: min(46vw, 640px, 74vh); position: relative; width: var(--bw); margin-left: clamp(24px, 9vw, 180px);
-  container-type: inline-size; isolation: isolate; }
+  container-type: inline-size; isolation: isolate; will-change: transform; contain: layout style paint; }
 
 .board__face { position: relative; overflow: hidden; pointer-events: auto; display: grid; grid-template-columns: 39% 1fr;
   grid-template-areas: '. copy' 'plate plate'; color: #e8f1ff;
@@ -159,7 +159,7 @@
   background: repeating-linear-gradient(180deg, transparent 0 1.6cqw, #1e2645 1.6cqw calc(1.6cqw + max(1.5px, .28cqw))); }
 
 /* Planet limb (seen from orbit); drawn on canvas by scene.js */
-.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: opacity; }
+.e-limb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: opacity; transform: translateZ(0); contain: strict; }
 
 @media (max-width: 900px) and (min-aspect-ratio: 9/10) {
   .board__rig { --bw: min(60vw, 560px, 74vh); margin-left: 5vw; }

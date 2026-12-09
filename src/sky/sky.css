@@ -20,11 +20,11 @@ body {
 .sky { position: fixed; inset: 0; overflow: hidden; }
 .sky.instant *, .sky.instant *::before { transition: none !important; }
 
-.stars { position: fixed; inset: 0; width: 100%; height: 100%; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
+.stars { position: fixed; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; contain: strict; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
 .sky.in .stars { transform: scale(1.12); opacity: .55; }
 
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 50% 0; }
-#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; opacity: var(--cst-a, 1); }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 50% 0; will-change: transform; contain: layout style; }
+#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; opacity: var(--cst-a, 1); will-change: transform, opacity; }
 .grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
 
 /* Constellations */
@@ -106,8 +106,8 @@ body {
 .sky.in.collapsed .stage-nav { right: 0; }
 .stage-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px;
   display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
-  background: rgba(4, 6, 13, .72); color: var(--ink); border: 1px solid var(--line-strong);
-  backdrop-filter: blur(6px); pointer-events: none;
+  background: rgba(4, 6, 13, .88); color: var(--ink); border: 1px solid var(--line-strong);
+  pointer-events: none;
   transition: border-color 200ms, color 200ms, background-color 200ms, transform 200ms; }
 .sky.in .stage-btn { pointer-events: auto; }
 .stage-btn--prev { left: 20px; }
@@ -117,7 +117,7 @@ body {
 
 /* Panel: a fixed bar with the hide button above a scrolling body (8px rhythm) */
 .panel { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(560px, 46vw);
-  display: flex; flex-direction: column; overflow: clip;
+  display: flex; flex-direction: column; overflow: clip; will-change: transform, opacity; contain: layout style paint;
   background: linear-gradient(90deg, rgba(4, 6, 13, 0), rgba(4, 6, 13, .88) 18%);
   transform: translateX(40px); opacity: 0; pointer-events: none;
   transition: transform var(--dur) var(--sky-ease), opacity 500ms; }
@@ -215,7 +215,7 @@ body {
   .sky-foot { left: 16px; bottom: 16px; gap: 10px; }
   .earth-btn { min-height: 40px; padding: 0 14px; }
   .sky.in .id { opacity: 0; }
-  .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 300ms, bottom var(--dur) var(--sky-ease); }
+  .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 300ms; }
   .sky.in.collapsed .stage-nav { bottom: 48px; }
   .stage-btn { width: 44px; height: 44px; }
   .stage-btn--prev { left: 12px; }

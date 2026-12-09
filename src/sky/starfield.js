@@ -1,24 +1,28 @@
 // Canvas starfield: seeded stars with slow twinkle and subtle mouse parallax. Static when `still`.
-export function createStarfield(canvas, { still }) {
+export function createStarfield(canvas, { still, coarse = false }) {
   const ctx = canvas.getContext('2d');
-  let white = [], blue = [], w = 0, h = 0, mx = 0, my = 0, raf = 0, bright = 1, sharp = 1;
+  let white = [], blue = [], w = 0, h = 0, mx = 0, my = 0, raf = 0, bright = 1, sharp = 1, paused = false, lastDraw = 0;
   const t0 = performance.now();
+  // Slow sine twinkle does not need 60fps full-screen canvas uploads; throttle harder on mobile GPUs.
+  const minInterval = coarse ? 50 : 33;
 
   function resize() {
     w = innerWidth; h = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, coarse ? 1 : 1.5);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let s = 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     white = []; blue = [];
-    const n = Math.round((w * h) / 2600);
+    const density = coarse ? 3400 : 2600;
+    const n = Math.round((w * h) / density);
     for (let i = 0; i < n; i++) {
       const st = { x: rnd() * w, y: rnd() * h, r: rnd() ** 3 * 1.3 + 0.25, a: rnd() * 0.6 + 0.2, d: rnd() * 0.8 + 0.2, p: rnd() * 6.28 };
       (st.d > 0.85 ? blue : white).push(st);
     }
-    draw(performance.now());
+    paint(performance.now());
+    schedule();
   }
 
   function drawGroup(list, color, t, spread) {
@@ -37,18 +41,28 @@ export function createStarfield(canvas, { still }) {
     }
   }
 
-  function draw(now) {
-    cancelAnimationFrame(raf);
+  function paint(now) {
+    lastDraw = now;
     ctx.clearRect(0, 0, w, h);
     const t = (now - t0) / 1000;
     const spread = 1 + (1 - sharp) * 0.9;
     drawGroup(white, '#ffffff', t, spread);
     drawGroup(blue, '#cfe9ff', t, spread);
     ctx.globalAlpha = 1;
-    if (!still) raf = requestAnimationFrame(draw);
   }
 
-  if (!still) {
+  function tick(now) {
+    raf = 0;
+    if (still || paused) return;
+    if (now - lastDraw >= minInterval) paint(now);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function schedule() {
+    if (!still && !paused && !raf) raf = requestAnimationFrame(tick);
+  }
+
+  if (!still && !coarse) {
     addEventListener('pointermove', (e) => {
       if (!w || !h) return;
       mx = e.clientX / w - 0.5;
@@ -57,8 +71,16 @@ export function createStarfield(canvas, { still }) {
   }
   // Atmosphere: dim, soft stars near the ground; bright, crisp stars in space (both 0..1).
   function look(b, sh) {
+    const changed = Math.abs(b - bright) > 0.008 || Math.abs(sh - sharp) > 0.008;
     bright = b; sharp = sh;
-    if (still) draw(performance.now());
+    if (still || (paused && changed)) paint(performance.now());
   }
-  return { resize, look };
+  // Pause continuous canvas uploads during heavy CSS transforms (e.g., constellation zoom on mobile).
+  function setPaused(on) {
+    if (on === paused) return;
+    paused = on;
+    if (paused) { cancelAnimationFrame(raf); raf = 0; }
+    else schedule();
+  }
+  return { resize, look, setPaused };
 }

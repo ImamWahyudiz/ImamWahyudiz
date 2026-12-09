@@ -75,7 +75,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   const svg = $('#sky'), world = $('#world'), panel = $('#panel'), body = $('#panel-body');
   const crumb = $('.crumb'), stageNav = $('.stage-nav'), prevBtn = $('#prev-cst'), nextBtn = $('#next-cst');
   const foot = $('.sky-foot'), earthBtn = $('#to-earth'), closeBtn = $('.panel-close'), reopen = $('.reopen'), tip = $('#tip');
-  const field = createStarfield($('.stars'), { still: reduced });
+  const field = createStarfield($('.stars'), { still: reduced, coarse });
 
   let interactive = true, queued = null, W, H, L, starY0 = 0, starY1 = 1, current = null, selected = null, collapsed = false, settled = true, pinned = false, lastPointer = 'mouse', settleT = 0;
   const items = {}; // id -> [{title, meta, hint, label}]
@@ -156,11 +156,20 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   }
 
   /* ---------- Zoom ---------- */
+  let zoomPauseT = 0;
+  function pauseStarsBriefly(ms = 950) {
+    field.setPaused(true);
+    clearTimeout(zoomPauseT);
+    zoomPauseT = setTimeout(() => { if (settled) field.setPaused(false); }, ms);
+  }
+
   function settle() {
     clearTimeout(settleT);
+    clearTimeout(zoomPauseT);
     if (settled) return;
     settled = true;
     root.classList.add('settled');
+    field.setPaused(false);
     if (queued) { // Enter/Space on a star during the zoom: run it now
       const q = queued;
       queued = null;
@@ -176,8 +185,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (!c) return;
     const { tx, ty, s } = zoomTransform(c.box, W, H, { portrait: L.portrait, panelOpen: !collapsed });
     if (instant) world.style.transition = 'none';
-    else { settled = false; root.classList.remove('settled'); clearTimeout(settleT); settleT = setTimeout(settle, 1100); }
-    world.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    else { settled = false; root.classList.remove('settled'); field.setPaused(true); clearTimeout(settleT); settleT = setTimeout(settle, 1100); }
+    world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
     if (instant) { settled = false; settle(); }
     layoutItemLabels(c, tx, ty, s);
     if (instant) { world.getBoundingClientRect(); world.style.transition = ''; }
@@ -399,7 +408,6 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     hover(null, null, false);
     root.classList.add('in');
     syncActive();
-    zoomTo(first);
     if (switching || first) {
       body.innerHTML = renderSection(id);
       body.scrollTop = 0;
@@ -413,6 +421,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
         el.addEventListener('focusout', () => hover(null, null, false));
       });
     }
+    zoomTo(first);
     $('#crumb-name').textContent = c.name;
     if (!collapsed) {
       setTimeout(() => {
@@ -434,6 +443,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     hover(null, null, false);
     syncActive();
     world.style.transform = '';
+    if (!first && !reduced) pauseStarsBriefly();
     if (prev && !first) world.querySelector(`.cst[data-id="${prev}"] .cst-link`)?.focus({ preventScroll: true });
   }
 
@@ -568,6 +578,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       root.style.setProperty('--sk', sk);
       lastSk = sk;
     }
+    const climbing = p > 0 && p < 1;
+    field.setPaused(climbing || !settled);
     field.look(st.starAlpha, st.starAlpha);
     svg.style.transform = asc ? `translate3d(0, ${(1 - e) * ty0}px, 0) scale(${k})` : '';
   }

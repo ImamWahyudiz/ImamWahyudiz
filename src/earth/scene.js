@@ -6,6 +6,18 @@ import { mountCars } from './cars.js';
 import { sectionIdFromHash } from '../sky/route.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+function makeSprite(size, stops) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d'), r = size / 2;
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  for (const [o, col] of stops) g.addColorStop(o, col);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  return c;
+}
 
 // Seeded so the skyline is the same on every visit.
 const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -148,12 +160,22 @@ function trees() {
 // whose stops are recomputed each frame (a blur filter is far too costly on a circle this large).
 const ATM = 210; // px of atmosphere above the limb
 const GLOW = [[0, '#a8dcff', 1], [5, '#62afff', 0.85], [22, '#3a86ff', 0.55], [60, '#2b6cff', 0.26], [125, '#2b5cff', 0.08], [ATM, '#2b5cff', 0]]; // px, colour, opacity
-const LAND = [[-0.36, 46, 0.24, 34], [-0.02, 70, 0.3, 52], [0.31, 34, 0.16, 26], [0.5, 80, 0.2, 40]]; // s, d, rx (vw), ry
-const CITIES = (() => {
-  const r = rng(5);
-  return [[-0.41, 30, 5], [-0.3, 55, 7], [-0.07, 40, 6], [0.06, 82, 8], [0.27, 26, 6], [0.36, 50, 4], [0.52, 64, 5]]
-    .map(([s, d, n]) => ({ s, d, halo: 6 + n * 2.2, dots: Array.from({ length: n * 2 }, () => ({ s: s + (r() - 0.5) * 0.04, d: d + (r() - 0.5) * 20, r: 0.5 + r() * 0.8 })) }));
-})();
+// Organic winding coastlines along the limb in (s, d) coordinates: s = offset in vw, d = depth below limb in px.
+const LANDMASSES = [
+  // Western diagonal ridge with bays & headland
+  [[-0.62, 22], [-0.53, 18], [-0.46, 30], [-0.38, 36], [-0.31, 52], [-0.24, 70], [-0.29, 88], [-0.39, 96], [-0.44, 78], [-0.52, 84], [-0.59, 62], [-0.56, 40]],
+  // Central-north continental landmass with deep coastal bays
+  [[-0.18, 22], [-0.09, 14], [0.01, 20], [0.09, 16], [0.15, 30], [0.11, 46], [0.16, 60], [0.08, 76], [-0.01, 68], [-0.08, 82], [-0.16, 70], [-0.12, 48], [-0.20, 38]],
+  // Southern curving island chain separated by a dark ocean strait
+  [[-0.22, 102], [-0.12, 96], [-0.01, 104], [0.09, 102], [0.18, 114], [0.14, 128], [0.04, 122], [-0.06, 130], [-0.17, 122], [-0.25, 114]],
+  // Eastern multi-armed archipelago island
+  [[0.22, 34], [0.30, 24], [0.37, 32], [0.32, 46], [0.40, 56], [0.36, 74], [0.28, 66], [0.27, 86], [0.20, 78], [0.23, 56], [0.18, 46]],
+  // Far-east coastal landmass tapering toward the sunrise limb
+  [[0.45, 42], [0.54, 34], [0.64, 44], [0.68, 70], [0.60, 96], [0.50, 90], [0.44, 72], [0.49, 58]],
+  // Small sea islets
+  [[-0.29, 44], [-0.25, 40], [-0.23, 48], [-0.27, 52]],
+  [[0.22, 108], [0.27, 104], [0.31, 112], [0.26, 118]],
+];
 const SUN = 0.42; // the sunrise sits on the limb right of centre
 // Seeded high-altitude cloud/mist wisps: lower dusk-violet deck (layer 0) and upper stratospheric cirrus (layer 1).
 const CLOUDS = (() => {
@@ -236,15 +258,19 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   if (photoEl.decode) photoEl.decode().then(lit, onLoad); else onLoad();
   const limb = earth.querySelector('.e-limb');
   const lctx = limb.getContext('2d');
-  const dotData = CITIES.flatMap((c) => c.dots);
+  // Pre-rendered radial sprites avoid allocating CanvasGradients every frame during ascent.
+  const cloudLowerSprite = makeSprite(128, [[0, 'rgba(132, 86, 152, 1)'], [0.55, 'rgba(68, 48, 118, 0.5)'], [1, 'rgba(36, 26, 78, 0)']]);
+  const cloudUpperSprite = makeSprite(128, [[0, 'rgba(116, 168, 240, 1)'], [0.5, 'rgba(62, 98, 176, 0.45)'], [1, 'rgba(42, 64, 130, 0)']]);
   let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null;
   let hideT = 0;
 
   function sizeLimb() {
-    lw = innerWidth; lh = innerHeight; ldpr = Math.min(devicePixelRatio || 1, 1.5);
+    lw = innerWidth; lh = innerHeight; ldpr = coarse ? 1 : Math.min(devicePixelRatio || 1, 1.25);
     limb.width = Math.round(lw * ldpr);
     limb.height = Math.round(lh * ldpr);
     lctx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
+    // Touch the backing store once on mount so the GPU canvas texture is warm before the first ascent.
+    lctx.clearRect(0, 0, lw, lh);
   }
   sizeLimb();
 
@@ -284,25 +310,10 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
         const edge = Math.min(1, Math.max(0, Math.min((py + ry) / (0.22 * H), (H + ry - py) / (0.28 * H))));
         const alpha = c.a * s.cloudAlpha * edge;
         if (alpha < 0.004) continue;
-        lctx.save();
-        lctx.translate(c.x * W, py);
-        lctx.scale(1, ry / rx);
-        const cg = lctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-        if (c.upper) {
-          cg.addColorStop(0, `rgba(116, 168, 240, ${alpha.toFixed(3)})`);
-          cg.addColorStop(0.5, `rgba(62, 98, 176, ${(alpha * 0.45).toFixed(3)})`);
-          cg.addColorStop(1, 'rgba(42, 64, 130, 0)');
-        } else {
-          cg.addColorStop(0, `rgba(132, 86, 152, ${alpha.toFixed(3)})`);
-          cg.addColorStop(0.55, `rgba(68, 48, 118, ${(alpha * 0.5).toFixed(3)})`);
-          cg.addColorStop(1, 'rgba(36, 26, 78, 0)');
-        }
-        lctx.fillStyle = cg;
-        lctx.beginPath();
-        lctx.arc(0, 0, rx, 0, Math.PI * 2);
-        lctx.fill();
-        lctx.restore();
+        lctx.globalAlpha = alpha;
+        lctx.drawImage(c.upper ? cloudUpperSprite : cloudLowerSprite, c.x * W - rx, py - ry, rx * 2, ry * 2);
       }
+      lctx.globalAlpha = 1;
     }
 
     if (s.limbAlpha <= 0) return;
@@ -320,58 +331,35 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.arc(cx, cy, Ro, 0, Math.PI * 2);
     lctx.fill();
 
-    // Planet night-side disc + clipped continents, city lights & inner air rim
+    // Planet night-side ocean disc + clipped winding coastlines & inner air rim
     lctx.save();
     lctx.beginPath();
     lctx.arc(cx, cy, R, 0, Math.PI * 2);
-    const discG = lctx.createLinearGradient(0, top, 0, top + 0.3 * H);
-    discG.addColorStop(0, '#0d2453');
-    discG.addColorStop(0.35, '#081838');
-    discG.addColorStop(1, '#030816');
+    const discG = lctx.createLinearGradient(0, top, 0, top + 0.34 * H);
+    discG.addColorStop(0, '#0b214d');
+    discG.addColorStop(0.38, '#061430');
+    discG.addColorStop(1, '#020612');
     lctx.fillStyle = discG;
     lctx.fill();
     lctx.clip();
 
-    // Faint landmasses
-    lctx.fillStyle = 'rgba(24, 52, 78, 0.55)';
-    for (const [sw, d, rx, ry] of LAND) {
-      const p = at(sw, d);
-      lctx.save();
-      lctx.translate(p.x, p.y);
-      lctx.rotate(p.rad);
+    // Organic winding landmasses & archipelagos shaded into the planet's night-side gradient
+    const landG = lctx.createLinearGradient(0, top, 0, top + 0.34 * H);
+    landG.addColorStop(0, 'rgba(34, 62, 108, 0.52)');
+    landG.addColorStop(0.45, 'rgba(18, 36, 70, 0.38)');
+    landG.addColorStop(1, 'rgba(6, 14, 34, 0.12)');
+    lctx.fillStyle = landG;
+    for (const poly of LANDMASSES) {
+      const pts = poly.map(([sw, d]) => at(sw, d));
+      const n = pts.length, last = pts[n - 1], first = pts[0];
       lctx.beginPath();
-      lctx.ellipse(0, 0, rx * W, ry, 0, 0, Math.PI * 2);
-      lctx.fill();
-      lctx.restore();
-    }
-
-    // City lights emerge gently as the upper mist clears
-    const cityA = Math.min(1, Math.max(0, (s.limbAlpha - 0.12) / 0.88));
-    if (cityA > 0.01) {
-      lctx.save();
-      lctx.globalAlpha = s.limbAlpha * cityA;
-      const hk = Math.min(1, Math.max(0.6, W / 1200));
-      for (const k of CITIES) {
-        const p = at(k.s, k.d), hr = k.halo * hk;
-        const cg = lctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, hr);
-        cg.addColorStop(0, 'rgba(255, 198, 119, 0.4)');
-        cg.addColorStop(1, 'rgba(255, 154, 74, 0)');
-        lctx.fillStyle = cg;
-        lctx.beginPath();
-        lctx.arc(p.x, p.y, hr, 0, Math.PI * 2);
-        lctx.fill();
+      lctx.moveTo((last.x + first.x) / 2, (last.y + first.y) / 2);
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], q = pts[(i + 1) % n];
+        lctx.quadraticCurveTo(p.x, p.y, (p.x + q.x) / 2, (p.y + q.y) / 2);
       }
-
-      // Batched city light dots
-      lctx.fillStyle = '#ffe2a8';
-      lctx.beginPath();
-      for (const k of dotData) {
-        const p = at(k.s, k.d);
-        lctx.moveTo(p.x + k.r, p.y);
-        lctx.arc(p.x, p.y, k.r, 0, Math.PI * 2);
-      }
+      lctx.closePath();
       lctx.fill();
-      lctx.restore();
     }
 
     // Thin inner atmospheric rim
@@ -434,7 +422,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     clearTimeout(hideT);
     if (p >= 1) hideT = setTimeout(() => { earth.hidden = true; sky.hidden = true; }, reduced ? 520 : 0);
     if (reduced) { if (limbDrawn) { limb.style.opacity = '0'; limbDrawn = false; } } else drawLimb(s);
-    const carsOn = p < 1;
+    const carsOn = p < 0.4;
     if (carsOn !== lastCars) { cars.setActive(carsOn); lastCars = carsOn; }
     onProgress(s, p, clear);
     // Back on the ground: the sky went inert and took focus with it, so hand it to the cue.
