@@ -261,11 +261,12 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   // Pre-rendered radial sprites avoid allocating CanvasGradients every frame during ascent.
   const cloudLowerSprite = makeSprite(128, [[0, 'rgba(132, 86, 152, 1)'], [0.55, 'rgba(68, 48, 118, 0.5)'], [1, 'rgba(36, 26, 78, 0)']]);
   const cloudUpperSprite = makeSprite(128, [[0, 'rgba(116, 168, 240, 1)'], [0.5, 'rgba(62, 98, 176, 0.45)'], [1, 'rgba(42, 64, 130, 0)']]);
-  let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null;
+  let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null, lastGone = null;
+  let lastG = -1, lastGlow = -1, lastFar = -1, lastGa = -1;
   let hideT = 0;
 
   function sizeLimb() {
-    lw = innerWidth; lh = innerHeight; ldpr = coarse ? 1 : Math.min(devicePixelRatio || 1, 1.25);
+    lw = innerWidth; lh = innerHeight; ldpr = coarse ? 0.75 : Math.min(devicePixelRatio || 1, 1.25);
     limb.width = Math.round(lw * ldpr);
     limb.height = Math.round(lh * ldpr);
     lctx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
@@ -282,8 +283,11 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     }
     limbDrawn = true;
     limb.style.opacity = '1';
-    const W = lw, H = lh, R = s.limbR * W, cx = W / 2, top = s.limbY * H, cy = top + R;
+    const W = lw, H = lh, R = Math.min(s.limbR * W, 5500), cx = W / 2, top = s.limbY * H, cy = top + R;
     const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), rad: a }; };
+    // Only tessellate the visible top chord of the planet instead of a full 360° circle (avoids Skia large-arc CPU fallback).
+    const span = Math.min(Math.PI, Math.asin(Math.min(1, (W * 0.72) / R)) + 0.12);
+    const a0 = -Math.PI / 2 - span, a1 = -Math.PI / 2 + span;
     lctx.clearRect(0, 0, W, H);
 
     // 1. Stratospheric horizon veil: bridges the vanished ground horizon into the orbital blue atmosphere.
@@ -322,19 +326,24 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.save();
     lctx.globalAlpha = s.limbAlpha;
 
-    // Atmosphere halo
+    // Atmosphere halo (visible upper arc wedge only)
     const g = Math.min(1, s.limbGlow * (1 + 0.5 * s.haze)), Ro = R + ATM;
     const atm = lctx.createRadialGradient(cx, cy, R, cx, cy, Ro);
     for (const [d, col, o] of GLOW) atm.addColorStop(d / ATM, col + Math.round(o * g * 255).toString(16).padStart(2, '0'));
     lctx.fillStyle = atm;
     lctx.beginPath();
-    lctx.arc(cx, cy, Ro, 0, Math.PI * 2);
+    lctx.arc(cx, cy, Ro, a0, a1);
+    lctx.arc(cx, cy, Math.max(1, R - 2), a1, a0, true);
+    lctx.closePath();
     lctx.fill();
 
     // Planet night-side ocean disc + clipped winding coastlines & inner air rim
     lctx.save();
     lctx.beginPath();
-    lctx.arc(cx, cy, R, 0, Math.PI * 2);
+    lctx.arc(cx, cy, R, a0, a1);
+    lctx.lineTo(W + 40, H + 40);
+    lctx.lineTo(-40, H + 40);
+    lctx.closePath();
     const discG = lctx.createLinearGradient(0, top, 0, top + 0.34 * H);
     discG.addColorStop(0, '#0b214d');
     discG.addColorStop(0.38, '#061430');
@@ -362,11 +371,11 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
       lctx.fill();
     }
 
-    // Thin inner atmospheric rim
+    // Thin inner atmospheric rim (visible upper arc only)
     lctx.strokeStyle = 'rgba(90, 168, 255, 0.35)';
     lctx.lineWidth = 10;
     lctx.beginPath();
-    lctx.arc(cx, cy, R - 5, 0, Math.PI * 2);
+    lctx.arc(cx, cy, R - 5, a0, a1);
     lctx.stroke();
     lctx.restore();
 
@@ -398,7 +407,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     // `.out` below really runs the crossfade.
     if (p < 1 && earth.hidden) {
       earth.hidden = false; sky.hidden = false;
-      measure();
+      if (reduced || clear === innerHeight) measure();
     }
     // Crossfade static pre-composited sky layers using opacity only (no full-screen gradient repaint per frame).
     if (reduced) {
@@ -412,10 +421,14 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
       skyDusk.style.opacity = duskA;
       skyNight.style.opacity = nightA;
     }
-    earth.style.setProperty('--g', reduced ? 0 : s.groundY);
-    earth.style.setProperty('--glow', s.glow);
-    earth.style.setProperty('--far', s.farAlpha);
-    earth.style.setProperty('--ga', reduced ? 1 : s.groundAlpha);
+    const gVal = reduced ? 0 : s.groundY;
+    const gaVal = reduced ? 1 : s.groundAlpha;
+    if (gVal !== lastG) { earth.style.setProperty('--g', reduced ? 0 : s.groundY); lastG = gVal; }
+    if (s.glow !== lastGlow) { earth.style.setProperty('--glow', s.glow); lastGlow = s.glow; }
+    if (s.farAlpha !== lastFar) { earth.style.setProperty('--far', s.farAlpha); lastFar = s.farAlpha; }
+    if (gaVal !== lastGa) { earth.style.setProperty('--ga', reduced ? 1 : s.groundAlpha); lastGa = gaVal; }
+    const gone = !reduced && p >= 0.42;
+    if (gone !== lastGone) { earth.classList.toggle('ground-gone', gone); lastGone = gone; }
     earth.classList.toggle('out', reduced && p >= 1);
     const nextInert = p > 0.15;
     if (nextInert !== lastInert) { earth.inert = nextInert; lastInert = nextInert; }

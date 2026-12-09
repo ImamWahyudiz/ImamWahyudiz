@@ -29,7 +29,7 @@ export function createStarfield(canvas, { still, coarse = false }) {
     ctx.fillStyle = color;
     for (let i = 0; i < list.length; i++) {
       const st = list[i];
-      ctx.globalAlpha = st.a * bright * (still ? 1 : 0.75 + 0.25 * Math.sin(t * st.d * 1.6 + st.p));
+      ctx.globalAlpha = st.a * (still ? 1 : 0.75 + 0.25 * Math.sin(t * st.d * 1.6 + st.p));
       const x = st.x + mx * st.d * 10, y = st.y + my * st.d * 10, r = st.r * spread;
       if (r < 0.9) {
         ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -69,18 +69,19 @@ export function createStarfield(canvas, { still, coarse = false }) {
       my = e.clientY / h - 0.5;
     }, { passive: true });
   }
-  // Atmosphere: dim, soft stars near the ground; bright, crisp stars in space (both 0..1).
+  // Atmosphere: dim stars near the ground; bright, crisp stars in space (both 0..1).
+  // Drive brightness via compositor opacity during paused transitions (zero canvas redraws mid-ascent).
   function look(b, sh) {
-    const changed = Math.abs(b - bright) > 0.008 || Math.abs(sh - sharp) > 0.008;
     bright = b; sharp = sh;
-    if (still || (paused && changed)) paint(performance.now());
+    canvas.style.opacity = b;
+    if (still) paint(performance.now());
   }
-  // Pause continuous canvas uploads during heavy CSS transforms (e.g., constellation zoom on mobile).
+  // Pause continuous canvas uploads during heavy CSS transforms (e.g., ascent or constellation zoom).
   function setPaused(on) {
     if (on === paused) return;
     paused = on;
     if (paused) { cancelAnimationFrame(raf); raf = 0; }
-    else schedule();
+    else { paint(performance.now()); schedule(); }
   }
   return { resize, look, setPaused };
 }

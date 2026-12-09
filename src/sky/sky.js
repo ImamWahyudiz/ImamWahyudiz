@@ -290,7 +290,19 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       it.querySelector('.item-hit').setAttribute('r', hit);
     });
   }
-  world.addEventListener('transitionend', (e) => { if (e.target === world && e.propertyName === 'transform') settle(); });
+  let closeT = 0;
+  function finishClose() {
+    clearTimeout(closeT);
+    closeT = 0;
+    if (!root.classList.contains('closing')) return;
+    root.classList.remove('closing');
+    field.setPaused(false);
+  }
+  world.addEventListener('transitionend', (e) => {
+    if (e.target !== world || e.propertyName !== 'transform') return;
+    if (current) settle();
+    else finishClose();
+  });
 
   /* ---------- Hover window ---------- */
   // Panel rows that correspond to stars, ordered by their data-item index (same order as itemsFor).
@@ -400,6 +412,9 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     }
     const fromRoot = !current;
     const switching = current !== id;
+    clearTimeout(closeT);
+    closeT = 0;
+    root.classList.remove('closing');
     queued = null;
     activeItem = null;
     selected = null;
@@ -413,12 +428,13 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       body.scrollTop = 0;
       panelItems().forEach((el) => {
         const n = Number(el.dataset.item);
-        // Hovering a panel item lights its star; the window is only for the star itself.
+        // Hovering (mouse), focusing, or tapping a panel item lights its star; the tooltip window is only for the star itself.
         const light = () => { activeItem = n; hover(id, n, true); tip.classList.remove('show'); };
-        el.addEventListener('pointerenter', light);
+        el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') light(); });
+        el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hover(null, null, false); });
         el.addEventListener('focusin', light);
-        el.addEventListener('pointerleave', () => hover(null, null, false));
         el.addEventListener('focusout', () => hover(null, null, false));
+        el.addEventListener('click', light);
       });
     }
     zoomTo(first);
@@ -435,16 +451,25 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     const prev = current;
     queued = null;
     activeItem = null;
-    selected = prev && !first ? prev : null;
+    selected = prev && !first && !coarse ? prev : null;
     current = null;
     collapsed = false;
     root.classList.remove('in', 'collapsed', 'settled');
     settled = true;
     hover(null, null, false);
     syncActive();
-    world.style.transform = '';
-    if (!first && !reduced) pauseStarsBriefly();
-    if (prev && !first) world.querySelector(`.cst[data-id="${prev}"] .cst-link`)?.focus({ preventScroll: true });
+    if (!first && !reduced) {
+      // Keep SVG child labels hidden while #world zooms out so the GPU scales one static layer instead of re-rasterizing text.
+      root.classList.add('closing');
+      world.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      pauseStarsBriefly(coarse ? 650 : 950);
+      clearTimeout(closeT);
+      closeT = setTimeout(finishClose, coarse ? 650 : 950);
+    } else {
+      root.classList.remove('closing');
+      world.style.transform = '';
+    }
+    if (prev && !first && !coarse) world.querySelector(`.cst[data-id="${prev}"] .cst-link`)?.focus({ preventScroll: true });
   }
 
   function route(first) {
@@ -572,8 +597,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (st.labelsOn !== lastLabels) { root.classList.toggle('labels-on', st.labelsOn); lastLabels = st.labelsOn; }
     root.style.setProperty('--cst-a', st.constellationAlpha);
     root.style.setProperty('--cst-line', st.lineAlpha);
-    // Stars and lines keep the on-screen size they would have at the plain kMax shrink; update only when meaningful to avoid SVG style thrashing.
-    const sk = asc ? Math.min(2.2, Math.max(1, kMax / k)) : 1;
+    // Stars and lines keep the on-screen size they would have at the plain kMax shrink; on mobile keep --sk fixed during climb to avoid per-frame SVG style/raster churn.
+    const sk = asc ? (coarse ? 1.25 : Math.min(2.2, Math.max(1, kMax / k))) : 1;
     if (Math.abs(sk - lastSk) > 0.04 || (sk === 1 && lastSk !== 1)) {
       root.style.setProperty('--sk', sk);
       lastSk = sk;
@@ -589,6 +614,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   const setInteractive = (on) => {
     interactive = on;
     root.inert = !on;
+    if (!on) selectRoot(null, { focus: false });
     if (on) root.removeAttribute('aria-hidden'); else root.setAttribute('aria-hidden', 'true');
     if (on) { nameEl.setAttribute('role', 'heading'); nameEl.setAttribute('aria-level', '1'); }
     else { nameEl.removeAttribute('role'); nameEl.removeAttribute('aria-level'); }

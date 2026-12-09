@@ -21,10 +21,11 @@ body {
 .sky.instant *, .sky.instant *::before { transition: none !important; }
 
 .stars { position: fixed; inset: 0; width: 100%; height: 100%; will-change: transform, opacity; contain: strict; transition: transform var(--dur) var(--sky-ease), opacity var(--dur); }
-.sky.in .stars { transform: scale(1.12); opacity: .55; }
+.sky.in .stars { transform: scale(1.12); opacity: .55 !important; }
 
-#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 50% 0; will-change: transform; contain: layout style; }
-#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; opacity: var(--cst-a, 1); will-change: transform, opacity; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 50% 0; contain: layout style; }
+#world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; opacity: var(--cst-a, 1); }
+.sky.in #world, .sky.closing #world { will-change: transform; }
 .grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
 
 /* Constellations */
@@ -45,7 +46,9 @@ body {
 .cst-link:hover .label, .cst-link:focus-visible .label, .cst.selected .label { fill: var(--cyan); }
 .cst-link:focus-visible .ring, .cst.selected .ring { opacity: .6; }
 .sky.in .cst:not(.active) { opacity: .08; pointer-events: none; }
-.sky.in .cst .label, .sky.in .cst .sub, .sky.in .cst .label-pill { opacity: 0; transition: opacity 300ms; }
+.sky.in .cst .label, .sky.in .cst .sub, .sky.in .cst .label-pill { opacity: 0; transition: opacity 240ms; }
+.sky.closing .cst .label, .sky.closing .cst .sub, .sky.closing .cst .label-pill { opacity: 0; transition: none; }
+.sky.closing .item .item-label { opacity: 0; transition: none; }
 .sky.in .cst.active .cst-link { pointer-events: none; }
 
 /* Item stars (level 2) */
@@ -63,6 +66,7 @@ body {
 .sky .label, .sky .sub, .sky .label-pill { transition: opacity 500ms; }
 .sky.ascending #sky { will-change: transform; }
 .sky.ascending .grid { opacity: 0; }
+.sky.ascending .cst .ring { opacity: 0; }
 .grid { transition: opacity 500ms; }
 .sky.ascending:not(.labels-on) :is(.label, .sub, .label-pill) { opacity: 0; }
 .sky.ascending:not(.labels-on) :is(.top, .sky-foot) { opacity: 0; pointer-events: none; }
@@ -208,6 +212,7 @@ body {
 .tip i { display: block; margin-top: 6px; color: var(--muted); font: normal 400 12px/1.4 var(--font-body); }
 
 @media (max-width: 719px), (max-aspect-ratio: 9/10) {
+  :root { --dur: 560ms; }
   .top { padding: 16px 16px 0; grid-template-columns: 1fr auto; align-items: center; }
   .links { display: none; }
   .crumb { position: fixed; top: 14px; left: 16px; right: 16px; justify-content: flex-start; }
@@ -215,13 +220,15 @@ body {
   .sky-foot { left: 16px; bottom: 16px; gap: 10px; }
   .earth-btn { min-height: 40px; padding: 0 14px; }
   .sky.in .id { opacity: 0; }
-  .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 300ms; }
+  .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 250ms; }
   .sky.in.collapsed .stage-nav { bottom: 48px; }
   .stage-btn { width: 44px; height: 44px; }
   .stage-btn--prev { left: 12px; }
   .stage-btn--next { right: 12px; }
   .panel { top: 38%; width: 100%; border-top: 1px solid var(--faint); border-radius: 16px 16px 0 0;
-    transform: translateY(40px); background: rgba(4, 6, 13, .94); }
+    transform: translateY(40px); background: rgba(4, 6, 13, .94);
+    transition: transform 280ms ease-out, opacity 220ms ease-out; }
+  .sky.in .panel { transition: transform var(--dur) var(--sky-ease) 120ms, opacity 360ms 120ms; }
   .sky.in.collapsed .panel { transform: translateY(calc(100% - 48px)); opacity: 1; }
   .panel__bar { min-height: 48px; padding: 4px 16px; justify-content: center; align-items: center; }
   .panel__body { padding: 8px 20px 40px; }
