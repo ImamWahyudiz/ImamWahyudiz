@@ -3,10 +3,10 @@ const GH = 'https://github.com/ImamWahyudiz';
 export const profile = {
   name: 'Imam Wahyudi',
   handle: '@ImamWahyudiz',
-  role: 'Informatics student · open source contributor',
+  role: 'Informatics student',
   occupation: 'Informatics student',
   // The billboard's two-part line: the second half is the accent.
-  tagline: ['builds developer tools,', 'fixes them upstream.'],
+  tagline: ['Learning by doing,', 'Perfect through collaboration.'],
   location: 'Yogyakarta, Indonesia',
   photo: './semi-formal.webp',
   socials: {
@@ -26,6 +26,7 @@ export const profile = {
     title: 'AI readiness eval and MCP testbed for docbuild llms.txt',
     url: 'https://hackweek.opensuse.org/26/projects/ai-readiness-eval-and-mcp-testbed-for-docbuild-llms-dot-txt',
     repo: `${GH}/docbuild-llms-eval`,
+    blog: 'https://dev.to/imamwahyudiz/my-ai-agent-scored-100-the-docs-still-got-an-f-28o0',
     summary:
       'Checks whether the Markdown and llms.txt that docbuild generates from SUSE documentation are ready for AI agents, and ships an MCP server to test it. Scoped through discussion with a docbuild maintainer.',
     layers: [
@@ -52,6 +53,20 @@ export const profile = {
       summary: 'Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device.',
       tags: ['OCR', 'Offline-first', 'Vue 3'],
       demo: 'https://imamwahyudiz.github.io/Cherdocky/'
+    },
+    {
+      repo: 'ziswafierlite',
+      title: 'ZISWAFier Lite',
+      summary: 'Client-side ZISWAF bank-statement classifier and reconciliation demo. Runs a 5-layer hybrid classification pipeline in the browser and exports SIAK-ready Excel/CSV journals with zero backend.',
+      tags: ['JavaScript', 'Client-side', 'PWA'],
+      demo: 'https://ziswafierlite.vercel.app'
+    },
+    {
+      repo: 'INFONIC_2026',
+      title: 'INFONIC 2026',
+      summary: 'Orientation web page, learning modules, and hands-on Git & GitHub workflow repository for incoming Informatics freshmen at UIN Sunan Kalijaga, practicing real Fork and Pull Request reviews.',
+      tags: ['Vite', 'Git & GitHub', 'Education'],
+      demo: 'https://imamwahyudiz.github.io/INFONIC_2026/'
     },
     {
       repo: 'modeldrift',

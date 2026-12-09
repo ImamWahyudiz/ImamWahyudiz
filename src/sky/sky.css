@@ -61,6 +61,7 @@ body {
 
 /* Earth hand-off: while the camera rises the constellations are faint, unlabelled shapes and the chrome is hidden */
 .sky .label, .sky .sub, .sky .label-pill { transition: opacity 500ms; }
+.sky.ascending #sky { will-change: transform; }
 .sky.ascending .grid { opacity: 0; }
 .grid { transition: opacity 500ms; }
 .sky.ascending:not(.labels-on) :is(.label, .sub, .label-pill) { opacity: 0; }
@@ -116,7 +117,7 @@ body {
 
 /* Panel: a fixed bar with the hide button above a scrolling body (8px rhythm) */
 .panel { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: min(560px, 46vw);
-  display: flex; flex-direction: column; overflow: hidden;
+  display: flex; flex-direction: column; overflow: clip;
   background: linear-gradient(90deg, rgba(4, 6, 13, 0), rgba(4, 6, 13, .88) 18%);
   transform: translateX(40px); opacity: 0; pointer-events: none;
   transition: transform var(--dur) var(--sky-ease), opacity 500ms; }
@@ -126,12 +127,19 @@ body {
 .sky.collapsed .panel__bar { visibility: hidden; }
 .panel__bar { flex: none; display: flex; justify-content: flex-end; padding: 72px 48px 8px; }
 .panel__body { touch-action: pan-y pinch-zoom; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 48px 48px;
+  scrollbar-width: thin; scrollbar-color: rgba(125, 139, 176, .35) transparent;
   -webkit-mask-image: linear-gradient(transparent 0, #000 16px); mask-image: linear-gradient(transparent 0, #000 16px); }
+.panel__body::-webkit-scrollbar { width: 6px; }
+.panel__body::-webkit-scrollbar-track { background: transparent; }
+.panel__body::-webkit-scrollbar-thumb { background: rgba(125, 139, 176, .35); border-radius: 999px; }
+.panel__body::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, .55); }
 .panel h2:focus { outline: none; box-shadow: none; }
 
 .panel-close, .reopen { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px;
   background: rgba(4, 6, 13, .7); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 999px;
   font: 500 12px/16px var(--font-mono); cursor: pointer; transition: border-color 200ms, color 200ms, opacity 300ms; }
+.panel-close .ico-side, .reopen .ico-side { display: inline-flex; }
+.panel-close .ico-sheet, .reopen .ico-sheet { display: none; }
 .panel-close:hover, .reopen:hover { border-color: var(--cyan); color: var(--cyan); }
 .reopen { position: fixed; z-index: 4; top: 72px; right: 32px; opacity: 0; visibility: hidden; transition: opacity 300ms, visibility 0s 300ms, border-color 200ms, color 200ms; }
 .sky.in.collapsed .reopen { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -208,18 +216,21 @@ body {
   .earth-btn { min-height: 40px; padding: 0 14px; }
   .sky.in .id { opacity: 0; }
   .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 300ms, bottom var(--dur) var(--sky-ease); }
-  .sky.in.collapsed .stage-nav { bottom: 56px; }
+  .sky.in.collapsed .stage-nav { bottom: 48px; }
   .stage-btn { width: 44px; height: 44px; }
   .stage-btn--prev { left: 12px; }
   .stage-btn--next { right: 12px; }
   .panel { top: 38%; width: 100%; border-top: 1px solid var(--faint); border-radius: 16px 16px 0 0;
     transform: translateY(40px); background: rgba(4, 6, 13, .94); }
-  .sky.in.collapsed .panel { transform: translateY(calc(100% - 56px)); opacity: 1; }
-  .panel__bar { min-height: 56px; padding: 8px 16px; align-items: center; }
-  .panel__body { padding: 16px 20px 40px; }
-  .panel-close, .reopen { min-height: 44px; }
-  /* Collapsed sheet: a 56px handle across the bottom */
-  .reopen { top: auto; right: 0; left: 0; bottom: 0; height: 56px; justify-content: center; border: 0;
+  .sky.in.collapsed .panel { transform: translateY(calc(100% - 48px)); opacity: 1; }
+  .panel__bar { min-height: 48px; padding: 4px 16px; justify-content: center; align-items: center; }
+  .panel__body { padding: 8px 20px 40px; }
+  .panel-close, .reopen { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
+  .panel-close .ico-side, .reopen .ico-side, .panel-close .btn-lbl, .reopen .btn-lbl { display: none; }
+  .panel-close .ico-sheet, .reopen .ico-sheet { display: inline-flex; }
+  .panel-close { width: 100%; justify-content: center; }
+  /* Collapsed sheet: a 48px chevron handle across the bottom */
+  .reopen { top: auto; right: 0; left: 0; bottom: 0; height: 48px; justify-content: center;
     border-top: 1px solid var(--faint); border-radius: 16px 16px 0 0; background: rgba(4, 6, 13, .94); }
 }
 

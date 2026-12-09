@@ -10,22 +10,127 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Seeded so the skyline is the same on every visit.
 const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-// A small city on a 600x150 chart: low blocks, two towers with antennas, a few lit windows.
+// Yogyakarta horizon: Mount Merapi in dusk haze behind Tugu Jogja, Joglo pendopos, and Javanese limasan/kampung roofs.
+function joglo(x, w, h) {
+  const b = 220, wallH = h * 0.34, eaveY = b - wallH;
+  const midY = b - h * 0.56, topY = b - h;
+  const cx = x + w / 2, r1 = w * 0.5, r2 = w * 0.28, r3 = w * 0.14, ridge = w * 0.06;
+  const bodyX = x + w * 0.12, bodyW = w * 0.76;
+  const roof = `M ${(cx - r1).toFixed(1)} ${eaveY.toFixed(1)} `
+    + `L ${(cx - r2).toFixed(1)} ${midY.toFixed(1)} `
+    + `L ${(cx - r3).toFixed(1)} ${(topY + h * 0.12).toFixed(1)} `
+    + `L ${(cx - ridge).toFixed(1)} ${topY.toFixed(1)} `
+    + `L ${(cx + ridge).toFixed(1)} ${topY.toFixed(1)} `
+    + `L ${(cx + r3).toFixed(1)} ${(topY + h * 0.12).toFixed(1)} `
+    + `L ${(cx + r2).toFixed(1)} ${midY.toFixed(1)} `
+    + `L ${(cx + r1).toFixed(1)} ${eaveY.toFixed(1)} Z`;
+  const fin = `<rect x="${(cx - ridge * 0.7).toFixed(1)}" y="${(topY - 2.6).toFixed(1)}" width="${(ridge * 1.4).toFixed(1)}" height="2.8"/>`;
+  const wall = `<rect x="${bodyX.toFixed(1)}" y="${eaveY.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${wallH.toFixed(1)}"/>`;
+  const wy = (eaveY + wallH * 0.32).toFixed(1), wh = (wallH * 0.36).toFixed(1);
+  const wins = [0.24, 0.42, 0.58, 0.76].map((f) => `<rect x="${(x + w * f - 2.4).toFixed(1)}" y="${wy}" width="4.8" height="${wh}" rx=".6"/>`).join('');
+  return { shape: `<path d="${roof}"/>${fin}${wall}`, win: wins };
+}
+
+function limasan(x, w, h) {
+  const b = 220, wallH = h * 0.46, eaveY = b - wallH, topY = b - h;
+  const cx = x + w / 2, r1 = w * 0.5, r2 = w * 0.24;
+  const roof = `M ${(cx - r1).toFixed(1)} ${eaveY.toFixed(1)} L ${(cx - r2).toFixed(1)} ${topY.toFixed(1)} L ${(cx + r2).toFixed(1)} ${topY.toFixed(1)} L ${(cx + r1).toFixed(1)} ${eaveY.toFixed(1)} Z`;
+  const wall = `<rect x="${(x + w * 0.08).toFixed(1)}" y="${eaveY.toFixed(1)}" width="${(w * 0.84).toFixed(1)}" height="${wallH.toFixed(1)}"/>`;
+  const wy = (eaveY + wallH * 0.3).toFixed(1), wh = (wallH * 0.34).toFixed(1);
+  const wins = [0.32, 0.68].map((f) => `<rect x="${(x + w * f - 2).toFixed(1)}" y="${wy}" width="4" height="${wh}" rx=".5"/>`).join('');
+  return { shape: `<path d="${roof}"/>${wall}`, win: wins };
+}
+
+function kampung(x, w, h) {
+  const b = 220, wallH = h * 0.52, eaveY = b - wallH, topY = b - h;
+  const cx = x + w / 2;
+  const roof = `M ${x.toFixed(1)} ${eaveY.toFixed(1)} L ${cx.toFixed(1)} ${topY.toFixed(1)} L ${(x + w).toFixed(1)} ${eaveY.toFixed(1)} Z`;
+  const wall = `<rect x="${(x + w * 0.1).toFixed(1)}" y="${eaveY.toFixed(1)}" width="${(w * 0.8).toFixed(1)}" height="${wallH.toFixed(1)}"/>`;
+  const wy = (eaveY + wallH * 0.34).toFixed(1);
+  const win = `<rect x="${(cx - 2).toFixed(1)}" y="${wy}" width="4" height="${(wallH * 0.3).toFixed(1)}" rx=".5"/>`;
+  return { shape: `<path d="${roof}"/>${wall}`, win };
+}
+
+function tuguJogja(cx) {
+  // Tugu Pal Putih matched to real proportions:
+  // 4-step wide base -> molded pedestal with gold plaque -> flared ledge with upturned corner finials ->
+  // tall tapered square obelisk -> flared beveled crown -> slender straight golden spire.
+  const shape = [
+    // 4-tier stepped base
+    `<rect x="${cx - 28}" y="216" width="56" height="4"/>`,
+    `<rect x="${cx - 24}" y="212" width="48" height="4"/>`,
+    `<rect x="${cx - 20}" y="208" width="40" height="4"/>`,
+    `<rect x="${cx - 17}" y="204" width="34" height="4"/>`,
+    // Pedestal base plinth & curved collar into square pedestal body
+    `<path d="M ${cx - 16} 204 L ${cx - 14.5} 197 Q ${cx - 12} 195 ${cx - 11.5} 192 L ${cx + 11.5} 192 Q ${cx + 12} 195 ${cx + 14.5} 197 L ${cx + 16} 204 Z"/>`,
+    `<rect x="${cx - 11.5}" y="172" width="23" height="20"/>`,
+    // Flared cornice with iconic upturned corner ornaments (antefix) at left & right
+    `<rect x="${cx - 14.5}" y="166" width="29" height="6"/>`,
+    `<path d="M ${cx - 16} 166 L ${cx - 15} 159.5 L ${cx - 11.5} 164 L ${cx - 10} 164 L ${cx - 10} 166 Z"/>`,
+    `<path d="M ${cx + 16} 166 L ${cx + 15} 159.5 L ${cx + 11.5} 164 L ${cx + 10} 164 L ${cx + 10} 166 Z"/>`,
+    // Tall tapered square obelisk shaft
+    `<path d="M ${cx - 10.5} 164 L ${cx - 7} 112 L ${cx + 7} 112 L ${cx + 10.5} 164 Z"/>`,
+    // Upper neck & flared beveled crown (mahkota Tugu)
+    `<rect x="${cx - 8}" y="107" width="16" height="5"/>`,
+    `<path d="M ${cx - 11} 107 L ${cx - 11.5} 103 L ${cx - 6.5} 98 L ${cx + 6.5} 98 L ${cx + 11.5} 103 L ${cx + 11} 107 Z"/>`,
+    // Slender straight conical spire (puncak kerucut emas)
+    `<path d="M ${cx - 2.6} 98 L ${cx} 68 L ${cx + 2.6} 98 Z"/>`,
+  ].join('');
+  // Warm golden accents: slender spire, crown trim, shaft emblem, cornice band, and pedestal plaque frame.
+  const win = [
+    `<path d="M ${cx - 2.2} 97.5 L ${cx} 69 L ${cx + 2.2} 97.5 Z" opacity=".9"/>`,
+    `<rect x="${cx - 7.5}" y="108.5" width="15" height="2.2" rx=".4" opacity=".8"/>`,
+    `<circle cx="${cx}" cy="138" r="1.6" opacity=".8"/>`,
+    `<rect x="${cx - 12.5}" y="167.8" width="25" height="2" rx=".4" opacity=".8"/>`,
+    `<rect x="${cx - 6}" y="177" width="12" height="10" rx=".6" fill="none" stroke="#ffd28a" stroke-width="1.4" opacity=".8"/>`,
+  ].join('');
+  return { shape, win };
+}
+
 function skyline() {
   const r = rng(11);
-  let x = 14, out = '', win = '';
-  while (x < 586) {
-    const w = 16 + r() * 22, tower = x > 250 && x < 400 && w > 30;
-    const h = tower ? 92 + r() * 30 : 24 + r() * 48;
-    out += `<rect x="${x.toFixed(1)}" y="${(150 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-    if (tower) out += `<rect x="${(x + w / 2 - 0.8).toFixed(1)}" y="${(150 - h - 14).toFixed(1)}" width="1.6" height="14"/>`;
-    for (let wy = 150 - h + 8; wy < 142; wy += 9) {
-      for (let wx = x + 4; wx < x + w - 5; wx += 7) if (r() < 0.16) win += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="2.2" height="3"/>`;
-    }
-    x += w + 2 + r() * 6;
+  // Distant foothills + Mount Merapi stratovolcano profile, sloping smoothly down to the horizon (y=220) at both ends.
+  const merapi = `M 0 220 Q 75 198 165 202 Q 250 206 320 182 `
+    + `L 402 152 L 444 134 L 478 139 L 516 104 L 552 62 L 570 38 L 580 30 L 590 36 L 600 28 L 612 42 `
+    + `L 652 86 L 698 130 L 754 166 Q 820 198 896 220 Z`;
+  const ridge = `M 330 220 L 420 172 L 474 158 L 534 148 L 592 124 L 644 144 L 714 174 Q 785 202 858 220 Z`;
+
+  const items = [
+    kampung(16, 42, 34),
+    limasan(54, 62, 42),
+    kampung(112, 38, 32),
+    joglo(146, 102, 66),
+    limasan(244, 56, 38),
+    kampung(296, 40, 34),
+    limasan(332, 66, 44),
+    kampung(394, 44, 36),
+    limasan(434, 62, 42),
+    joglo(494, 124, 80),
+    kampung(612, 34, 28),
+    tuguJogja(676),
+    kampung(712, 34, 28),
+    joglo(746, 94, 64),
+    limasan(836, 52, 40),
+  ];
+
+  let out = '', win = '';
+  for (const it of items) {
+    out += it.shape;
+    win += it.win;
   }
-  return `<svg class="e-skyline" viewBox="0 0 600 150" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-    <g fill="#241d54">${out}</g><g fill="#ffd28a" opacity=".7">${win}</g></svg>`;
+  return `<svg class="e-skyline" viewBox="0 0 900 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="merapi-g" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#3f2b6e" stop-opacity=".82"/>
+        <stop offset=".65" stop-color="#2c2159" stop-opacity=".94"/>
+        <stop offset="1" stop-color="#241d54"/>
+      </linearGradient>
+    </defs>
+    <path d="${merapi}" fill="url(#merapi-g)"/>
+    <path d="${ridge}" fill="#2b2158" opacity=".68"/>
+    <g fill="#20194b">${out}</g>
+    <g fill="#ffd28a" opacity=".78">${win}</g>
+  </svg>`;
 }
 
 // Mesquite-style flat-topped trees: a broad canopy of three overlapping lobes on a thin trunk.
@@ -33,7 +138,8 @@ function trees() {
   const t = ([x, s]) => `<g transform="translate(${x} 60) scale(${s})">
     <rect x="-1.4" y="-16" width="2.8" height="16"/>
     <ellipse cx="0" cy="-20" rx="15" ry="6"/><ellipse cx="-10" cy="-16" rx="9" ry="4.5"/><ellipse cx="11" cy="-17" rx="10" ry="4.5"/></g>`;
-  const at = [[120, 0.8], [210, 1.1], [470, 0.7], [610, 1], [700, 0.6], [1010, 0.9], [1140, 0.65], [1330, 1.05], [1470, 0.75]];
+  // Keep foreground trees on the left half so the right-side Tugu Jogja & Joglo skyline stays completely unobstructed.
+  const at = [[120, 0.8], [210, 1.1], [470, 0.7], [610, 1], [700, 0.6]];
   return `<svg class="e-trees" viewBox="0 0 1600 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#1a1542">${at.map(t).join('')}</g></svg>`;
 }
 
@@ -49,27 +155,25 @@ const CITIES = (() => {
     .map(([s, d, n]) => ({ s, d, halo: 6 + n * 2.2, dots: Array.from({ length: n * 2 }, () => ({ s: s + (r() - 0.5) * 0.04, d: d + (r() - 0.5) * 20, r: 0.5 + r() * 0.8 })) }));
 })();
 const SUN = 0.42; // the sunrise sits on the limb right of centre
+// Seeded high-altitude cloud/mist wisps: lower dusk-violet deck (layer 0) and upper stratospheric cirrus (layer 1).
+const CLOUDS = (() => {
+  const r = rng(23);
+  return Array.from({ length: 14 }, (_, i) => {
+    const upper = i >= 7;
+    return {
+      x: (i % 7) / 6 + (r() - 0.5) * 0.14,
+      y0: upper ? -0.35 + r() * 0.65 : -0.15 + r() * 0.65,
+      rx: (upper ? 0.24 : 0.19) + r() * 0.16,
+      ry: (upper ? 0.022 : 0.036) + r() * 0.022,
+      speed: upper ? 1.15 + r() * 0.35 : 1.55 + r() * 0.45,
+      a: (upper ? 0.09 : 0.15) + r() * 0.08,
+      upper,
+    };
+  });
+})();
 
 function limbMarkup() {
-  return `<svg class="e-limb" aria-hidden="true">
-    <defs>
-      <radialGradient id="limb-atm" gradientUnits="userSpaceOnUse">${GLOW.map(([, c]) => `<stop stop-color="${c}"/>`).join('')}</radialGradient>
-      <linearGradient id="limb-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d2453"/><stop offset=".35" stop-color="#081838"/><stop offset="1" stop-color="#030816"/></linearGradient>
-      <radialGradient id="limb-land"><stop offset="0" stop-color="#1c3b55" stop-opacity=".95"/><stop offset=".6" stop-color="#15304a" stop-opacity=".55"/><stop offset="1" stop-color="#0e2238" stop-opacity="0"/></radialGradient>
-      <radialGradient id="limb-city"><stop offset="0" stop-color="#ffc677" stop-opacity=".4"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="limb-sun"><stop offset="0" stop-color="#fff6e0"/><stop offset=".12" stop-color="#ffd59a" stop-opacity=".9"/><stop offset=".4" stop-color="#ff9d5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
-      <clipPath id="limb-clip"><circle class="limb-clipc"/></clipPath>
-    </defs>
-    <circle class="limb-glow" fill="url(#limb-atm)"/>
-    <circle class="limb-disc" fill="url(#limb-fill)"/>
-    <g clip-path="url(#limb-clip)">
-      <g class="limb-land">${LAND.map(() => '<ellipse fill="url(#limb-land)"/>').join('')}</g>
-      <g class="limb-halos">${CITIES.map(() => '<circle fill="url(#limb-city)"/>').join('')}</g>
-      <g class="limb-dots" fill="#ffe2a8">${CITIES.flatMap((c) => c.dots.map((d) => `<circle r="${d.r.toFixed(2)}"/>`)).join('')}</g>
-      <circle class="limb-air" fill="none" stroke="#5aa8ff" stroke-opacity=".35" stroke-width="10"/>
-    </g>
-    <ellipse class="limb-sun" fill="url(#limb-sun)"/>
-  </svg>`;
+  return '<canvas class="e-limb" aria-hidden="true"></canvas>';
 }
 
 function markup() {
@@ -115,6 +219,8 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   const sky = document.createElement('div');
   sky.className = 'e-sky';
   sky.setAttribute('aria-hidden', 'true');
+  sky.innerHTML = '<div class="e-sky__night"></div><div class="e-sky__dusk"></div>';
+  const skyNight = sky.firstElementChild, skyDusk = sky.lastElementChild;
   const earth = document.createElement('div');
   earth.className = 'earth';
   earth.innerHTML = markup();
@@ -129,38 +235,173 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   // decode(): ready to paint, not just loaded. Fall back to load where decode is missing or rejects.
   if (photoEl.decode) photoEl.decode().then(lit, onLoad); else onLoad();
   const limb = earth.querySelector('.e-limb');
-  const q = (sel) => limb.querySelector(sel), qa = (sel) => [...limb.querySelectorAll(sel)];
-  const atm = q('#limb-atm'), glow = q('.limb-glow'), stops = qa('#limb-atm stop'), fill = q('#limb-fill'), disc = q('.limb-disc'), clip = q('.limb-clipc'), air = q('.limb-air'), sun = q('.limb-sun');
-  const land = qa('.limb-land ellipse'), halos = qa('.limb-halos circle'), dots = qa('.limb-dots circle');
+  const lctx = limb.getContext('2d');
   const dotData = CITIES.flatMap((c) => c.dots);
-  const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
+  let lw = 0, lh = 0, ldpr = 1, limbDrawn = false, lastInert = null, lastCars = null;
   let hideT = 0;
 
+  function sizeLimb() {
+    lw = innerWidth; lh = innerHeight; ldpr = Math.min(devicePixelRatio || 1, 1.5);
+    limb.width = Math.round(lw * ldpr);
+    limb.height = Math.round(lh * ldpr);
+    lctx.setTransform(ldpr, 0, 0, ldpr, 0, 0);
+  }
+  sizeLimb();
+
   function drawLimb(s) {
-    limb.style.opacity = s.limbAlpha;
+    const active = s.limbAlpha > 0 || s.cloudAlpha > 0 || s.atmoVeil > 0;
+    if (!active) {
+      if (limbDrawn) { lctx.clearRect(0, 0, lw, lh); limb.style.opacity = '0'; limbDrawn = false; }
+      return;
+    }
+    limbDrawn = true;
+    limb.style.opacity = '1';
+    const W = lw, H = lh, R = s.limbR * W, cx = W / 2, top = s.limbY * H, cy = top + R;
+    const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), rad: a }; };
+    lctx.clearRect(0, 0, W, H);
+
+    // 1. Stratospheric horizon veil: bridges the vanished ground horizon into the orbital blue atmosphere.
+    if (s.atmoVeil > 0.005) {
+      const bandTop = Math.max(0, top - 0.34 * H), bandBot = Math.min(H, top + 0.32 * H);
+      const vg = lctx.createLinearGradient(0, bandTop, 0, bandBot);
+      const a = s.atmoVeil;
+      vg.addColorStop(0, 'rgba(34, 56, 128, 0)');
+      vg.addColorStop(0.38, `rgba(48, 86, 178, ${(0.22 * a).toFixed(3)})`);
+      vg.addColorStop(0.56, `rgba(96, 162, 245, ${(0.34 * a).toFixed(3)})`);
+      vg.addColorStop(0.76, `rgba(38, 62, 132, ${(0.24 * a).toFixed(3)})`);
+      vg.addColorStop(1, 'rgba(12, 18, 48, 0)');
+      lctx.fillStyle = vg;
+      lctx.fillRect(0, bandTop, W, bandBot - bandTop);
+    }
+
+    // 2. High-altitude cloud & mist wisps sweeping downward past the camera during the climb.
+    if (s.cloudAlpha > 0.005) {
+      for (const c of CLOUDS) {
+        const py = (c.y0 + s.cloudY * c.speed) * H;
+        const ry = c.ry * H, rx = c.rx * W;
+        if (py + ry < -20 || py - ry > H + 20) continue;
+        // Fade wisps gently near top/bottom viewport edges so they never pop in or clip.
+        const edge = Math.min(1, Math.max(0, Math.min((py + ry) / (0.22 * H), (H + ry - py) / (0.28 * H))));
+        const alpha = c.a * s.cloudAlpha * edge;
+        if (alpha < 0.004) continue;
+        lctx.save();
+        lctx.translate(c.x * W, py);
+        lctx.scale(1, ry / rx);
+        const cg = lctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        if (c.upper) {
+          cg.addColorStop(0, `rgba(116, 168, 240, ${alpha.toFixed(3)})`);
+          cg.addColorStop(0.5, `rgba(62, 98, 176, ${(alpha * 0.45).toFixed(3)})`);
+          cg.addColorStop(1, 'rgba(42, 64, 130, 0)');
+        } else {
+          cg.addColorStop(0, `rgba(132, 86, 152, ${alpha.toFixed(3)})`);
+          cg.addColorStop(0.55, `rgba(68, 48, 118, ${(alpha * 0.5).toFixed(3)})`);
+          cg.addColorStop(1, 'rgba(36, 26, 78, 0)');
+        }
+        lctx.fillStyle = cg;
+        lctx.beginPath();
+        lctx.arc(0, 0, rx, 0, Math.PI * 2);
+        lctx.fill();
+        lctx.restore();
+      }
+    }
+
     if (s.limbAlpha <= 0) return;
-    const W = innerWidth, H = innerHeight, R = s.limbR * W, cx = W / 2, top = s.limbY * H, cy = top + R;
-    // A point s viewport widths from the centre, d px below the limb, and the limb's tilt there in degrees.
-    const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), deg: (a * 180) / Math.PI }; };
-    set(fill, { y1: top, y2: top + 0.3 * H });
-    for (const c of [disc, clip]) set(c, { cx, cy, r: R });
-    set(air, { cx, cy, r: R - 5 });
+
+    // 3. Planet limb & orbital atmosphere (fades in smoothly as the flat horizon bends into a sphere).
+    lctx.save();
+    lctx.globalAlpha = s.limbAlpha;
+
+    // Atmosphere halo
     const g = Math.min(1, s.limbGlow * (1 + 0.5 * s.haze)), Ro = R + ATM;
-    set(atm, { cx, cy, r: Ro });
-    set(glow, { cx, cy, r: Ro });
-    stops.forEach((st, i) => {
-      const [d, , o] = GLOW[i];
-      set(st, { offset: (R + d) / Ro, 'stop-opacity': o * g });
-    });
-    land.forEach((e, i) => {
-      const [sw, d, rx, ry] = LAND[i], p = at(sw, d);
-      set(e, { cx: p.x, cy: p.y, rx: rx * W, ry, transform: `rotate(${p.deg} ${p.x} ${p.y})` });
-    });
-    const hk = Math.min(1, Math.max(0.6, W / 1200)); // smaller city glows on narrow screens
-    halos.forEach((c, i) => { const k = CITIES[i], p = at(k.s, k.d); set(c, { cx: p.x, cy: p.y, r: k.halo * hk }); });
-    dots.forEach((c, i) => { const k = dotData[i], p = at(k.s, k.d); set(c, { cx: p.x, cy: p.y }); });
-    const p = at(SUN, 0), sw = Math.max(160, 0.22 * W);
-    set(sun, { cx: p.x, cy: p.y, rx: sw, ry: sw * 0.16, transform: `rotate(${p.deg} ${p.x} ${p.y})`, opacity: s.limbGlow });
+    const atm = lctx.createRadialGradient(cx, cy, R, cx, cy, Ro);
+    for (const [d, col, o] of GLOW) atm.addColorStop(d / ATM, col + Math.round(o * g * 255).toString(16).padStart(2, '0'));
+    lctx.fillStyle = atm;
+    lctx.beginPath();
+    lctx.arc(cx, cy, Ro, 0, Math.PI * 2);
+    lctx.fill();
+
+    // Planet night-side disc + clipped continents, city lights & inner air rim
+    lctx.save();
+    lctx.beginPath();
+    lctx.arc(cx, cy, R, 0, Math.PI * 2);
+    const discG = lctx.createLinearGradient(0, top, 0, top + 0.3 * H);
+    discG.addColorStop(0, '#0d2453');
+    discG.addColorStop(0.35, '#081838');
+    discG.addColorStop(1, '#030816');
+    lctx.fillStyle = discG;
+    lctx.fill();
+    lctx.clip();
+
+    // Faint landmasses
+    lctx.fillStyle = 'rgba(24, 52, 78, 0.55)';
+    for (const [sw, d, rx, ry] of LAND) {
+      const p = at(sw, d);
+      lctx.save();
+      lctx.translate(p.x, p.y);
+      lctx.rotate(p.rad);
+      lctx.beginPath();
+      lctx.ellipse(0, 0, rx * W, ry, 0, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.restore();
+    }
+
+    // City lights emerge gently as the upper mist clears
+    const cityA = Math.min(1, Math.max(0, (s.limbAlpha - 0.12) / 0.88));
+    if (cityA > 0.01) {
+      lctx.save();
+      lctx.globalAlpha = s.limbAlpha * cityA;
+      const hk = Math.min(1, Math.max(0.6, W / 1200));
+      for (const k of CITIES) {
+        const p = at(k.s, k.d), hr = k.halo * hk;
+        const cg = lctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, hr);
+        cg.addColorStop(0, 'rgba(255, 198, 119, 0.4)');
+        cg.addColorStop(1, 'rgba(255, 154, 74, 0)');
+        lctx.fillStyle = cg;
+        lctx.beginPath();
+        lctx.arc(p.x, p.y, hr, 0, Math.PI * 2);
+        lctx.fill();
+      }
+
+      // Batched city light dots
+      lctx.fillStyle = '#ffe2a8';
+      lctx.beginPath();
+      for (const k of dotData) {
+        const p = at(k.s, k.d);
+        lctx.moveTo(p.x + k.r, p.y);
+        lctx.arc(p.x, p.y, k.r, 0, Math.PI * 2);
+      }
+      lctx.fill();
+      lctx.restore();
+    }
+
+    // Thin inner atmospheric rim
+    lctx.strokeStyle = 'rgba(90, 168, 255, 0.35)';
+    lctx.lineWidth = 10;
+    lctx.beginPath();
+    lctx.arc(cx, cy, R - 5, 0, Math.PI * 2);
+    lctx.stroke();
+    lctx.restore();
+
+    // Sunrise flare blooms smoothly after clearing the atmosphere
+    if (s.flareAlpha > 0.01) {
+      const p = at(SUN, 0), sw = Math.max(160, 0.22 * W);
+      lctx.save();
+      lctx.globalAlpha = s.limbAlpha * s.flareAlpha;
+      lctx.translate(p.x, p.y);
+      lctx.rotate(p.rad);
+      lctx.scale(1, 0.16);
+      const sg = lctx.createRadialGradient(0, 0, 0, 0, 0, sw);
+      sg.addColorStop(0, '#fff6e0');
+      sg.addColorStop(0.12, 'rgba(255, 213, 154, 0.9)');
+      sg.addColorStop(0.4, 'rgba(255, 157, 92, 0.35)');
+      sg.addColorStop(1, 'rgba(255, 122, 89, 0)');
+      lctx.fillStyle = sg;
+      lctx.beginPath();
+      lctx.arc(0, 0, sw, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.restore();
+    }
+    lctx.restore();
   }
 
   function render(p) {
@@ -171,22 +412,30 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
       earth.hidden = false; sky.hidden = false;
       measure();
     }
-    s.skyStops.forEach((c, i) => sky.style.setProperty(`--s${i}`, c));
-    // Fade the gradient out at the very end so it meets the page's own background without a jump.
-    const fade = Math.min(1, Math.max(0, (p - 0.8) / 0.2));
-    sky.style.opacity = reduced ? (p >= 1 ? 0 : 1) : 1 - fade;
-    // The warm horizon band sinks with the ground, so no flat dusk colour is left below once the ground is gone.
-    sky.style.setProperty('--hz', `${reduced ? 60 : 60 + 80 * s.groundY}vh`);
+    // Crossfade static pre-composited sky layers using opacity only (no full-screen gradient repaint per frame).
+    if (reduced) {
+      sky.style.opacity = p >= 1 ? 0 : 1;
+      skyDusk.style.opacity = 1;
+      skyNight.style.opacity = 0;
+    } else {
+      const duskA = Math.max(0, 1 - p / 0.45);
+      const nightA = Math.max(0, 1 - Math.max(0, (p - 0.35) / 0.6));
+      sky.style.opacity = 1;
+      skyDusk.style.opacity = duskA;
+      skyNight.style.opacity = nightA;
+    }
     earth.style.setProperty('--g', reduced ? 0 : s.groundY);
     earth.style.setProperty('--glow', s.glow);
     earth.style.setProperty('--far', s.farAlpha);
     earth.style.setProperty('--ga', reduced ? 1 : s.groundAlpha);
     earth.classList.toggle('out', reduced && p >= 1);
-    earth.inert = p > 0.15; // the billboard is leaving: keep its links and button out of tab order and the a11y tree
+    const nextInert = p > 0.15;
+    if (nextInert !== lastInert) { earth.inert = nextInert; lastInert = nextInert; }
     clearTimeout(hideT);
     if (p >= 1) hideT = setTimeout(() => { earth.hidden = true; sky.hidden = true; }, reduced ? 520 : 0);
-    if (reduced) limb.style.opacity = 0; else drawLimb(s);
-    cars.setActive(p < 1);
+    if (reduced) { if (limbDrawn) { limb.style.opacity = '0'; limbDrawn = false; } } else drawLimb(s);
+    const carsOn = p < 1;
+    if (carsOn !== lastCars) { cars.setActive(carsOn); lastCars = carsOn; }
     onProgress(s, p, clear);
     // Back on the ground: the sky went inert and took focus with it, so hand it to the cue.
     if (p === 0 && lastP > 0 && focusLostFromSky()) cue.focus({ preventScroll: true });
@@ -229,7 +478,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     }));
   };
   measure();
-  addEventListener('resize', () => { measure(); render(asc.p); });
+  addEventListener('resize', () => { sizeLimb(); measure(); render(asc.p); });
   document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
   earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));

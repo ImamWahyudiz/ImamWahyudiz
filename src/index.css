@@ -1,5 +1,6 @@
 /* Design tokens (the sky palette lives in sky.css) */
 :root {
+  color-scheme: dark;
   --cyan: #00f2fe;
   --violet: #a855f7;
   --line-strong: rgba(148, 163, 184, 0.3);

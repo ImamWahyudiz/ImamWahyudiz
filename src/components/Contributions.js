@@ -15,7 +15,8 @@ export function renderContributions({ github }) {
     eyebrow: 'Upstream',
     title: 'Contributions',
     lead: `${merged} merged and ${open} open pull requests across ${orgs} organizations. Status comes from GitHub.`,
-    itemsHtml: `<ol class="rows">${github.orgs.map((o, n) => orgRow(o, n)).join('')}</ol>${
+    itemsHtml: `<ol class="rows">${github.orgs.map((o, n) => orgRow(o, n)).join('')}</ol>
+    ${
       collab.length
         ? `<h3 class="group-title">Collaborations</h3><ul class="rows">${collab.map((o) => orgRow(o)).join('')}</ul>`
         : ''

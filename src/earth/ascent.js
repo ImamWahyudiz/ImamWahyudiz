@@ -25,24 +25,31 @@ function stopsAt(p) {
 }
 
 /*
- * p 0 -> 0.4  camera rises: billboard, road, trees and skyline slide down and fade; nothing of the ground is left at 0.4
- * p 0.4 -> 0.75  only then the planet limb (night side, city lights, blue atmosphere, sunrise edge) fades in and drops
+ * p 0 -> 0.4  camera rises: billboard, road, trees and skyline slide down and fade; twilight clouds sweep down
+ * p 0.4 -> 0.75  stratospheric veil hands off into the planet limb, which bends from flat horizon into an orbital arc
  * p 0.75 -> 1  the limb leaves the bottom edge, stars sharpen, silhouettes resolve into the real constellations
  */
 const LIMB_IN = 0.4; // the limb never shows while any ground layer does
 export function ascentState(input) {
   const p = clamp(Number.isFinite(input) ? input : 0);
   const exit = smooth(clamp((p - 0.75) / 0.25));
+  const limbIn = smooth(clamp((p - LIMB_IN) / 0.15));
+  // Horizon stays nearly flat until the limb actually appears, then bends smoothly into a planetary curve.
+  const curve = 0.033 + 0.047 * smooth(clamp(p / LIMB_IN)) + 0.78 * Math.pow(smooth(clamp((p - LIMB_IN) / 0.48)), 1.35);
   return {
     groundY: Math.pow(clamp(p / LIMB_IN), 1.8), // 1 = near ground, road and billboard fully off-screen
     groundAlpha: 1 - smooth(clamp((p - 0.28) / (LIMB_IN - 0.28))),
     haze: smooth(clamp(1 - Math.abs(p - 0.55) / 0.3)), // brief brightening of the thin air layer, peaks at 0.55
+    cloudAlpha: smooth(clamp((p - 0.14) / 0.2)) * (1 - smooth(clamp((p - 0.42) / 0.24))), // high-altitude cloud deck passing beneath the camera
+    cloudY: clamp((p - 0.1) / 0.6), // vertical travel of cloud wisps during atmospheric climb
+    atmoVeil: smooth(clamp((p - 0.2) / 0.2)) * (1 - smooth(clamp((p - 0.44) / 0.18))), // stratospheric horizon scatter bridging dusk to orbital limb
     glow: 1 - smooth(clamp(p / 0.4)), // orange horizon band
     farAlpha: 1 - smooth(clamp((p - 0.1) / (LIMB_IN - 0.1))), // flat far plain and skyline fade before the limb arrives
-    limbY: 0.6 + 0.08 * smooth(clamp(p / LIMB_IN)) + 0.27 * smooth(clamp((p - LIMB_IN) / 0.4)) + 0.35 * exit, // apex, fraction of vh
-    limbR: Math.min(30, 1 / (0.033 + 0.82 * smooth(clamp(p / 0.8)))), // curvature radius in viewport widths
-    limbAlpha: smooth(clamp((p - LIMB_IN) / 0.1)) * (1 - smooth(clamp((p - 0.9) / 0.1))),
-    limbGlow: smooth(clamp((p - LIMB_IN) / 0.1)) * (1 - smooth(clamp((p - 0.8) / 0.2))),
+    limbY: 0.6 + 0.06 * smooth(clamp(p / LIMB_IN)) + 0.29 * smooth(clamp((p - LIMB_IN) / 0.4)) + 0.35 * exit, // apex, fraction of vh
+    limbR: Math.min(30, 1 / curve), // curvature radius in viewport widths
+    limbAlpha: limbIn * (1 - smooth(clamp((p - 0.9) / 0.1))),
+    limbGlow: limbIn * (1 - smooth(clamp((p - 0.8) / 0.2))),
+    flareAlpha: smooth(clamp((p - 0.46) / 0.18)) * (1 - smooth(clamp((p - 0.8) / 0.2))),
     lineAlpha: lerp(0.6, 1, smooth(clamp(p / 0.25))), // constellation lines, dimmed from the ground
     skyStops: stopsAt(p),
     starAlpha: lerp(0.5, 1, smooth(p)),
@@ -56,7 +63,7 @@ const WHEEL_ENTER = 60; // px of downward wheel travel needed to ascend from Ear
 const WHEEL_LEAVE = 150; // px of upward wheel travel needed to leave the sky root
 const TOUCH_ENTER = 28; // px of upward swipe needed to ascend from Earth
 const TOUCH_LEAVE = 36; // px of downward swipe needed to leave the sky root
-const MAX_SPEED = 1 / 1500; // a full ascent takes at least 1.5 s however hard the input
+const MAX_SPEED = 1 / 2200; // a full ascent takes at least ~2.2 s so the atmospheric climb reads clearly
 // One animation step toward `target`: exponential ease with a speed cap, landing exactly.
 export function stepProgress(p, target, dt) {
   const d = (target - p) * (1 - Math.exp(-dt / 140));
@@ -102,8 +109,8 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     if (target !== dest) to(dest);
   }
 
-  // Own the gesture while we are off the sky root; at the root only an upward scroll (descend) counts.
-  const owns = (dir) => !sectionOpen() && (p < 1 || target < 1 || dir < 0);
+  // Own the gesture while we are off the sky root; at the root only a downward scroll (descend) counts.
+  const owns = (dir) => !sectionOpen() && (p < 1 || target < 1 || dir > 0);
 
   const onWheel = (e) => {
     if (e.ctrlKey || e.deltaY === 0) return;
@@ -115,12 +122,13 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     // Reset accumulation after a pause or direction flip.
     wheelAcc = now - wheelAt > 400 || (wheelAcc !== 0 && Math.sign(wheelAcc) !== Math.sign(dy)) ? dy : wheelAcc + dy;
     wheelAt = now;
-    if (dy > 0 && target < 1 && wheelAcc >= WHEEL_ENTER) {
+    // Scroll up (dy < 0) ascends to the sky; scroll down (dy > 0) descends back to Earth.
+    if (dy < 0 && target < 1 && wheelAcc <= -WHEEL_ENTER) {
       wheelAcc = 0;
       commit(1);
-    } else if (dy < 0 && target > 0) {
+    } else if (dy > 0 && target > 0) {
       const need = p >= 1 && target >= 1 ? WHEEL_LEAVE : WHEEL_ENTER;
-      if (wheelAcc <= -need) {
+      if (wheelAcc >= need) {
         wheelAcc = 0;
         commit(0);
       }
@@ -132,14 +140,15 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     if (!drag || e.touches.length !== 1) return;
     const y = e.touches[0].clientY, dy = drag.y - y;
     drag.y = y; drag.acc += dy;
-    // Finger up = scroll down = ascend. At the sky root a swipe must travel TOUCH_LEAVE px down so taps never descend.
-    if (p >= 1 && target >= 1 && drag.acc > -TOUCH_LEAVE) return;
+    // Drag down (dy < 0, scroll up) ascends to the sky; drag up (dy > 0, scroll down) descends to Earth.
+    // At the sky root a swipe must travel TOUCH_LEAVE px up so taps never descend.
+    if (p >= 1 && target >= 1 && drag.acc < TOUCH_LEAVE) return;
     if (!owns(dy)) return;
     if (e.cancelable) e.preventDefault();
-    if (drag.acc >= TOUCH_ENTER && target < 1) {
+    if (drag.acc <= -TOUCH_ENTER && target < 1) {
       drag.acc = 0;
       commit(1);
-    } else if (drag.acc <= -TOUCH_LEAVE && target > 0) {
+    } else if (drag.acc >= TOUCH_LEAVE && target > 0) {
       drag.acc = 0;
       commit(0);
     }
@@ -150,12 +159,12 @@ export function createAscent({ reduced, start = 0, sectionOpen, onChange, onArri
     if (e.metaKey || e.ctrlKey || e.altKey || sectionOpen()) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     const plain = !e.target.closest?.('a, button');
-    const down = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && plain);
-    const up = e.key === 'ArrowUp' || e.key === 'PageUp';
+    const up = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && plain);
+    const down = e.key === 'ArrowDown' || e.key === 'PageDown';
     if (!down && !up) return;
     e.preventDefault(); // the ascent owns these keys, so the page never scrolls as well
-    if (down && p < 1) to(1);
-    else if (up && p > 0) to(0);
+    if (up && p < 1) to(1);
+    else if (down && p > 0) to(0);
   };
 
   const onHash = () => { if (sectionIdFromHash(location.hash)) to(1, true); };

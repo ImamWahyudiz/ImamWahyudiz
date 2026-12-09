@@ -6,12 +6,12 @@
 
 Informatics student in Yogyakarta, Indonesia. I build developer tools and fix them upstream: merged pull requests to openSUSE, Kubernetes and OpenTelemetry, plus local-first tools of my own.
 
-**Portfolio:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
+**Profile page:** [imamwahyudiz.github.io/ImamWahyudiz](https://imamwahyudiz.github.io/ImamWahyudiz/)
 
 ## Upstream contributions
 
 <!-- CONTRIB:START -->
-6 merged and 3 open pull requests across 3 organizations. Counts are refreshed daily from the GitHub API.
+7 merged and 2 open pull requests across 3 organizations. Counts are refreshed daily from the GitHub API.
 
 | Organization | Pull request | Repo | Status |
 | --- | --- | --- | --- |
@@ -20,10 +20,10 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 |  | [feat(cli): group check files deliverables by repository and branch](https://github.com/openSUSE/docbuild/pull/741) | `docbuild#741` | Merged |
 |  | [fix(metadata): re-rank categories in steps of 10](https://github.com/openSUSE/docbuild/pull/739) | `docbuild#739` | Merged |
 |  | [git-obs: Improve manpage and help with examples and workflows](https://github.com/openSUSE/osc/pull/2253) | `osc#2253` | Open |
-| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
 | **OpenTelemetry** | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
-|  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Open |
+|  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Merged |
 |  | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Open |
+| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
 
 <sub>Collaborations (contributions to a peer's project, not counted above)</sub>
 
@@ -55,6 +55,8 @@ Checks whether the Markdown and llms.txt that docbuild generates from SUSE docum
 | Project | What it is |
 | --- | --- |
 | [Cherdocky](https://github.com/ImamWahyudiz/Cherdocky) ([demo](https://imamwahyudiz.github.io/Cherdocky/)) | Client-side PDF and image redaction. OCR runs in the browser, so documents never leave the device. |
+| [ZISWAFier Lite](https://github.com/ImamWahyudiz/ziswafierlite) ([demo](https://ziswafierlite.vercel.app)) | Client-side ZISWAF bank-statement classifier and reconciliation demo. Runs a 5-layer hybrid classification pipeline in the browser and exports SIAK-ready Excel/CSV journals with zero backend. |
+| [INFONIC 2026](https://github.com/ImamWahyudiz/INFONIC_2026) ([demo](https://imamwahyudiz.github.io/INFONIC_2026/)) | Orientation web page, learning modules, and hands-on Git & GitHub workflow repository for incoming Informatics freshmen at UIN Sunan Kalijaga, practicing real Fork and Pull Request reviews. |
 | [ModelDrift](https://github.com/ImamWahyudiz/modeldrift) | Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes. |
 | [pnetlab-mcp-server](https://github.com/ImamWahyudiz/pnetlab-mcp-server) (fork) | Fork of an MCP server that lets AI agents work with PNETLab network labs through its API. |
 | HMPS Platform (private repo) | Backend for a student organization platform at UIN Sunan Kalijaga. NestJS modular monolith on PostgreSQL with an outbox pattern. |
