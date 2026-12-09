@@ -36,9 +36,9 @@ body {
 .cst-link { cursor: pointer; outline: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .cst-link:focus-visible, .item:focus-visible { outline: none; box-shadow: none; }
 .cst .hit { fill: transparent; }
-.cst line { stroke: rgba(200, 220, 255, .3); stroke-width: 1; transition: stroke 300ms; }
-.cst .star { fill: var(--ink); transition: fill 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
-.cst .glow { fill: url(#halo); opacity: .62; transition: opacity 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
+.cst line { stroke: rgba(168, 224, 255, .44); stroke-width: 1; transition: stroke 300ms; }
+.cst .star { fill: #fff; transition: fill 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
+.cst .glow { fill: url(#halo); opacity: .88; transition: opacity 300ms, transform 250ms; transform-box: fill-box; transform-origin: center; }
 .cst .label-pill { fill: rgba(10, 16, 36, .72); stroke: rgba(148, 163, 184, .32); stroke-width: 1; transition: fill 250ms, stroke 250ms, opacity 300ms; }
 .cst .label { fill: var(--ink); font: 600 12px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; transition: fill 250ms, opacity 500ms; }
 .cst .sub { fill: var(--muted); font: 400 11px var(--font-mono); letter-spacing: .06em; }
@@ -73,8 +73,8 @@ body {
 .grid { transition: opacity 500ms; }
 .sky.ascending:not(.labels-on) :is(.label, .sub, .label-pill) { opacity: 0; }
 .sky.ascending:not(.labels-on) :is(.top, .sky-foot) { opacity: 0; pointer-events: none; }
-.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .55); stroke-opacity: var(--cst-line, 1); }
-.sky.ascending .cst .glow { opacity: .9; }
+.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .42); stroke-opacity: var(--cst-line, 1); }
+.sky.ascending .cst .glow { opacity: .48; }
 .sky.ascending .cst line { stroke-width: var(--sk, 1); }
 .sky.ascending .cst :is(.star, .glow) { transform: scale(var(--sk, 1)); transition: none; }
 
@@ -223,7 +223,6 @@ body {
   .sky.zooming #sky *, .sky.closing #sky *, .sky.ascending #sky * { transition: none !important; }
   #world { transition: none; }
   .cst { transition: opacity 150ms; }
-  .cst .glow { fill: rgba(120, 232, 255, .15); opacity: .75; }
   .item .item-label { transition: opacity 200ms; }
   .sky.in:not(.settled) .cst.active .item-label { opacity: 0; }
   .sky.in .stars { transform: none; opacity: .55 !important; }

@@ -48,7 +48,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   root.innerHTML = `
     <canvas class="stars" aria-hidden="true"></canvas>
     <svg id="sky" aria-label="Sections as constellations">
-      <defs><radialGradient id="halo"><stop offset="0" stop-color="#bfefff" stop-opacity=".55"/><stop offset="1" stop-color="#00f2fe" stop-opacity="0"/></radialGradient></defs>
+      <defs><radialGradient id="halo"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".32" stop-color="#9eeeff" stop-opacity=".5"/><stop offset=".68" stop-color="#00f2fe" stop-opacity=".14"/><stop offset="1" stop-color="#00f2fe" stop-opacity="0"/></radialGradient></defs>
       <g id="world"></g>
     </svg>
     <div class="top">
@@ -102,7 +102,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
           <rect class="hit" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           <rect class="ring" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/>
           ${c.lines.map(([a, b]) => `<line pathLength="1" x1="${c.stars[a].x}" y1="${c.stars[a].y}" x2="${c.stars[b].x}" y2="${c.stars[b].y}"/>`).join('')}
-          ${c.stars.map((s, i) => `<circle class="glow" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r * (coarse ? 3.4 : 5)}"/><circle class="star" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r}"/>`).join('')}
+          ${c.stars.map((s, i) => `<circle class="glow" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r * 4.2}"/><circle class="star" data-i="${i}" cx="${s.x}" cy="${s.y}" r="${s.r}"/>`).join('')}
           ${lb ? `<rect class="label-pill" x="${lb.x - 10}" y="${lb.y - 4}" width="${lb.w + 20}" height="${lb.h + 8}" rx="11"/>` : ''}
           <text class="label" x="${c.label.x}" y="${c.label.y}" text-anchor="${c.label.anchor}">${esc(c.name)}</text>
           <text class="sub" x="${c.sub.x}" y="${c.sub.y}" text-anchor="${c.label.anchor}">${esc(c.subText)}</text>
@@ -645,8 +645,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (st.labelsOn !== lastLabels) { root.classList.toggle('labels-on', st.labelsOn); lastLabels = st.labelsOn; }
     if (st.constellationAlpha !== lastCstA) { svg.style.setProperty('--cst-a', st.constellationAlpha); lastCstA = st.constellationAlpha; }
     if (st.lineAlpha !== lastLineA) { svg.style.setProperty('--cst-line', st.lineAlpha); lastLineA = st.lineAlpha; }
-    // Keep --sk constant during climb so #sky stays a single static GPU texture instead of re-rasterizing SVG shapes mid-flight.
-    const sk = asc ? 1.35 : 1;
+    // Keep --sk subtle on Earth and settle it before p=1 so landing in the sky triggers zero SVG re-raster/blink.
+    const sk = p < 0.85 ? 1.15 : 1;
     if (sk !== lastSk) {
       svg.style.setProperty('--sk', sk);
       lastSk = sk;
@@ -658,7 +658,8 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       const tx = (W * 0.5) * (1 - k), ty = (1 - e) * ty0;
       svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
     } else if (!coarse || !current) {
-      svg.style.transform = '';
+      // Keep identity translate3d so #sky is never torn down/demoted from its GPU layer at p=1 (prevents 1-frame black blink).
+      svg.style.transform = 'translate3d(0, 0, 0)';
     }
   }
   const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };

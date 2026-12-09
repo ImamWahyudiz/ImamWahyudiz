@@ -81,7 +81,7 @@ export function createStarfield(canvas, { still, coarse = false }) {
     if (on === paused) return;
     paused = on;
     if (paused) { cancelAnimationFrame(raf); raf = 0; }
-    else { paint(performance.now()); schedule(); }
+    else schedule();
   }
   return { resize, look, setPaused };
 }
