@@ -65,22 +65,8 @@
           "title": "fix(metrics): add explicit bucket boundaries advisory to duration histograms",
           "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5895",
           "repo": "open-telemetry/opentelemetry-python",
-          "state": "merged",
+          "state": "open",
           "date": "2026-11-07T00:06:03Z"
-        }
-      ]
-    },
-    {
-      "name": "kubernetes-sigs",
-      "merged": 1,
-      "open": 0,
-      "prs": [
-        {
-          "title": "fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled",
-          "url": "https://github.com/kubernetes-sigs/kueue/pull/18449",
-          "repo": "kubernetes-sigs/kueue",
-          "state": "merged",
-          "date": "2026-11-13T11:14:08Z"
         }
       ]
     },
@@ -307,7 +293,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-08T17:49:12Z",
+      "pushedAt": "2026-12-10T02:38:56Z",
       "isFork": false
     },
     {
@@ -411,11 +397,11 @@
     },
     {
       "name": "pixy",
-      "description": "my personal tool to compress and change image format to webp or enchance image quality.",
+      "description": "All in one tools that agent usually needs.",
       "language": "TypeScript",
-      "stars": 0,
+      "stars": 1,
       "url": "https://github.com/ImamWahyudiz/pixy",
-      "pushedAt": "2026-09-19T15:57:13Z",
+      "pushedAt": "2026-12-09T18:36:05Z",
       "isFork": false
     },
     {

@@ -22,8 +22,7 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 |  | [git-obs: Improve manpage and help with examples and workflows](https://github.com/openSUSE/osc/pull/2253) | `osc#2253` | Open |
 | **OpenTelemetry** | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Merged |
 |  | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
-|  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Merged |
-| **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
+|  | [fix(metrics): add explicit bucket boundaries advisory to duration histograms](https://github.com/open-telemetry/opentelemetry-python/pull/5895) | `opentelemetry-python#5895` | Open |
 | **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
 
 <sub>Collaborations (contributions to a peer's project, not counted above)</sub>
