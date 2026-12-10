@@ -34,10 +34,10 @@ function portraitRows() {
   return rows.map((r) => r.sort((a, b) => a.portrait[0] - b.portrait[0]));
 }
 
-// Largest scale at which every row fits the width and the stack fits between the header and the hint line.
+// Largest scale at which every row fits the width and the stack fits cleanly between top margin and bottom chevron.
 function packPortrait(W, H, subs) {
   const rows = portraitRows();
-  const top = 96, bottom = H - 64, minGap = 14;
+  const top = 28, bottom = H - 56, minGap = 18;
   const slotW = (shape, k) => {
     const t = textW({ name: shape.name, subText: subs[shape.id] ?? shape.sub });
     return Math.max(shapeSize(shape).w * k + 2 * PAD, t.l, t.s);

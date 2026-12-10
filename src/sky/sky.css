@@ -73,10 +73,10 @@ body {
 .grid { transition: opacity 500ms; }
 .sky.ascending:not(.labels-on) :is(.label, .sub, .label-pill) { opacity: 0; }
 .sky.ascending:not(.labels-on) :is(.top, .sky-foot) { opacity: 0; pointer-events: none; }
-.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .42); stroke-opacity: var(--cst-line, 1); }
-.sky.ascending .cst .glow { opacity: .48; }
+.sky.ascending:not(.labels-on) .cst line { stroke: rgba(170, 215, 255, .24); stroke-opacity: var(--cst-line, 1); }
+.sky.ascending .cst .glow { opacity: .95; transform: scale(.72); transition: none; }
 .sky.ascending .cst line { stroke-width: var(--sk, 1); }
-.sky.ascending .cst :is(.star, .glow) { transform: scale(var(--sk, 1)); transition: none; }
+.sky.ascending .cst .star { transform: scale(var(--sk, 1)); transition: none; }
 
 /* Chrome around the sky: one baseline row (28px top, 32px sides), breadcrumb centered */
 .top { position: fixed; z-index: 3; top: 0; left: 0; right: 0; padding: 24px 32px 0; display: grid;
@@ -93,6 +93,8 @@ body {
 .earth-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px;
   background: rgba(4, 6, 13, .75); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 999px;
   font: 500 12px/16px var(--font-mono); cursor: pointer; transition: border-color 200ms, color 200ms, background-color 200ms; }
+.earth-btn__arrow { display: inline-flex; }
+.earth-btn__chev { display: none; }
 .earth-btn:hover, .earth-btn:focus-visible { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 242, 254, .08); }
 .earth-btn:focus-visible, .crumb button:focus-visible, .stage-btn:focus-visible, .panel-close:focus-visible, .reopen:focus-visible {
   outline: none; box-shadow: 0 0 0 2px rgba(0, 242, 254, .45); }
@@ -230,12 +232,15 @@ body {
 
 @media (max-width: 719px), (max-aspect-ratio: 9/10) {
   .top { padding: 16px 16px 0; grid-template-columns: 1fr auto; align-items: center; }
-  .links { display: none; }
+  .id, .links { display: none; }
   .crumb { position: fixed; top: 14px; left: 16px; right: 16px; justify-content: flex-start; }
   .crumb button { min-height: 40px; padding: 0 14px; }
-  .sky-foot { left: 16px; bottom: 16px; gap: 10px; }
-  .earth-btn { min-height: 40px; padding: 0 14px; }
-  .sky.in .id { opacity: 0; }
+  .sky-foot { left: 0; right: 0; bottom: 14px; justify-content: center; gap: 0; }
+  .sky-foot .hint { display: none; }
+  .earth-btn { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); line-height: 0; }
+  .earth-btn:hover, .earth-btn:focus-visible { background: transparent; border-color: transparent; color: var(--cyan); box-shadow: none; }
+  .earth-btn__arrow, .earth-btn__txt { display: none; }
+  .earth-btn__chev { display: inline-flex; }
   .stage-nav { top: 56px; bottom: 62%; left: 0; right: 0; transition: opacity 250ms; }
   .sky.in.collapsed .stage-nav { bottom: 48px; }
   .stage-btn { width: 44px; height: 44px; }

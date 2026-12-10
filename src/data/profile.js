@@ -69,10 +69,10 @@ export const profile = {
       demo: 'https://imamwahyudiz.github.io/INFONIC_2026/'
     },
     {
-      repo: 'modeldrift',
-      title: 'ModelDrift',
-      summary: 'Local-first data drift detection CLI. KS test, PSI and cosine distance, with CI exit codes.',
-      tags: ['SciPy', 'CLI', 'CI']
+      repo: 'pixy',
+      title: 'Pixy',
+      summary: 'Agent-native, offline-first local developer CLI and progressive MCP server with 38 built-in tools for images, SVG, diagrams, documents, and data.',
+      tags: ['TypeScript', 'CLI', 'MCP']
     },
     {
       repo: 'pnetlab-mcp-server',

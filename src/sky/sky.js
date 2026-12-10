@@ -61,7 +61,7 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
       <button class="stage-btn stage-btn--next" id="next-cst" type="button" aria-label="Next constellation" aria-keyshortcuts="ArrowRight">${CHEV_R}</button>
     </div>
     <div class="corner sky-foot">
-      <button class="earth-btn" id="to-earth" type="button" title="Return to Earth">${ARR_D}<span>Earth</span></button>
+      <button class="earth-btn" id="to-earth" type="button" title="Return to Earth" aria-label="Return to Earth"><span class="earth-btn__arrow">${ARR_D}</span><span class="earth-btn__txt">Earth</span><span class="earth-btn__chev">${CHEV_D}</span></button>
       <p class="hint">Select a constellation</p>
     </div>
     <aside class="panel" id="panel" aria-label="Details" tabindex="-1">

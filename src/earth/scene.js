@@ -145,13 +145,40 @@ function skyline() {
   </svg>`;
 }
 
-// Mesquite-style flat-topped trees: a broad canopy of three overlapping lobes on a thin trunk.
+// Indonesian/Javanese tree silhouettes: kelapa (coconut palm), beringin (banyan with aerial roots), and bambu (bamboo clump).
 function trees() {
-  const t = ([x, s]) => `<g transform="translate(${x} 60) scale(${s})">
-    <rect x="-1.4" y="-16" width="2.8" height="16"/>
-    <ellipse cx="0" cy="-20" rx="15" ry="6"/><ellipse cx="-10" cy="-16" rx="9" ry="4.5"/><ellipse cx="11" cy="-17" rx="10" ry="4.5"/></g>`;
-  // Keep foreground trees on the left half so the right-side Tugu Jogja & Joglo skyline stays completely unobstructed.
-  const at = [[120, 0.8], [210, 1.1], [470, 0.7], [610, 1], [700, 0.6]];
+  const kinds = {
+    kelapa: `<path d="M-2.2 0Q-4.2-18 1-38L3-38Q-1.2-18 1.2 0Z"/>
+      <path d="M2-38Q-6-45-16-40Q-7-40 1-36Z"/>
+      <path d="M2-38Q-8-40-17-31Q-8-35 1-36Z"/>
+      <path d="M1-37Q-8-33-13-23Q-6-30 2-35Z"/>
+      <path d="M2-38Q11-46 20-39Q11-41 3-36Z"/>
+      <path d="M2-38Q12-39 20-29Q11-34 3-36Z"/>
+      <path d="M3-37Q11-32 15-22Q9-29 2-35Z"/>`,
+    beringin: `<path d="M-5.5 0Q-3.2-9-2.8-18L2.8-18Q3.2-9 5.5 0Z"/>
+      <rect x="-12" y="-17" width="1.1" height="17" rx=".5"/><rect x="-8" y="-18" width="1.2" height="18" rx=".5"/>
+      <rect x="7.5" y="-18" width="1.2" height="18" rx=".5"/><rect x="11.5" y="-16" width="1.1" height="16" rx=".5"/>
+      <circle cx="0" cy="-30" r="10.5"/><circle cx="-10" cy="-24" r="8.5"/><circle cx="10" cy="-24.5" r="8.8"/>
+      <circle cx="-15" cy="-19" r="5.5"/><circle cx="15" cy="-19.5" r="5.8"/><ellipse cx="0" cy="-21" rx="16" ry="6.5"/>`,
+    bambu: `<path d="M-4 0Q-7-17-12-34L-10.6-34.4Q-5.6-17-2.6 0Z"/>
+      <path d="M-1 0Q-2-20-3-41L-1.5-41Q-.4-20 .5 0Z"/>
+      <path d="M1.5 0Q3.5-19 7-37L8.4-36.6Q5-19 3 0Z"/>
+      <path d="M4 0Q8-14 13-27L14.2-26.4Q9.2-14 5.2 0Z"/>
+      <path d="M-11-34Q-18-37-22-30Q-16-33-11-32Z M-11-33Q-15-41-9-44Q-11-38-10-33Z"/>
+      <path d="M-2-41Q-9-45-12-39Q-6-41-2-39Z M-2-41Q5-46 9-39Q4-42-1-39Z M-2-32Q-9-35-13-29Q-7-31-2-30Z"/>
+      <path d="M7.5-37Q14-41 19-34Q13-37 7.5-35Z M7.5-36Q4-44 10-46Q8-40 8.5-36Z"/>
+      <path d="M13.5-27Q20-30 23-23Q18-26 13-25Z"/>`,
+  };
+  const t = ([x, s, kind]) => `<g transform="translate(${x} 60) scale(${s})">${kinds[kind]}</g>`;
+  // Spread across the horizon (left edge beside the billboard, open mid-right, and far-right) while leaving Tugu Jogja clear.
+  const at = [
+    [58, 1.05, 'kelapa'],
+    [135, 0.9, 'bambu'],
+    [935, 1.1, 'kelapa'],
+    [1065, 0.95, 'bambu'],
+    [1205, 0.95, 'beringin'],
+    [1555, 0.9, 'bambu'],
+  ];
   return `<svg class="e-trees" viewBox="0 0 1600 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g fill="#1a1542">${at.map(t).join('')}</g></svg>`;
 }
 
