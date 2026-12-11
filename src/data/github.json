@@ -44,9 +44,16 @@
     },
     {
       "name": "open-telemetry",
-      "merged": 2,
-      "open": 1,
+      "merged": 3,
+      "open": 0,
       "prs": [
+        {
+          "title": "fix(metrics): add explicit bucket boundaries advisory to duration histograms",
+          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5895",
+          "repo": "open-telemetry/opentelemetry-python",
+          "state": "merged",
+          "date": "2026-12-10T17:55:24Z"
+        },
         {
           "title": "fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)",
           "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5852",
@@ -60,13 +67,6 @@
           "repo": "open-telemetry/opentelemetry-python",
           "state": "merged",
           "date": "2026-11-10T20:31:03Z"
-        },
-        {
-          "title": "fix(metrics): add explicit bucket boundaries advisory to duration histograms",
-          "url": "https://github.com/open-telemetry/opentelemetry-python/pull/5895",
-          "repo": "open-telemetry/opentelemetry-python",
-          "state": "open",
-          "date": "2026-11-07T00:06:03Z"
         }
       ]
     },
@@ -219,8 +219,8 @@
     "mergedCount": 13
   },
   "stats": {
-    "merged": 7,
-    "open": 2,
+    "merged": 8,
+    "open": 1,
     "orgs": 3
   },
   "repos": [
@@ -275,7 +275,7 @@
       "language": "Python",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/docbuild",
-      "pushedAt": "2026-12-02T13:49:19Z",
+      "pushedAt": "2026-12-10T09:25:04Z",
       "isFork": true
     },
     {
@@ -284,7 +284,7 @@
       "language": "Python",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/docbuild-llms-eval",
-      "pushedAt": "2026-12-03T14:44:54Z",
+      "pushedAt": "2026-12-10T16:09:08Z",
       "isFork": false
     },
     {
@@ -293,7 +293,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-10T02:38:56Z",
+      "pushedAt": "2026-12-10T03:07:22Z",
       "isFork": false
     },
     {
@@ -383,7 +383,7 @@
       "language": "Python",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/opentelemetry-python",
-      "pushedAt": "2026-12-08T20:28:29Z",
+      "pushedAt": "2026-12-10T03:28:27Z",
       "isFork": true
     },
     {
@@ -397,7 +397,7 @@
     },
     {
       "name": "pixy",
-      "description": "All in one tools that agent usually needs.",
+      "description": "All in one tools that agent usually needs. -- still in a demo eventhough its v2 already 🤣😂",
       "language": "TypeScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/pixy",
