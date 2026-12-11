@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://imamwahyudiz.my.id/sitemap.xml

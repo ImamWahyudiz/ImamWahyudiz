@@ -39,6 +39,52 @@
 .e-far__plain { position: absolute; left: 0; right: 0; top: 21vh; bottom: 0;
   background: linear-gradient(#3a2c63 0, #2a2258 1.4vh, #1c1745 40%, #14103a); }
 
+/* UFO towing a "MY BLOG" banner above the skyline on the upper right */
+.e-ufo-layer { left: auto; top: clamp(50px, 14vh, 160px); right: clamp(20px, 6vw, 110px); pointer-events: none; }
+.e-ufo { display: inline-block; pointer-events: auto; cursor: pointer; text-decoration: none; }
+.e-ufo:focus-visible { outline: none; }
+.e-ufo:focus-visible .e-ufo__banner { box-shadow: 0 0 0 2px #e8f1ff, 0 0 0 5px rgba(0, 242, 254, .45); }
+.e-ufo__rig { display: flex; align-items: center;
+  animation: e-ufo-hover 4.2s ease-in-out infinite; }
+.earth.ground-gone .e-ufo__rig { animation-play-state: paused; }
+.e-ufo:hover .e-ufo__ship { transform: scale(1.05); }
+.e-ufo:hover .e-ufo__banner { border-color: #00f2fe; box-shadow: 0 4px 16px rgba(0, 0, 0, .55), 0 0 14px rgba(0, 242, 254, .35); }
+.e-ufo__ship { display: block; flex: none; width: clamp(78px, 7.6vw, 108px); height: auto;
+  margin-right: -8px; z-index: 2; overflow: visible; transition: transform 220ms ease; }
+.e-ufo__rope { width: clamp(20px, 2vw, 28px); height: clamp(22px, 2.2vw, 28px); flex: none; margin-right: -1px; z-index: 1; }
+.e-ufo__banner { position: relative; display: inline-flex; align-items: center;
+  padding: 6px 20px 6px 12px;
+  border: 1.5px solid rgba(0, 242, 254, .65);
+  border-left: 3px solid #a8c5ff;
+  border-right: 0;
+  background: linear-gradient(105deg, #0d1433, #1a184a 62%, #311a5c);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .55);
+  transition: border-color 220ms ease, box-shadow 220ms ease; }
+.e-ufo__banner-text { color: #f2f8ff; white-space: nowrap;
+  font: 800 clamp(16px, 1.65vw, 23px) / 1 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  letter-spacing: .1em; text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(0, 242, 254, .35); }
+
+.e-ufo.is-launching { pointer-events: none; will-change: transform, opacity;
+  animation: e-ufo-launch 1.2s cubic-bezier(.32, 0, .2, 1) forwards; }
+.e-ufo.is-launching .e-ufo__rig { animation-play-state: paused; }
+
+@keyframes e-ufo-hover {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+@keyframes e-ufo-launch {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  8% { transform: translate3d(-4px, -3px, 0) rotate(-9deg) scale(1.04); opacity: 1; }
+  16% { transform: translate3d(6px, 2px, 0) rotate(10deg) scale(1.05); opacity: 1; }
+  24% { transform: translate3d(-6px, -4px, 0) rotate(-11deg) scale(1.06); opacity: 1; }
+  32% { transform: translate3d(10px, 5px, 0) rotate(8deg) scale(1.04); opacity: 1; }
+  42% { transform: translate3d(-10px, -10px, 0) rotate(-14deg) scale(1.02); opacity: 1; }
+  74% { transform: translate3d(-58vw, -26vh, 0) rotate(-18deg) scale(.72); opacity: 1; }
+  100% { transform: translate3d(-120vw, -48vh, 0) rotate(-22deg) scale(.35); opacity: 0; }
+}
+
 /* Mid: nearer, darker plain with a gentle swell */
 .e-mid { top: calc(var(--hz) + 6vh); bottom: 0; }
 .e-mid svg { position: absolute; top: 0; left: 0; width: 100%; height: 3vh; display: block; }
@@ -176,11 +222,20 @@
   .e-sky, .earth { --road: clamp(64px, 19vh, 96px); --post: clamp(24px, 8vh, 40px); }
   .board__rig { --bw: min(58vw, 104vh, 560px); margin-left: 4vw; }
   .board__face { --plate-h: 46px; } /* the plate wraps to two rows here */
+  .e-ufo-layer { top: 8vh; right: 3vw; }
+  .e-ufo__ship { width: 64px; }
+  .e-ufo__banner { padding: 4px 15px 4px 9px; }
+  .e-ufo__banner-text { font-size: 14px; }
 }
 
 /* Portrait: a taller face; the photo breaks out at the top left, the name stacks beside it, the line runs below */
 @media (max-aspect-ratio: 9/10) {
   .e-sky, .earth { --road: clamp(84px, 13vh, 150px); --post: clamp(28px, 6vh, 64px); }
+  .e-ufo-layer { top: clamp(26px, 8.5vh, 88px); right: clamp(14px, 4.5vw, 32px); }
+  .e-ufo__ship { width: clamp(64px, 17vw, 86px); }
+  .e-ufo__rope { width: 18px; height: 18px; }
+  .e-ufo__banner { padding: 5px 16px 5px 10px; }
+  .e-ufo__banner-text { font-size: clamp(15px, 4.2vw, 19px); }
   .board__rig { --bw: min(calc(100vw - 40px), 560px); margin-inline: auto; }
   .board__face { grid-template-columns: 46% 1fr; grid-template-areas: '. copy' 'pitch pitch' 'plate plate'; --plate-h: max(44px, 9cqw); }
   .board__person { left: 2%; bottom: auto; top: 2cqw; width: 44%; aspect-ratio: 493 / 613;
@@ -215,5 +270,5 @@
 @media (prefers-reduced-motion: reduce) {
   .e-sky, .earth { transition: opacity 500ms; }
   .earth.out { opacity: 0; pointer-events: none; }
-  .board__cue-arrow { animation: none; }
+  .board__cue-arrow, .e-ufo__rig { animation: none; }
 }

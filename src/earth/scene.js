@@ -225,6 +225,74 @@ function limbMarkup() {
   return '<canvas class="e-clouds" aria-hidden="true"></canvas><canvas class="e-limb" aria-hidden="true"></canvas>';
 }
 
+function ufoMarkup() {
+  return `
+    <div class="e-ufo-layer e-layer" style="--k:.95">
+      <a class="e-ufo" href="https://blog.imamwahyudiz.my.id" aria-label="Visit my blog at blog.imamwahyudiz.my.id">
+        <span class="e-ufo__rig">
+          <svg class="e-ufo__ship" viewBox="0 0 120 62" shape-rendering="geometricPrecision" aria-hidden="true">
+            <defs>
+              <linearGradient id="ufo-beam-g" gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="60" y2="84">
+                <stop offset="0%" stop-color="#e8ffff" stop-opacity=".94"/>
+                <stop offset="30%" stop-color="#00f2fe" stop-opacity=".62"/>
+                <stop offset="68%" stop-color="#5cb4ff" stop-opacity=".22"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="ufo-core-g" gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="60" y2="76">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="38%" stop-color="#9efcff" stop-opacity=".48"/>
+                <stop offset="100%" stop-color="#00f2fe" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="ufo-dome" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e0ffff"/>
+                <stop offset="38%" stop-color="#38e8ff" stop-opacity=".82"/>
+                <stop offset="100%" stop-color="#14204a" stop-opacity=".95"/>
+              </linearGradient>
+              <linearGradient id="ufo-hull-top" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7c90cf"/>
+                <stop offset="45%" stop-color="#344078"/>
+                <stop offset="100%" stop-color="#181f47"/>
+              </linearGradient>
+              <linearGradient id="ufo-hull-bot" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e2756"/>
+                <stop offset="100%" stop-color="#0b0f26"/>
+              </linearGradient>
+            </defs>
+            <!-- Compact bright underside light cone -->
+            <polygon points="46,41 74,41 96,84 24,84" fill="url(#ufo-beam-g)"/>
+            <polygon points="51,41 69,41 79,76 41,76" fill="url(#ufo-core-g)"/>
+            <!-- Lower saucer belly -->
+            <ellipse cx="60" cy="36.5" rx="28" ry="6.5" fill="url(#ufo-hull-bot)" stroke="#3b4d8a" stroke-width="1.2"/>
+            <!-- Main saucer hull -->
+            <ellipse cx="60" cy="31" rx="46" ry="12" fill="url(#ufo-hull-top)" stroke="#a8c5ff" stroke-width="1.3"/>
+            <!-- Crisp equatorial rim line -->
+            <path d="M16 31 Q60 39 104 31" fill="none" stroke="rgba(196,220,255,.55)" stroke-width="1"/>
+            <!-- Cockpit collar -->
+            <ellipse cx="60" cy="26.5" rx="25" ry="5.5" fill="#101633" stroke="#00f2fe" stroke-width="1.1"/>
+            <!-- Glass dome -->
+            <path d="M36 26.5 C36 8.5, 84 8.5, 84 26.5 Z" fill="url(#ufo-dome)" stroke="#7df9ff" stroke-width="1.3"/>
+            <!-- Crisp glass specular highlights -->
+            <path d="M44 21 C46 13.5, 55 11.5, 63 12.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+            <circle cx="71" cy="15.5" r="1.5" fill="#ffffff" opacity=".85"/>
+            <!-- Bright underside emitter lens -->
+            <ellipse cx="60" cy="40.5" rx="13" ry="3.4" fill="#d8ffff" stroke="#00f2fe" stroke-width="1.2"/>
+            <ellipse cx="60" cy="40.5" rx="7.5" ry="1.8" fill="#ffffff"/>
+            <!-- Crisp neon rim LEDs -->
+            <g><circle cx="25" cy="31.5" r="3" fill="#00f2fe"/><circle cx="25" cy="31.5" r="1.3" fill="#ffffff"/></g>
+            <g><circle cx="42" cy="35" r="3.1" fill="#ffd28a"/><circle cx="42" cy="35" r="1.3" fill="#ffffff"/></g>
+            <g><circle cx="60" cy="36.2" r="3.2" fill="#00f2fe"/><circle cx="60" cy="36.2" r="1.4" fill="#ffffff"/></g>
+            <g><circle cx="78" cy="35" r="3.1" fill="#a855f7"/><circle cx="78" cy="35" r="1.3" fill="#ffffff"/></g>
+            <g><circle cx="95" cy="31.5" r="3" fill="#00f2fe"/><circle cx="95" cy="31.5" r="1.3" fill="#ffffff"/></g>
+          </svg>
+          <svg class="e-ufo__rope" viewBox="0 0 28 28" shape-rendering="geometricPrecision" aria-hidden="true">
+            <path d="M0 14 L28 4 M0 14 L28 24" stroke="#b8d0ff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span class="e-ufo__banner"><span class="e-ufo__banner-text">MY BLOG</span></span>
+        </span>
+      </a>
+    </div>`;
+}
+
 function markup() {
   const { name, occupation, location, tagline, photo, socials } = profile;
   const [first, ...rest] = name.split(' ');
@@ -235,6 +303,7 @@ function markup() {
     <div class="e-glow e-layer" style="--k:.5" aria-hidden="true"></div>
     ${limbMarkup()}
     <div class="e-far e-layer" style="--k:.55" aria-hidden="true">${skyline()}${trees()}<div class="e-far__plain"></div></div>
+    ${ufoMarkup()}
     <div class="e-mid e-layer" style="--k:.85" aria-hidden="true">
       <svg viewBox="0 0 1600 40" preserveAspectRatio="none"><path d="M0 30C300 8 600 36 900 18S1400 10 1600 24V40H0Z" fill="#14103a"/></svg><div class="e-mid__plain"></div>
     </div>
@@ -518,6 +587,26 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
   earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));
+
+  const ufo = earth.querySelector('.e-ufo');
+  if (ufo) {
+    let launching = false;
+    const resetUfo = () => { launching = false; ufo.classList.remove('is-launching'); };
+    addEventListener('pageshow', resetUfo);
+    ufo.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      if (launching) return;
+      launching = true;
+      const dest = ufo.href;
+      if (reduced) { location.assign(dest); return; }
+      let done = false;
+      const go = () => { if (done) return; done = true; location.assign(dest); };
+      ufo.classList.add('is-launching');
+      ufo.addEventListener('animationend', (ev) => { if (ev.target === ufo) go(); });
+      setTimeout(go, 1300);
+    });
+  }
 
   // Initial state: reports progress and tells the sky whether it starts interactive.
   asc.emit();
