@@ -225,6 +225,15 @@
   },
   "repos": [
     {
+      "name": "apachersa-blog",
+      "description": "my blog page",
+      "language": "Astro",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/apachersa-blog",
+      "pushedAt": "2026-12-11T11:33:30Z",
+      "isFork": false
+    },
+    {
       "name": "Bank-statement-converter",
       "description": "Aplikasi parser rekening koran perbankan Indonesia (Bank Mandiri, Bank Central Asia / BCA, Bank Rakyat Indonesia / BRI, dan Bank Syariah Indonesia / BSI) berbasis client-side untuk mengonversi data mutasi transaksi langsung ke format standar Odoo Bank Statement dan lembar kerja audit Excel.",
       "language": "JavaScript",
@@ -293,7 +302,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-10T03:07:22Z",
+      "pushedAt": "2026-12-11T12:19:12Z",
       "isFork": false
     },
     {
