@@ -302,7 +302,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-14T03:07:17Z",
+      "pushedAt": "2026-12-15T03:07:03Z",
       "isFork": false
     },
     {
@@ -349,15 +349,6 @@
       "url": "https://github.com/ImamWahyudiz/mcp-bugzilla",
       "pushedAt": "2026-11-07T06:27:55Z",
       "isFork": true
-    },
-    {
-      "name": "modeldrift",
-      "description": "Local-first ML Data Drift Detection Engine & CLI. Zero cloud dependencies.",
-      "language": "Python",
-      "stars": 0,
-      "url": "https://github.com/ImamWahyudiz/modeldrift",
-      "pushedAt": "2026-08-17T17:16:59Z",
-      "isFork": false
     },
     {
       "name": "myleaf",
@@ -430,6 +421,15 @@
       "url": "https://github.com/ImamWahyudiz/the-book-of-secret-knowledge",
       "pushedAt": "2024-11-19T14:00:38Z",
       "isFork": true
+    },
+    {
+      "name": "Trivault",
+      "description": "Air-gapped ESP32 exam attendance and access code distribution vault using 4-factor verification: diversified RFID MIFARE, per-card PIN challenge-response, X25519 3-move Commit Before Reveal over local Wi-Fi, and 8-bit screen to LDR optical SAS.",
+      "language": "C++",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/Trivault",
+      "pushedAt": "2026-12-15T11:30:52Z",
+      "isFork": false
     },
     {
       "name": "wireshark_profiles",
