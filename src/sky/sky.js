@@ -631,10 +631,12 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
   // While the camera is still rising (p < 1) the constellations are faint, shrunken silhouettes and the sky is inert.
   // From the ground they sit in a band at the top of the sky (above `clear`, the billboard's top edge in px),
   // then grow from there into their real layout positions as p goes to 1.
-  let prog = null, lastAsc = null, lastLabels = null, lastSk = -1, lastCstA = -1, lastLineA = -1;
+  let prog = null, lastAsc = null, lastLabels = null, lastSk = -1, lastCstA = -1, lastLineA = -1, lastStarA = -1, lastSkyTf = '';
   function applyProgress() {
     if (!prog) return;
-    const { st, p, clear } = prog, e = p * p * (3 - 2 * p);
+    const { st, p, clear } = prog;
+    // Hold constellations at distant scale while Earth & Moon/Sun are in view; zoom in once we reach outer space (p >= 0.78).
+    const z = Math.max(0, Math.min(1, (p - 0.78) / 0.22)), e = z * z * (3 - 2 * z);
     const top = 0.04 * H;
     // At least the top 30%: on tall portrait boards the lowest shapes may pass behind the billboard's top rather than collapse.
     const bottom = Math.max(0.3 * H, Math.min(0.4 * H, (clear ?? H) - 16));
@@ -644,22 +646,26 @@ export function mountSky(root, { renderSection, itemsFor, onDescend }) {
     if (asc !== lastAsc) { root.classList.toggle('ascending', asc); lastAsc = asc; }
     if (st.labelsOn !== lastLabels) { root.classList.toggle('labels-on', st.labelsOn); lastLabels = st.labelsOn; }
     if (st.constellationAlpha !== lastCstA) { svg.style.setProperty('--cst-a', st.constellationAlpha); lastCstA = st.constellationAlpha; }
-    if (st.lineAlpha !== lastLineA) { svg.style.setProperty('--cst-line', st.lineAlpha); lastLineA = st.lineAlpha; }
-    // Keep --sk subtle on Earth and settle it before p=1 so landing in the sky triggers zero SVG re-raster/blink.
-    const sk = p < 0.85 ? 1.15 : 1;
+    // On mobile (coarse), step --cst-line to avoid per-frame full-SVG re-rasterization while #sky scales.
+    const lineA = coarse ? (st.lineAlpha >= 0.9 ? 1 : 0.6) : st.lineAlpha;
+    if (lineA !== lastLineA) { svg.style.setProperty('--cst-line', coarse ? (st.lineAlpha >= 0.9 ? 1 : 0.6) : st.lineAlpha); lastLineA = lineA; }
+    // Keep --sk subtle on Earth and settle it right before the space zoom begins so landing triggers zero SVG re-raster/blink.
+    const sk = p < 0.78 ? 1.15 : 1;
     if (sk !== lastSk) {
       svg.style.setProperty('--sk', sk);
       lastSk = sk;
     }
     const climbing = p > 0 && p < 1;
     field.setPaused(climbing || !settled);
-    field.look(st.starAlpha, st.starAlpha);
+    if (st.starAlpha !== lastStarA) { field.look(st.starAlpha, st.starAlpha); lastStarA = st.starAlpha; }
     if (asc) {
       const tx = (W * 0.5) * (1 - k), ty = (1 - e) * ty0;
-      svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
+      const tf = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
+      if (tf !== lastSkyTf) { svg.style.transform = tf; lastSkyTf = tf; }
     } else if (!coarse || !current) {
       // Keep identity translate3d so #sky is never torn down/demoted from its GPU layer at p=1 (prevents 1-frame black blink).
-      svg.style.transform = 'translate3d(0, 0, 0)';
+      const tf = 'translate3d(0, 0, 0)';
+      if (tf !== lastSkyTf) { svg.style.transform = tf; lastSkyTf = tf; }
     }
   }
   const setProgress = (st, p, clear) => { prog = { st, p, clear }; applyProgress(); };

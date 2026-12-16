@@ -15,9 +15,11 @@
 }
 
 .e-sky { position: fixed; inset: 0; pointer-events: none; }
-.e-sky__dusk, .e-sky__night { position: absolute; inset: 0; will-change: opacity; }
+.e-sky__dusk, .e-sky__night, .e-sky__day { position: absolute; inset: 0; will-change: opacity; }
 .e-sky__dusk { background: linear-gradient(180deg, #070a22 0, #1a1a52 30vh, #5a3478 51vh, #b25a7a 60vh, #b25a7a); }
 .e-sky__night { background: linear-gradient(180deg, #04061a 0, #0a0b30 35vh, #1a1048 70vh, #2a1448 100%); }
+.e-sky__day { opacity: 0; background: linear-gradient(180deg, #1b6ed6 0, #4ca2f3 30vh, #8fd3ff 52vh, #d7f1ff 60vh, #d7f1ff); }
+.e-sky:not(.is-climbing) .e-sky__day { transition: opacity 650ms ease; }
 .e-sky, .earth { --hz: 60vh; --road: clamp(96px, 17vh, 180px); --post: clamp(56px, 13vh, 130px); --steel: #161c36; --rim: rgba(176, 194, 255, .34); }
 .e-sky[hidden], .earth[hidden] { display: none; }
 .earth.ground-gone .e-layer { visibility: hidden; }
@@ -39,18 +41,58 @@
 .e-far__plain { position: absolute; left: 0; right: 0; top: 21vh; bottom: 0;
   background: linear-gradient(#3a2c63 0, #2a2258 1.4vh, #1c1745 40%, #14103a); }
 
-/* UFO towing a "MY BLOG" banner above the skyline on the upper right */
-.e-ufo-layer { left: auto; top: clamp(50px, 14vh, 160px); right: clamp(20px, 6vw, 110px); pointer-events: none; }
-.e-ufo { display: inline-block; pointer-events: auto; cursor: pointer; text-decoration: none; }
-.e-ufo:focus-visible { outline: none; }
-.e-ufo:focus-visible .e-ufo__banner { box-shadow: 0 0 0 2px #e8f1ff, 0 0 0 5px rgba(0, 242, 254, .45); }
-.e-ufo__rig { display: flex; align-items: center;
-  animation: e-ufo-hover 4.2s ease-in-out infinite; }
-.earth.ground-gone .e-ufo__rig { animation-play-state: paused; }
-.e-ufo:hover .e-ufo__ship { transform: scale(1.05); }
+/* Full round Moon (night) / Sun (day) tucked off top-left corner; glides to bottom-left and exits with planet limb */
+.e-celestial-layer { --orb: clamp(144px, 16vw, 212px); position: absolute; top: calc(var(--orb) * -.43); left: calc(var(--orb) * -.43);
+  width: var(--orb); height: var(--orb); pointer-events: none; will-change: transform, opacity; contain: strict; }
+.e-celestial { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none;
+  cursor: pointer; pointer-events: auto; }
+.e-celestial:focus-visible { outline: none; }
+.e-celestial:focus-visible .e-celestial__svg { filter: drop-shadow(0 0 8px #00f2fe); }
+.e-celestial__svg { display: block; width: 100%; height: 100%; transition: transform 240ms ease; }
+.e-celestial:hover .e-celestial__svg { transform: scale(1.05); }
+.e-celestial__moon, .e-celestial__sun { transform-origin: 100px 100px; transition: opacity 500ms ease, transform 500ms ease; }
+.e-celestial__sun { opacity: 0; transform: scale(.72) rotate(-25deg); }
+.earth.is-day .e-celestial__moon { opacity: 0; transform: scale(.72) rotate(25deg); }
+.earth.is-day .e-celestial__sun { opacity: 1; transform: scale(1) rotate(0deg); }
+
+/* Daytime clouds (0-2 random per visit): hidden & paused at night or during ascent */
+.e-day-clouds { top: 0; height: 42vh; pointer-events: none; contain: layout style paint; }
+.earth:not(.is-day) .e-day-clouds { visibility: hidden; }
+.e-dcloud { position: absolute; opacity: 0; transition: opacity 650ms ease; }
+.earth.is-day .e-dcloud { opacity: 1; }
+.e-dcloud svg { display: block; width: 100%; height: auto; }
+.e-dcloud__top { fill: rgba(255, 255, 255, .9); }
+.e-dcloud__bot { fill: rgba(164, 204, 234, .54); }
+.e-dcloud--1 { top: 8vh; left: 19vw; width: clamp(110px, 14vw, 200px); animation: e-cloud-drift 34s ease-in-out infinite; }
+.e-dcloud--2 { top: 18vh; left: 46vw; width: clamp(92px, 11vw, 165px); animation: e-cloud-drift 42s ease-in-out -14s infinite; }
+.earth.is-day .e-dcloud--2 { opacity: .86; }
+.e-dcloud--3 { top: 11vh; left: 64vw; width: clamp(82px, 9.5vw, 145px); animation: e-cloud-drift 38s ease-in-out -22s infinite; }
+.earth:not(.is-day) .e-dcloud, .earth.is-climbing .e-dcloud, .earth.ground-gone .e-dcloud { animation-play-state: paused; }
+@keyframes e-cloud-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(28px, 0, 0); }
+}
+
+/* UFO (night) & Hot Air Balloon (day) towing "MY BLOG" above the skyline on the upper right */
+.e-ufo-layer { display: grid; align-items: center; justify-items: end;
+  left: auto; top: clamp(50px, 14vh, 160px); right: clamp(20px, 6vw, 110px); pointer-events: none; }
+.e-ufo, .e-balloon { grid-area: 1 / 1; display: inline-block; pointer-events: auto; cursor: pointer; text-decoration: none; }
+.e-ufo.is-hidden, .e-balloon.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.e-ufo:focus-visible, .e-balloon:focus-visible { outline: none; }
+.e-ufo:focus-visible .e-ufo__banner, .e-balloon:focus-visible .e-balloon__banner { box-shadow: 0 0 0 2px #e8f1ff, 0 0 0 5px rgba(0, 242, 254, .45); }
+.e-ufo__rig, .e-balloon__rig { display: flex; align-items: center; animation: e-ufo-hover 4.2s ease-in-out infinite; }
+.earth.is-climbing .e-ufo__rig, .earth.is-climbing .e-balloon__rig, .earth.is-climbing .board__cue-arrow,
+.earth.ground-gone .e-ufo__rig, .earth.ground-gone .e-balloon__rig,
+.e-ufo.is-hidden .e-ufo__rig, .e-balloon.is-hidden .e-balloon__rig { animation-play-state: paused; }
+.e-ufo:hover .e-ufo__ship, .e-balloon:hover .e-balloon__ship { transform: scale(1.05); }
 .e-ufo:hover .e-ufo__banner { border-color: #00f2fe; box-shadow: 0 4px 16px rgba(0, 0, 0, .55), 0 0 14px rgba(0, 242, 254, .35); }
+.e-balloon:hover .e-balloon__banner { border-color: #ffd55a; box-shadow: 0 4px 16px rgba(15, 35, 70, .32); }
 .e-ufo__ship { display: block; flex: none; width: clamp(78px, 7.6vw, 108px); height: auto;
   margin-right: -8px; z-index: 2; overflow: visible; transition: transform 220ms ease; }
+.e-balloon__ship { display: block; flex: none; width: clamp(56px, 5.4vw, 76px); height: auto;
+  margin-right: -6px; z-index: 2; overflow: visible; transition: transform 220ms ease; }
+.e-balloon__body { transform-origin: 44px 75px; }
+.e-balloon__leak { opacity: 0; }
 .e-ufo__rope { width: clamp(20px, 2vw, 28px); height: clamp(22px, 2.2vw, 28px); flex: none; margin-right: -1px; z-index: 1; }
 .e-ufo__banner { position: relative; display: inline-flex; align-items: center;
   padding: 6px 20px 6px 12px;
@@ -61,6 +103,9 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
   box-shadow: 0 4px 14px rgba(0, 0, 0, .55);
   transition: border-color 220ms ease, box-shadow 220ms ease; }
+.e-balloon__banner { border-color: rgba(255, 213, 90, .85); border-left-color: #fff6c2;
+  background: linear-gradient(105deg, #1b3668, #28508c 62%, #1d4478);
+  box-shadow: 0 4px 14px rgba(15, 35, 70, .3); }
 .e-ufo__banner-text { color: #f2f8ff; white-space: nowrap;
   font: 800 clamp(16px, 1.65vw, 23px) / 1 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   letter-spacing: .1em; text-transform: uppercase;
@@ -68,11 +113,24 @@
 
 .e-ufo.is-launching { pointer-events: none; will-change: transform, opacity;
   animation: e-ufo-launch 1.2s cubic-bezier(.32, 0, .2, 1) forwards; }
-.e-ufo.is-launching .e-ufo__rig { animation-play-state: paused; }
+.e-ufo.is-entering { pointer-events: none; will-change: transform, opacity;
+  animation: e-ufo-enter .9s cubic-bezier(.22, 1, .36, 1) forwards; }
+.e-balloon.is-entering { pointer-events: none; will-change: transform, opacity;
+  animation: e-balloon-enter .95s cubic-bezier(.22, 1, .36, 1) forwards; }
+.e-balloon.is-deflating { pointer-events: none; will-change: transform, opacity;
+  animation: e-balloon-wild 1.25s cubic-bezier(.28, .05, .25, 1) forwards; }
+.e-balloon.is-deflating .e-balloon__body { animation: e-balloon-meleot 1.25s linear forwards; }
+.e-balloon.is-deflating .e-balloon__leak { opacity: 1; animation: e-balloon-leak .18s linear infinite; }
+.e-ufo.is-launching .e-ufo__rig, .e-ufo.is-entering .e-ufo__rig,
+.e-balloon.is-entering .e-balloon__rig, .e-balloon.is-deflating .e-balloon__rig { animation-play-state: paused; }
 
 @keyframes e-ufo-hover {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -7px, 0); }
+}
+@keyframes e-ufo-enter {
+  0% { transform: translate3d(-46vw, -16vh, 0) rotate(-12deg) scale(.65); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
 }
 @keyframes e-ufo-launch {
   0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
@@ -84,6 +142,59 @@
   74% { transform: translate3d(-58vw, -26vh, 0) rotate(-18deg) scale(.72); opacity: 1; }
   100% { transform: translate3d(-120vw, -48vh, 0) rotate(-22deg) scale(.35); opacity: 0; }
 }
+@keyframes e-balloon-enter {
+  0% { transform: translate3d(40vw, 12px, 0) rotate(6deg); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+}
+@keyframes e-balloon-meleot {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  14% { transform: scale(.86, 1.12) skewX(15deg); }
+  28% { transform: scale(.74, 1.16) skewX(-20deg); }
+  46% { transform: scale(.6, 1.12) skewX(24deg); }
+  66% { transform: scale(.46, .96) skewX(-26deg); }
+  85% { transform: scale(.34, .8) skewX(18deg); }
+  100% { transform: scale(.24, .62) skewX(-14deg); }
+}
+@keyframes e-balloon-leak {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: .95; }
+  50% { transform: translateY(4px) scaleY(1.22); opacity: .55; }
+}
+@keyframes e-balloon-wild {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  12% { transform: translate3d(-24px, 18px, 0) rotate(-26deg) scale(.98); opacity: 1; }
+  26% { transform: translate3d(38px, -28px, 0) rotate(34deg) scale(.94); opacity: 1; }
+  42% { transform: translate3d(-11vw, 22px, 0) rotate(-48deg) scale(.88); opacity: 1; }
+  58% { transform: translate3d(-22vw, -16vh, 0) rotate(28deg) scale(.78); opacity: 1; }
+  76% { transform: translate3d(-52vw, 4vh, 0) rotate(-65deg) scale(.62); opacity: .95; }
+  100% { transform: translate3d(-105vw, -46vh, 0) rotate(-135deg) scale(.35); opacity: 0; }
+}
+
+/* Daytime Earth palette (pure CSS fill/background/opacity transitions, zero filter jank) */
+.earth.is-day .e-glow { background: linear-gradient(to top, rgba(255, 246, 214, .65), rgba(180, 232, 255, .28) 45%, transparent); }
+.earth.is-day .e-glow::after { background: linear-gradient(90deg, transparent, rgba(255, 248, 224, .75) 20%, rgba(255, 255, 255, .9) 50%, rgba(255, 248, 224, .75) 80%, transparent); }
+.earth.is-day .e-merapi { fill: url(#merapi-day-g); }
+.earth.is-day .e-ridge { fill: #527d9e; }
+.earth.is-day .e-buildings { fill: #355873; }
+.earth.is-day .e-windows { opacity: 0; }
+.earth.is-day .e-trees g { fill: #2b594f; }
+.earth.is-day .e-far__plain { background: linear-gradient(#5a87a6 0, #487594 1.4vh, #3a647f 40%, #2d5169); }
+.earth.is-day .e-mid path { fill: #294c57; }
+.earth.is-day .e-mid__plain { background: linear-gradient(#294c57, #1d3942); }
+.earth.is-day .e-road { border-top-color: rgba(220, 238, 255, .35);
+  background:
+    linear-gradient(rgba(255, 255, 255, .42), rgba(255, 255, 255, .42)) 0 12% / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, rgba(250, 214, 102, .8) 0 40px, transparent 40px 92px) 0 calc(50% - 1px) / 100% 3px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .34), rgba(255, 255, 255, .34)) 0 94% / 100% 2px no-repeat,
+    linear-gradient(#2d3748, #1e2533); }
+.earth.is-day .e-road::before { background: linear-gradient(transparent, rgba(16, 36, 44, .58)); }
+.earth.is-day .board__base::after { content: ''; position: absolute; left: 6%; right: -6%; bottom: 6px; height: 22px;
+  border-radius: 50%; transform: skewX(24deg);
+  background: radial-gradient(ellipse at center, rgba(10, 26, 34, .62), rgba(10, 26, 34, .28) 58%, transparent 80%); }
+.earth.is-day .board__beams, .earth.is-day .board__grade { opacity: 0; }
+.earth.is-day .car::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 1px; height: 6px;
+  border-radius: 50%; background: rgba(8, 14, 22, .46); z-index: -1; }
+.earth.is-day .car path[fill="url(#car-cone)"], .earth.is-day .car circle[fill="url(#car-tail)"] { opacity: 0; }
 
 /* Mid: nearer, darker plain with a gentle swell */
 .e-mid { top: calc(var(--hz) + 6vh); bottom: 0; }
@@ -211,7 +322,7 @@
   background: repeating-linear-gradient(180deg, transparent 0 1.6cqw, #1e2645 1.6cqw calc(1.6cqw + max(1.5px, .28cqw))); }
 
 /* Pre-baked atmosphere & planet limb layers (drawn once on resize; moved purely via GPU transform + opacity) */
-.e-clouds, .e-limb { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; opacity: 0;
+.e-clouds, .e-limb { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; opacity: 0; visibility: hidden;
   transform-origin: 50% 0; will-change: transform, opacity; contain: strict; }
 
 @media (max-width: 900px) and (min-aspect-ratio: 9/10) {
@@ -224,6 +335,7 @@
   .board__face { --plate-h: 46px; } /* the plate wraps to two rows here */
   .e-ufo-layer { top: 8vh; right: 3vw; }
   .e-ufo__ship { width: 64px; }
+  .e-balloon__ship { width: 46px; }
   .e-ufo__banner { padding: 4px 15px 4px 9px; }
   .e-ufo__banner-text { font-size: 14px; }
 }
@@ -231,8 +343,10 @@
 /* Portrait: a taller face; the photo breaks out at the top left, the name stacks beside it, the line runs below */
 @media (max-aspect-ratio: 9/10) {
   .e-sky, .earth { --road: clamp(84px, 13vh, 150px); --post: clamp(28px, 6vh, 64px); }
+  .e-celestial-layer { --orb: clamp(126px, 34vw, 180px); }
   .e-ufo-layer { top: clamp(26px, 8.5vh, 88px); right: clamp(14px, 4.5vw, 32px); }
   .e-ufo__ship { width: clamp(64px, 17vw, 86px); }
+  .e-balloon__ship { width: clamp(46px, 12vw, 62px); }
   .e-ufo__rope { width: 18px; height: 18px; }
   .e-ufo__banner { padding: 5px 16px 5px 10px; }
   .e-ufo__banner-text { font-size: clamp(15px, 4.2vw, 19px); }
@@ -270,5 +384,5 @@
 @media (prefers-reduced-motion: reduce) {
   .e-sky, .earth { transition: opacity 500ms; }
   .earth.out { opacity: 0; pointer-events: none; }
-  .board__cue-arrow, .e-ufo__rig { animation: none; }
+  .board__cue-arrow, .e-ufo__rig, .e-balloon__rig, .e-dcloud { animation: none; }
 }

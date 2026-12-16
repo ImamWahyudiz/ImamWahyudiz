@@ -32,7 +32,7 @@ function stopsAt(p) {
 const LIMB_IN = 0.4; // the limb never shows while any ground layer does
 export function ascentState(input) {
   const p = clamp(Number.isFinite(input) ? input : 0);
-  const exit = smooth(clamp((p - 0.75) / 0.25));
+  const limbDrop = clamp((p - LIMB_IN) / (1 - LIMB_IN));
   const limbIn = smooth(clamp((p - LIMB_IN) / 0.15));
   // Horizon stays nearly flat until the limb actually appears, then bends smoothly into a planetary curve.
   const curve = 0.033 + 0.047 * smooth(clamp(p / LIMB_IN)) + 0.78 * Math.pow(smooth(clamp((p - LIMB_IN) / 0.48)), 1.35);
@@ -45,7 +45,7 @@ export function ascentState(input) {
     atmoVeil: smooth(clamp((p - 0.2) / 0.2)) * (1 - smooth(clamp((p - 0.44) / 0.18))), // stratospheric horizon scatter bridging dusk to orbital limb
     glow: 1 - smooth(clamp(p / 0.4)), // orange horizon band
     farAlpha: 1 - smooth(clamp((p - 0.1) / (LIMB_IN - 0.1))), // flat far plain and skyline fade before the limb arrives
-    limbY: 0.6 + 0.06 * smooth(clamp(p / LIMB_IN)) + 0.29 * smooth(clamp((p - LIMB_IN) / 0.4)) + 0.35 * exit, // apex, fraction of vh
+    limbY: 0.6 + 0.06 * smooth(clamp(p / LIMB_IN)) + 0.64 * Math.pow(limbDrop, 1.35), // single continuous drop, no mid-exit stall
     limbR: Math.min(30, 1 / curve), // curvature radius in viewport widths
     limbAlpha: limbIn * (1 - smooth(clamp((p - 0.9) / 0.1))),
     limbGlow: limbIn * (1 - smooth(clamp((p - 0.8) / 0.2))),

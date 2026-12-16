@@ -96,7 +96,8 @@ function tuguJogja(cx) {
     `<rect x="${cx - 12.5}" y="167.8" width="25" height="2" rx=".4" opacity=".8"/>`,
     `<rect x="${cx - 6}" y="177" width="12" height="10" rx=".6" fill="none" stroke="#ffd28a" stroke-width="1.4" opacity=".8"/>`,
   ].join('');
-  return { shape, win };
+  const wrap = (inner) => `<g transform="translate(${cx} 220) scale(.52) translate(${-cx} -220)">${inner}</g>`;
+  return { shape: wrap(shape), win: wrap(win) };
 }
 
 function skyline() {
@@ -137,11 +138,16 @@ function skyline() {
         <stop offset=".65" stop-color="#2c2159" stop-opacity=".94"/>
         <stop offset="1" stop-color="#241d54"/>
       </linearGradient>
+      <linearGradient id="merapi-day-g" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#6a9bc3" stop-opacity=".88"/>
+        <stop offset=".65" stop-color="#4e80aa" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#3f6e96"/>
+      </linearGradient>
     </defs>
-    <path d="${merapi}" fill="url(#merapi-g)"/>
-    <path d="${ridge}" fill="#2b2158" opacity=".68"/>
-    <g fill="#20194b">${out}</g>
-    <g fill="#ffd28a" opacity=".78">${win}</g>
+    <path class="e-merapi" d="${merapi}" fill="url(#merapi-g)"/>
+    <path class="e-ridge" d="${ridge}" fill="#2b2158" opacity=".68"/>
+    <g class="e-buildings" fill="#20194b">${out}</g>
+    <g class="e-windows" fill="#ffd28a" opacity=".78">${win}</g>
   </svg>`;
 }
 
@@ -225,6 +231,60 @@ function limbMarkup() {
   return '<canvas class="e-clouds" aria-hidden="true"></canvas><canvas class="e-limb" aria-hidden="true"></canvas>';
 }
 
+function celestialMarkup() {
+  return `
+    <div class="e-celestial-layer">
+      <button class="e-celestial" type="button" aria-label="Switch to daytime" aria-pressed="false">
+        <svg class="e-celestial__svg" viewBox="0 0 200 200" shape-rendering="geometricPrecision" aria-hidden="true">
+          <defs>
+            <radialGradient id="moon-g" cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#dce7ff"/>
+              <stop offset="100%" stop-color="#9cb4e6"/>
+            </radialGradient>
+            <radialGradient id="moon-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="52%" stop-color="#cfe2ff" stop-opacity=".38"/>
+              <stop offset="100%" stop-color="#8ab4ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sun-g" cx="38%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#fffbe0"/>
+              <stop offset="52%" stop-color="#ffd55a"/>
+              <stop offset="100%" stop-color="#ff9933"/>
+            </radialGradient>
+            <radialGradient id="sun-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="48%" stop-color="#ffe07d" stop-opacity=".5"/>
+              <stop offset="100%" stop-color="#ffae42" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g class="e-celestial__moon">
+            <circle cx="100" cy="100" r="98" fill="url(#moon-halo)"/>
+            <circle cx="100" cy="100" r="60" fill="url(#moon-g)" stroke="#eef4ff" stroke-width="1.2"/>
+            <circle cx="120" cy="110" r="7.5" fill="#b7c8eb" opacity=".55"/>
+            <circle cx="106" cy="132" r="5.5" fill="#b7c8eb" opacity=".5"/>
+            <circle cx="136" cy="126" r="4.2" fill="#b7c8eb" opacity=".45"/>
+            <circle cx="80" cy="84" r="6.2" fill="#b7c8eb" opacity=".45"/>
+            <circle cx="128" cy="78" r="4.5" fill="#b7c8eb" opacity=".4"/>
+          </g>
+          <g class="e-celestial__sun">
+            <circle cx="100" cy="100" r="98" fill="url(#sun-halo)"/>
+            <circle cx="100" cy="100" r="58" fill="url(#sun-g)" stroke="#fff6c2" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </button>
+    </div>`;
+}
+
+function dayCloudsMarkup() {
+  // Randomize cloud cover per visit: 0 (clear), 1, or 2 clouds from 3 sky slots.
+  const slots = [1, 2, 3].sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * 3));
+  if (!slots.length) return '';
+  const cloud = `<svg viewBox="0 -14 180 78" aria-hidden="true">
+    <path class="e-dcloud__top" d="M24 54 H152 A18 18 0 0 0 150 20 A24 24 0 0 0 108 10 A28 28 0 0 0 56 18 A20 20 0 0 0 24 54 Z"/>
+    <path class="e-dcloud__bot" d="M24 54 H152 A18 18 0 0 0 165 42 C142 48, 48 48, 17 42 A20 20 0 0 0 24 54 Z"/>
+  </svg>`;
+  return `<div class="e-day-clouds e-layer" style="--k:.52" aria-hidden="true">${slots.map((n) => `<div class="e-dcloud e-dcloud--${n}">${cloud}</div>`).join('')}</div>`;
+}
+
 function ufoMarkup() {
   return `
     <div class="e-ufo-layer e-layer" style="--k:.95">
@@ -290,6 +350,55 @@ function ufoMarkup() {
           <span class="e-ufo__banner"><span class="e-ufo__banner-text">MY BLOG</span></span>
         </span>
       </a>
+      <a class="e-balloon is-hidden" href="https://blog.imamwahyudiz.my.id" aria-label="Visit my blog at blog.imamwahyudiz.my.id" tabindex="-1">
+        <span class="e-balloon__rig">
+          <svg class="e-balloon__ship" viewBox="0 0 88 104" shape-rendering="geometricPrecision" aria-hidden="true">
+            <defs>
+              <linearGradient id="bal-red" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff7e79"/>
+                <stop offset="55%" stop-color="#f24444"/>
+                <stop offset="100%" stop-color="#b81d38"/>
+              </linearGradient>
+              <linearGradient id="bal-gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff099"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+              <linearGradient id="bal-cyan" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7ef2ff"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <!-- Escaping air jet shown only while deflating -->
+            <g class="e-balloon__leak" stroke="#ffffff" stroke-linecap="round" fill="none">
+              <path d="M44 77 C40 86, 48 92, 42 101" stroke-width="2.4" opacity=".92"/>
+              <path d="M39 78 C31 85, 34 93, 27 99" stroke-width="1.8" opacity=".78"/>
+              <path d="M49 78 C57 85, 54 93, 61 99" stroke-width="1.8" opacity=".78"/>
+              <circle cx="34" cy="94" r="3" fill="#e0f7ff" stroke="none" opacity=".8"/>
+              <circle cx="54" cy="92" r="2.6" fill="#ffffff" stroke="none" opacity=".8"/>
+            </g>
+            <!-- Envelope (deforms / meleot during deflate) -->
+            <g class="e-balloon__body">
+              <path d="M44 6 C21 6, 10 23, 12 43 C14 58, 30 68, 37 74 L51 74 C58 68, 74 58, 76 43 C78 23, 67 6, 44 6 Z" fill="url(#bal-red)" stroke="#9e1b32" stroke-width="1.3"/>
+              <path d="M44 6 C30 8, 24 24, 25 43 C26 57, 35 67, 40 74 L48 74 C53 67, 62 57, 63 43 C64 24, 58 8, 44 6 Z" fill="url(#bal-gold)"/>
+              <path d="M44 6 C37 10, 35 25, 36 43 C37 56, 41 66, 42 74 L46 74 C47 66, 51 56, 52 43 C53 25, 51 10, 44 6 Z" fill="url(#bal-cyan)"/>
+              <!-- Specular highlight -->
+              <path d="M22 25 C24 16, 30 12, 36 11" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".78"/>
+              <!-- Neck collar / knot -->
+              <rect x="36" y="73" width="16" height="4.5" rx="2" fill="#9e1b32"/>
+            </g>
+            <!-- Basket ropes & basket -->
+            <g class="e-balloon__basket">
+              <path d="M38 77.5 L39 87 M50 77.5 L49 87" stroke="#5b3a24" stroke-width="1.3"/>
+              <rect x="36" y="87" width="16" height="10" rx="2.2" fill="#8b5a2b" stroke="#4a2c12" stroke-width="1.2"/>
+              <line x1="36" y1="91" x2="52" y2="91" stroke="#c88d52" stroke-width="1"/>
+            </g>
+          </svg>
+          <svg class="e-ufo__rope e-balloon__rope" viewBox="0 0 28 28" shape-rendering="geometricPrecision" aria-hidden="true">
+            <path d="M0 14 L28 4 M0 14 L28 24" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span class="e-ufo__banner e-balloon__banner"><span class="e-ufo__banner-text">MY BLOG</span></span>
+        </span>
+      </a>
     </div>`;
 }
 
@@ -301,6 +410,8 @@ function markup() {
   const mask = esc(`-webkit-mask-image:${u};mask-image:${u}`);
   return `
     <div class="e-glow e-layer" style="--k:.5" aria-hidden="true"></div>
+    ${dayCloudsMarkup()}
+    ${celestialMarkup()}
     ${limbMarkup()}
     <div class="e-far e-layer" style="--k:.55" aria-hidden="true">${skyline()}${trees()}<div class="e-far__plain"></div></div>
     ${ufoMarkup()}
@@ -337,8 +448,9 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   const sky = document.createElement('div');
   sky.className = 'e-sky';
   sky.setAttribute('aria-hidden', 'true');
-  sky.innerHTML = '<div class="e-sky__night"></div><div class="e-sky__dusk"></div>';
-  const skyNight = sky.firstElementChild, skyDusk = sky.lastElementChild;
+  sky.innerHTML = '<div class="e-sky__night"></div><div class="e-sky__dusk"></div><div class="e-sky__day"></div>';
+  const [skyNight, skyDusk, skyDay] = sky.children;
+  let isDay = false, lastClimbing = null, lastDuskA = -1, lastNightA = -1, lastDayA = -1;
   const earth = document.createElement('div');
   earth.className = 'earth';
   earth.innerHTML = markup();
@@ -359,21 +471,22 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   const layers = [...earth.querySelectorAll('.e-layer')];
   const glowEl = earth.querySelector('.e-glow');
   const farEl = earth.querySelector('.e-far');
+  const celEl = earth.querySelector('.e-celestial-layer');
   const gaLayers = layers.filter((el) => el !== glowEl && el !== farEl);
   // Pre-rendered radial sprites used once on resize to bake static GPU layers (zero canvas redraws during ascent!).
   const cloudLowerSprite = makeSprite(128, [[0, 'rgba(132, 86, 152, 1)'], [0.55, 'rgba(68, 48, 118, 0.5)'], [1, 'rgba(36, 26, 78, 0)']]);
   const cloudUpperSprite = makeSprite(128, [[0, 'rgba(116, 168, 240, 1)'], [0.5, 'rgba(62, 98, 176, 0.45)'], [1, 'rgba(42, 64, 130, 0)']]);
   const flareSprite = makeSprite(128, [[0, '#fff6e0'], [0.12, 'rgba(255, 213, 154, 0.9)'], [0.4, 'rgba(255, 157, 92, 0.35)'], [1, 'rgba(255, 122, 89, 0)']]);
-  let lw = 0, lh = 0, limbPad = 0, limbOn = false, cloudsOn = false, lastInert = null, lastCars = null, lastGone = null;
-  let lastG = -1, lastGlow = -1, lastFar = -1, lastGa = -1;
+  let lw = 0, lh = 0, limbPad = 0, edgeDrop = 0, limbOn = false, cloudsOn = false, lastInert = null, lastCars = null, lastGone = null;
+  let lastG = -1, lastGlow = -1, lastFar = -1, lastGa = -1, lastCelY = -1, lastCelA = -1;
   let hideT = 0;
 
   // Bake both the atmospheric cloud deck and the curved planet limb ONCE on mount/resize.
   // During Earth <-> Sky transitions, they move purely with GPU transform + opacity (0ms canvas work per frame).
   function bakeAtmosphere() {
     lw = innerWidth; lh = innerHeight;
-    const maxW = coarse ? 480 : 1080;
-    const sc = Math.min(coarse ? 0.85 : 1, maxW / Math.max(1, lw));
+    const maxW = coarse ? 360 : 1080;
+    const sc = Math.min(coarse ? 0.68 : 1, maxW / Math.max(1, lw));
 
     // 1. Pre-bake atmospheric cloud deck + stratospheric horizon veil (taller than viewport so it sweeps smoothly down)
     const ch = Math.round(lh * 1.45);
@@ -409,6 +522,7 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     lctx.clearRect(0, 0, lw, limbH);
 
     const W = lw, H = lh, R = Math.min(1.55 * W, 2400), cx = W / 2, top = limbPad, cy = top + R;
+    edgeDrop = R * (1 - Math.cos((0.5 * W) / R));
     const at = (sw, d) => { const a = (sw * W) / R; return { x: cx + (R - d) * Math.sin(a), y: cy - (R - d) * Math.cos(a), rad: a }; };
     const span = Math.min(Math.PI, Math.asin(Math.min(1, (W * 0.85) / R)) + 0.18);
     const a0 = -Math.PI / 2 - span, a1 = -Math.PI / 2 + span;
@@ -477,9 +591,9 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     // 1. Cloud deck & stratospheric veil: pure GPU translate3d + opacity
     const ca = Math.max(s.cloudAlpha, s.atmoVeil);
     if (ca <= 0.004) {
-      if (cloudsOn) { cloudsEl.style.opacity = '0'; cloudsOn = false; }
+      if (cloudsOn) { cloudsEl.style.opacity = '0'; cloudsEl.style.visibility = 'hidden'; cloudsOn = false; }
     } else {
-      cloudsOn = true;
+      if (!cloudsOn) { cloudsEl.style.visibility = 'visible'; cloudsOn = true; }
       const cy = (-0.55 + s.cloudY * 0.95) * lh;
       cloudsEl.style.opacity = ca;
       cloudsEl.style.transform = `translate3d(0, ${cy}px, 0)`;
@@ -487,16 +601,17 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
 
     // 2. Planet limb: pure GPU translate3d + vertical scale (flatter curve at handoff -> full sphere arc in orbit)
     if (s.limbAlpha <= 0.004) {
-      if (limbOn) { limb.style.opacity = '0'; limbOn = false; }
+      if (limbOn) { limb.style.opacity = '0'; limb.style.visibility = 'hidden'; limbOn = false; }
     } else {
-      limbOn = true;
+      if (!limbOn) { limb.style.visibility = 'visible'; limbOn = true; }
       // Map limbR (12.5 -> 1.16) smoothly into a GPU scaleY (0.42 -> 1.0) & scaleX (1.18 -> 1.0) so the horizon visibly bends with zero canvas redraws!
       const bend = Math.min(1, Math.max(0, 1.55 / Math.max(1.16, s.limbR)));
       const sy = 0.42 + 0.58 * bend;
       const sx = 1.18 - 0.18 * bend;
       const ty = s.limbY * lh - limbPad * sy;
       limb.style.opacity = s.limbAlpha;
-      limb.style.transform = `translate3d(0, ${ty}px, 0) scale(${sx}, ${sy})`;
+      // Mirror horizontally in Day mode so the sunlight flare sits on the left limb beside the Sun.
+      limb.style.transform = `translate3d(0, ${ty}px, 0) scale(${isDay ? -sx : sx}, ${sy})`;
     }
   }
 
@@ -509,16 +624,33 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
       if (reduced || clear === innerHeight) measure();
     }
     // Crossfade static pre-composited sky layers using opacity only (no full-screen gradient repaint per frame).
+    const climbing = p > 0;
+    if (climbing !== lastClimbing) {
+      sky.classList.toggle('is-climbing', climbing);
+      earth.classList.toggle('is-climbing', climbing);
+      lastClimbing = climbing;
+    }
     if (reduced) {
       sky.style.opacity = p >= 1 ? 0 : 1;
       skyDusk.style.opacity = 1;
       skyNight.style.opacity = 0;
+      skyDay.style.opacity = isDay ? 1 : 0;
     } else {
       const duskA = Math.max(0, 1 - p / 0.45);
       const nightA = Math.max(0, 1 - Math.max(0, (p - 0.35) / 0.6));
-      sky.style.opacity = 1;
-      skyDusk.style.opacity = duskA;
-      skyNight.style.opacity = nightA;
+      const dayA = isDay ? duskA : 0;
+      if (duskA !== lastDuskA) {
+        skyDusk.style.opacity = duskA;
+        skyDusk.style.visibility = duskA > 0.004 ? 'visible' : 'hidden';
+        lastDuskA = duskA;
+      }
+      if (nightA !== lastNightA) { skyNight.style.opacity = nightA; lastNightA = nightA; }
+      if (dayA !== lastDayA) {
+        skyDay.style.opacity = dayA;
+        if (climbing) skyDay.style.visibility = dayA > 0.004 ? 'visible' : 'hidden';
+        else skyDay.style.visibility = 'visible';
+        lastDayA = dayA;
+      }
     }
     const gVal = reduced ? 0 : s.groundY;
     const gaVal = reduced ? 1 : s.groundAlpha;
@@ -536,12 +668,32 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
     if (reduced) {
       if (limbOn) { limb.style.opacity = '0'; limbOn = false; }
       if (cloudsOn) { cloudsEl.style.opacity = '0'; cloudsOn = false; }
+      if (celEl && lastCelY !== 0) { celEl.style.transform = 'translate3d(0, 0, 0)'; lastCelY = 0; }
+      if (celEl && lastCelA !== 1) { celEl.style.opacity = '1'; lastCelA = 1; }
     } else {
       updateAtmosphere(s);
+      // Moon/Sun locks 1:1 to the exact left-edge Y of the curved Earth limb and fades out with it.
+      if (celEl) {
+        const bend = Math.min(1, Math.max(0, 1.55 / Math.max(1.16, s.limbR)));
+        const sy = 0.42 + 0.58 * bend;
+        const leftLimbY = s.limbY * lh + edgeDrop * sy;
+        const t = Math.min(1, p / 0.4);
+        const celY = t * t * (3 - 2 * t) * (leftLimbY - Math.max(0.2 * lh, 135));
+        const celA = p <= 0.85 ? 1 : s.limbAlpha;
+        if (celY !== lastCelY) { celEl.style.transform = `translate3d(0, ${celY}px, 0)`; lastCelY = celY; }
+        if (celA !== lastCelA) { celEl.style.opacity = celA; lastCelA = celA; }
+      }
     }
     const carsOn = p < 0.4;
     if (carsOn !== lastCars) { cars.setActive(carsOn); lastCars = carsOn; }
-    onProgress(s, p, clear);
+    // In Day mode on Earth, hide stars and constellations; reveal them smoothly as we climb into space.
+    const out = isDay
+      ? (() => {
+          const vis = reduced ? (p >= 1 ? 1 : 0) : Math.max(0, Math.min(1, (p - 0.18) / 0.42));
+          return { ...s, starAlpha: s.starAlpha * vis, constellationAlpha: s.constellationAlpha * vis, lineAlpha: s.lineAlpha * vis };
+        })()
+      : s;
+    onProgress(out, p, clear);
     // Back on the ground: the sky went inert and took focus with it, so hand it to the cue.
     if (p === 0 && lastP > 0 && focusLostFromSky()) cue.focus({ preventScroll: true });
     lastP = p;
@@ -589,24 +741,92 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));
 
   const ufo = earth.querySelector('.e-ufo');
-  if (ufo) {
-    let launching = false;
-    const resetUfo = () => { launching = false; ufo.classList.remove('is-launching'); };
-    addEventListener('pageshow', resetUfo);
-    ufo.addEventListener('click', (e) => {
+  const balloon = earth.querySelector('.e-balloon');
+  const celestial = earth.querySelector('.e-celestial');
+  let craftBusy = false, swapT = 0, enterT = 0, swapSeq = 0;
+
+  const setTab = (el, on) => { if (el) el.tabIndex = on ? 0 : -1; };
+  const resetCrafts = () => {
+    clearTimeout(swapT);
+    clearTimeout(enterT);
+    swapSeq++;
+    craftBusy = false;
+    if (ufo) {
+      ufo.classList.remove('is-launching', 'is-entering');
+      ufo.classList.toggle('is-hidden', isDay);
+      setTab(ufo, !isDay);
+    }
+    if (balloon) {
+      balloon.classList.remove('is-deflating', 'is-entering');
+      balloon.classList.toggle('is-hidden', !isDay);
+      setTab(balloon, isDay);
+    }
+  };
+  addEventListener('pageshow', resetCrafts);
+
+  const wireCraft = (el, animCls, ms) => {
+    if (!el) return;
+    el.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      if (launching) return;
-      launching = true;
-      const dest = ufo.href;
+      if (craftBusy || el.classList.contains('is-hidden')) return;
+      craftBusy = true;
+      const dest = el.href;
       if (reduced) { location.assign(dest); return; }
       let done = false;
       const go = () => { if (done) return; done = true; location.assign(dest); };
-      ufo.classList.add('is-launching');
-      ufo.addEventListener('animationend', (ev) => { if (ev.target === ufo) go(); });
-      setTimeout(go, 1300);
+      el.classList.remove('is-entering');
+      el.classList.add(animCls);
+      el.addEventListener('animationend', (ev) => { if (ev.target === el) go(); });
+      setTimeout(go, ms);
     });
-  }
+  };
+  wireCraft(ufo, 'is-launching', 1300);
+  wireCraft(balloon, 'is-deflating', 1350);
+
+  celestial?.addEventListener('click', () => {
+    isDay = !isDay;
+    earth.classList.toggle('is-day', isDay);
+    sky.classList.toggle('is-day', isDay);
+    celestial.setAttribute('aria-pressed', String(isDay));
+    celestial.setAttribute('aria-label', isDay ? 'Switch to nighttime' : 'Switch to daytime');
+    render(asc.p);
+
+    clearTimeout(swapT);
+    clearTimeout(enterT);
+    const seq = ++swapSeq;
+    craftBusy = false;
+    if (reduced) { resetCrafts(); return; }
+
+    const outEl = isDay ? ufo : balloon;
+    const outCls = isDay ? 'is-launching' : 'is-deflating';
+    const outMs = isDay ? 1220 : 1260;
+    const inEl = isDay ? balloon : ufo;
+
+    // Keep the incoming craft hidden until the outgoing craft has completely left the screen.
+    if (inEl) {
+      inEl.classList.remove('is-launching', 'is-deflating', 'is-entering');
+      inEl.classList.add('is-hidden');
+      setTab(inEl, false);
+    }
+    if (outEl) {
+      outEl.classList.remove('is-entering', 'is-hidden');
+      void outEl.offsetWidth;
+      outEl.classList.add(outCls);
+      setTab(outEl, false);
+    }
+    swapT = setTimeout(() => {
+      if (seq !== swapSeq) return;
+      if (outEl) { outEl.classList.remove(outCls); outEl.classList.add('is-hidden'); }
+      if (inEl) {
+        inEl.classList.remove('is-hidden');
+        void inEl.offsetWidth;
+        inEl.classList.add('is-entering');
+        setTab(inEl, true);
+        enterT = setTimeout(() => { if (seq === swapSeq) inEl.classList.remove('is-entering'); }, 960);
+      }
+    }, outMs);
+  });
 
   // Initial state: reports progress and tells the sky whether it starts interactive.
   asc.emit();

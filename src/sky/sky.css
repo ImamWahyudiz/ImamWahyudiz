@@ -27,6 +27,7 @@ body {
 
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; opacity: var(--cst-a, 1); contain: layout style;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.sky.ascending .stars { transition: none; }
 .sky.ascending #sky { will-change: transform, opacity; transition: none; }
 #world { transition: transform var(--dur) var(--sky-ease); transform-origin: 0 0; }
 .grid path { fill: none; stroke: var(--faint); stroke-width: 1; }
