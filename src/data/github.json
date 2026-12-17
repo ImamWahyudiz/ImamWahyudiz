@@ -83,6 +83,20 @@
           "date": "2026-11-13T11:14:08Z"
         }
       ]
+    },
+    {
+      "name": "uyuni-project",
+      "merged": 0,
+      "open": 1,
+      "prs": [
+        {
+          "title": "Fix db-admin-credentials username in Kubernetes deployment guide",
+          "url": "https://github.com/uyuni-project/uyuni-docs/pull/5506",
+          "repo": "uyuni-project/uyuni-docs",
+          "state": "open",
+          "date": "2026-12-16T15:17:07Z"
+        }
+      ]
     }
   ],
   "collab": [
@@ -220,8 +234,8 @@
   },
   "stats": {
     "merged": 8,
-    "open": 1,
-    "orgs": 3
+    "open": 2,
+    "orgs": 4
   },
   "repos": [
     {
@@ -302,7 +316,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-15T03:07:03Z",
+      "pushedAt": "2026-12-16T08:10:58Z",
       "isFork": false
     },
     {
@@ -401,7 +415,7 @@
       "language": "TypeScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/pixy",
-      "pushedAt": "2026-12-09T18:36:05Z",
+      "pushedAt": "2026-12-16T11:25:05Z",
       "isFork": false
     },
     {
@@ -430,6 +444,24 @@
       "url": "https://github.com/ImamWahyudiz/Trivault",
       "pushedAt": "2026-12-15T11:30:52Z",
       "isFork": false
+    },
+    {
+      "name": "uyuni-docs",
+      "description": "Uyuni documentation sources. Uyuni docs are written in Asciidoc (Asciidoctor flavor).",
+      "language": "SCSS",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/uyuni-docs",
+      "pushedAt": "2026-12-16T15:05:23Z",
+      "isFork": true
+    },
+    {
+      "name": "uyuni-tools",
+      "description": "Tools to work with containerized Uyuni Server and Proxy",
+      "language": "Go",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/uyuni-tools",
+      "pushedAt": "2026-12-15T22:14:08Z",
+      "isFork": true
     },
     {
       "name": "wireshark_profiles",
