@@ -11,7 +11,7 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 ## Upstream contributions
 
 <!-- CONTRIB:START -->
-8 merged and 2 open pull requests across 4 organizations. Counts are refreshed daily from the GitHub API.
+9 merged and 2 open pull requests across 4 organizations. Counts are refreshed daily from the GitHub API.
 
 | Organization | Pull request | Repo | Status |
 | --- | --- | --- | --- |
@@ -24,7 +24,8 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 |  | [fix(metrics): assign start_time_unix_nano for Gauge metrics in SDK and encoders (#5849)](https://github.com/open-telemetry/opentelemetry-python/pull/5852) | `opentelemetry-python#5852` | Merged |
 |  | [fix(sdk): use unit {log_record} for otel.sdk.processor.log.queue.size](https://github.com/open-telemetry/opentelemetry-python/pull/5893) | `opentelemetry-python#5893` | Merged |
 | **Kubernetes SIGs** | [fix(sparkapplication): watch executor pods when ElasticJobsViaWorkloadSlices enabled](https://github.com/kubernetes-sigs/kueue/pull/18449) | `kueue#18449` | Merged |
-| **uyuni-project** | [Fix db-admin-credentials username in Kubernetes deployment guide](https://github.com/uyuni-project/uyuni-docs/pull/5506) | `uyuni-docs#5506` | Open |
+| **uyuni-project** | [Fix db-admin-credentials username in Kubernetes deployment guide](https://github.com/uyuni-project/uyuni-docs/pull/5506) | `uyuni-docs#5506` | Merged |
+|  | [kubectl-mlm_supportconfig: use POSIX command -v instead of which](https://github.com/uyuni-project/uyuni/pull/13233) | `uyuni#13233` | Open |
 
 <sub>Collaborations (contributions to a peer's project, not counted above)</sub>
 

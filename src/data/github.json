@@ -86,15 +86,22 @@
     },
     {
       "name": "uyuni-project",
-      "merged": 0,
+      "merged": 1,
       "open": 1,
       "prs": [
         {
           "title": "Fix db-admin-credentials username in Kubernetes deployment guide",
           "url": "https://github.com/uyuni-project/uyuni-docs/pull/5506",
           "repo": "uyuni-project/uyuni-docs",
+          "state": "merged",
+          "date": "2026-12-17T13:07:43Z"
+        },
+        {
+          "title": "kubectl-mlm_supportconfig: use POSIX command -v instead of which",
+          "url": "https://github.com/uyuni-project/uyuni/pull/13233",
+          "repo": "uyuni-project/uyuni",
           "state": "open",
-          "date": "2026-12-16T15:17:07Z"
+          "date": "2026-12-17T16:47:32Z"
         }
       ]
     }
@@ -233,7 +240,7 @@
     "mergedCount": 13
   },
   "stats": {
-    "merged": 8,
+    "merged": 9,
     "open": 2,
     "orgs": 4
   },
@@ -244,7 +251,7 @@
       "language": "Astro",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/apachersa-blog",
-      "pushedAt": "2026-12-13T03:19:57Z",
+      "pushedAt": "2026-12-17T18:46:40Z",
       "isFork": false
     },
     {
@@ -316,7 +323,7 @@
       "language": "JavaScript",
       "stars": 1,
       "url": "https://github.com/ImamWahyudiz/ImamWahyudiz",
-      "pushedAt": "2026-12-16T08:10:58Z",
+      "pushedAt": "2026-12-17T03:05:17Z",
       "isFork": false
     },
     {
@@ -438,12 +445,21 @@
     },
     {
       "name": "Trivault",
-      "description": "Air-gapped ESP32 exam attendance and access code distribution vault using 4-factor verification: diversified RFID MIFARE, per-card PIN challenge-response, X25519 3-move Commit Before Reveal over local Wi-Fi, and 8-bit screen to LDR optical SAS.",
+      "description": "Air-gapped vault using 4-factor verification: diversified RFID MIFARE, per-card PIN challenge-response, X25519 3-move Commit Before Reveal over local Wi-Fi, and 8-bit screen to LDR optical SAS.",
       "language": "C++",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/Trivault",
-      "pushedAt": "2026-12-15T11:30:52Z",
+      "pushedAt": "2026-12-17T18:55:46Z",
       "isFork": false
+    },
+    {
+      "name": "uyuni",
+      "description": "Open-source systems management and configuration platform",
+      "language": "Java",
+      "stars": 0,
+      "url": "https://github.com/ImamWahyudiz/uyuni",
+      "pushedAt": "2026-12-17T16:46:49Z",
+      "isFork": true
     },
     {
       "name": "uyuni-docs",
@@ -451,7 +467,7 @@
       "language": "SCSS",
       "stars": 0,
       "url": "https://github.com/ImamWahyudiz/uyuni-docs",
-      "pushedAt": "2026-12-16T15:05:23Z",
+      "pushedAt": "2026-12-17T13:07:10Z",
       "isFork": true
     },
     {
