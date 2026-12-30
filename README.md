@@ -34,7 +34,6 @@ Informatics student in Yogyakarta, Indonesia. I build developer tools and fix th
 | **IndahCodee** | [mobile adjustment](https://github.com/IndahCodee/Bank-statement-converter/pull/3) | `Bank-statement-converter#3` | Merged |
 |  | [fix bug](https://github.com/IndahCodee/Bank-statement-converter/pull/2) | `Bank-statement-converter#2` | Merged |
 |  | [adding BCA, BSI, and BRI](https://github.com/IndahCodee/Bank-statement-converter/pull/1) | `Bank-statement-converter#1` | Merged |
-|  | [optimize seo](https://github.com/IndahCodee/Bank-statement-converter/pull/4) | `Bank-statement-converter#4` | Open |
 <!-- CONTRIB:END -->
 
 ## Hack Week: AI readiness eval and MCP testbed for docbuild llms.txt
