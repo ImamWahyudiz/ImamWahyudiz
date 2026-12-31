@@ -405,6 +405,9 @@ function ufoMarkup() {
 function markup() {
   const { name, occupation, location, tagline, photo, socials } = profile;
   const [first, ...rest] = name.split(' ');
+  // Lamp light and dusk grade are painted only on the cut-out: the photo itself is the overlay's mask.
+  const u = `url('${encodeURI(photo).replace(/'/g, '%27')}')`;
+  const mask = esc(`-webkit-mask-image:${u};mask-image:${u}`);
   return `
     <div class="e-glow e-layer" style="--k:.5" aria-hidden="true"></div>
     ${dayCloudsMarkup()}
@@ -419,7 +422,7 @@ function markup() {
       <div class="board__rig">
         <div class="board__arms" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="board__face">
-          <div class="board__person"><img src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="875" height="1024" decoding="async" fetchpriority="high" /><i class="board__grade" aria-hidden="true"></i></div>
+          <div class="board__person"><img src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="600" height="563" decoding="async" fetchpriority="high" /><i class="board__grade" style="${mask}" aria-hidden="true"></i></div>
           <div class="board__copy">
             <h1 class="board__name"><span class="board__first">${esc(first)}</span> <span class="board__last">${esc(rest.join(' '))}</span></h1>
             <p class="board__pitch"><span>${esc(tagline[0])}</span> <span>${esc(tagline[1])}</span></p>
