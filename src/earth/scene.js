@@ -405,9 +405,6 @@ function ufoMarkup() {
 function markup() {
   const { name, occupation, location, tagline, photo, socials } = profile;
   const [first, ...rest] = name.split(' ');
-  // Lamp light and dusk grade are painted only on the cut-out: the photo itself is the overlay's mask.
-  const u = `url('${encodeURI(photo).replace(/'/g, '%27')}')`;
-  const mask = esc(`-webkit-mask-image:${u};mask-image:${u}`);
   return `
     <div class="e-glow e-layer" style="--k:.5" aria-hidden="true"></div>
     ${dayCloudsMarkup()}
@@ -422,7 +419,7 @@ function markup() {
       <div class="board__rig">
         <div class="board__arms" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="board__face">
-          <div class="board__person"><img src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="493" height="613" decoding="async" fetchpriority="high" /><i class="board__grade" style="${mask}" aria-hidden="true"></i></div>
+          <div class="board__person"><img src="${esc(photo)}" alt="Portrait of ${esc(name)}" width="875" height="1024" decoding="async" fetchpriority="high" /><i class="board__grade" aria-hidden="true"></i></div>
           <div class="board__copy">
             <h1 class="board__name"><span class="board__first">${esc(first)}</span> <span class="board__last">${esc(rest.join(' '))}</span></h1>
             <p class="board__pitch"><span>${esc(tagline[0])}</span> <span>${esc(tagline[1])}</span></p>
@@ -430,7 +427,7 @@ function markup() {
           <button class="board__cue" type="button" aria-label="Explore portfolio in the sky"><svg class="board__cue-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V3M3 7.5 8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg><span class="board__cue-txt">Explore<span class="sr-only"> portfolio in the sky</span></span></button>
           <footer class="board__plate">
             <p>${esc(occupation)} &middot; ${esc(location)}</p>
-            <nav aria-label="Elsewhere"><button class="board__porto" type="button">Portfolio</button><span aria-hidden="true">&middot;</span><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">&middot;</span><a href="mailto:${esc(socials.email)}">Email</a></nav>
+            <nav aria-label="Elsewhere"><a class="board__cv" href="./cv.html">CV</a><span aria-hidden="true">&middot;</span><a href="${esc(socials.github)}" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true">&middot;</span><a href="mailto:${esc(socials.email)}">Email</a></nav>
           </footer>
         </div>
         <div class="board__beams" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -738,7 +735,6 @@ export function mountEarth(root, { onProgress, onArrive, onLeave, sectionOpen })
   addEventListener('resize', () => { bakeAtmosphere(); measure(); render(asc.p); });
   document.fonts?.ready.then(() => { measure(); render(asc.p); });
   cue.addEventListener('click', () => asc.to(1));
-  earth.querySelector('.board__porto')?.addEventListener('click', () => asc.to(1));
 
   const ufo = earth.querySelector('.e-ufo');
   const balloon = earth.querySelector('.e-balloon');

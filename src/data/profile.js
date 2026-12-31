@@ -8,7 +8,7 @@ export const profile = {
   // The billboard's two-part line: the second half is the accent.
   tagline: ['Learning by doing,', 'Perfect through collaboration.'],
   location: 'Yogyakarta, Indonesia',
-  photo: './semi-formal.webp',
+  photo: './billboard-photo.webp',
   socials: {
     github: 'https://github.com/ImamWahyudiz',
     linkedin: 'https://www.linkedin.com/in/imam-wahyudi-981b50300/',
